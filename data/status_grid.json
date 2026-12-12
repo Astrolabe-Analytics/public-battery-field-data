@@ -1,0 +1,6304 @@
+{
+ "items": [
+  "Current sign",
+  "Current units",
+  "Voltage units",
+  "Sampling interval",
+  "Timestamps and time zone",
+  "Channel order and indexing",
+  "Temperature channels and units",
+  "SOC source",
+  "Pack-voltage meaning",
+  "Missing-value placeholders",
+  "Chemistry",
+  "Pack configuration (series x parallel)",
+  "Nominal pack voltage",
+  "Capacity",
+  "Unit identity and overlaps with other releases",
+  "Window and snippet structure",
+  "Label definitions and provenance",
+  "Labels",
+  "Vehicle type",
+  "Publisher alterations"
+ ],
+ "cards": [
+  {
+   "card": "aitio",
+   "dataset": "aitio",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#aitio",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "beijing_ev",
+   "dataset": "beijing_ev",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#beijing_ev",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2024",
+   "dataset": "bilfinger2024",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#bilfinger2024",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (Cupra_Born)",
+   "dataset": "bilfinger2025",
+   "subset": "Cupra_Born",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-cupra_born",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (Porsche_Taycan)",
+   "dataset": "bilfinger2025",
+   "subset": "Porsche_Taycan",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-porsche_taycan",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (Tesla_Model_3)",
+   "dataset": "bilfinger2025",
+   "subset": "Tesla_Model_3",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-tesla_model_3",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (Tesla_Model_Y)",
+   "dataset": "bilfinger2025",
+   "subset": "Tesla_Model_Y",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-tesla_model_y",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (VW_ID3)",
+   "dataset": "bilfinger2025",
+   "subset": "VW_ID3",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-vw_id3",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2025 (other)",
+   "dataset": "bilfinger2025",
+   "subset": "other",
+   "link": "docs/DATA_CARDS.md#bilfinger2025-other",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "bilfinger2026",
+   "dataset": "bilfinger2026",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#bilfinger2026",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "birds_cubesat",
+   "dataset": "birds_cubesat",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#birds_cubesat",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "brazil_star",
+   "dataset": "brazil_star",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#brazil_star",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cao (DTI)",
+   "dataset": "cao",
+   "subset": "DTI",
+   "link": "docs/DATA_CARDS.md#cao-dti",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cao (GIS)",
+   "dataset": "cao",
+   "subset": "GIS",
+   "link": "docs/DATA_CARDS.md#cao-gis",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cao (QAS)",
+   "dataset": "cao",
+   "subset": "QAS",
+   "link": "docs/DATA_CARDS.md#cao-qas",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cell_to_pack",
+   "dataset": "cell_to_pack",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#cell_to_pack",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "changan",
+   "dataset": "changan",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#changan",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cloverleaf",
+   "dataset": "cloverleaf",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#cloverleaf",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "cornejo_stabl",
+   "dataset": "cornejo_stabl",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#cornejo_stabl",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "deng",
+   "dataset": "deng",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#deng",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "evbattery (battery_dataset1)",
+   "dataset": "evbattery",
+   "subset": "battery_dataset1",
+   "link": "docs/DATA_CARDS.md#evbattery-battery_dataset1",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "evbattery (battery_dataset2)",
+   "dataset": "evbattery",
+   "subset": "battery_dataset2",
+   "link": "docs/DATA_CARDS.md#evbattery-battery_dataset2",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "evbattery (battery_dataset3)",
+   "dataset": "evbattery",
+   "subset": "battery_dataset3",
+   "link": "docs/DATA_CARDS.md#evbattery-battery_dataset3",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "fei_bus",
+   "dataset": "fei_bus",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#fei_bus",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "flashbattery-agv",
+   "dataset": "flashbattery-agv",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#flashbattery-agv",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "giu_ebike",
+   "dataset": "giu_ebike",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#giu_ebike",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "ku_leuven_bev",
+   "dataset": "ku_leuven_bev",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#ku_leuven_bev",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "li2026",
+   "dataset": "li2026",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#li2026",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "li2026_evfault",
+   "dataset": "li2026_evfault",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#li2026_evfault",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "m5bat-2023-04",
+   "dataset": "m5bat-2023-04",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#m5bat-2023-04",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "m5bat-pbacid",
+   "dataset": "m5bat-pbacid",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#m5bat-pbacid",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "pnnl_epri",
+   "dataset": "pnnl_epri",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#pnnl_epri",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "ppl",
+   "dataset": "ppl",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#ppl",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "rise_conbat",
+   "dataset": "rise_conbat",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#rise_conbat",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "rwth-android",
+   "dataset": "rwth-android",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#rwth-android",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "rwth-home",
+   "dataset": "rwth-home",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#rwth-home",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "schaeffer",
+   "dataset": "schaeffer",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#schaeffer",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "shenzhen_charging",
+   "dataset": "shenzhen_charging",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#shenzhen_charging",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "stanford_ev",
+   "dataset": "stanford_ev",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#stanford_ev",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "tongji_rest",
+   "dataset": "tongji_rest",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#tongji_rest",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "tsukuba",
+   "dataset": "tsukuba",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#tsukuba",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "tum_id3_2022",
+   "dataset": "tum_id3_2022",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#tum_id3_2022",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "tumftm",
+   "dataset": "tumftm",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#tumftm",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "ved",
+   "dataset": "ved",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#ved",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "xie",
+   "dataset": "xie",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#xie",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "zhang2023 (battery_brand1)",
+   "dataset": "zhang2023",
+   "subset": "battery_brand1",
+   "link": "docs/DATA_CARDS.md#zhang2023-battery_brand1",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "zhang2023 (battery_brand2)",
+   "dataset": "zhang2023",
+   "subset": "battery_brand2",
+   "link": "docs/DATA_CARDS.md#zhang2023-battery_brand2",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "zhang2023 (battery_brand3)",
+   "dataset": "zhang2023",
+   "subset": "battery_brand3",
+   "link": "docs/DATA_CARDS.md#zhang2023-battery_brand3",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Unknown",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    }
+   ]
+  },
+  {
+   "card": "zhou2026",
+   "dataset": "zhou2026",
+   "subset": "",
+   "link": "docs/DATA_CARDS.md#zhou2026",
+   "cells": [
+    {
+     "item": "Current sign",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Current units",
+     "status": "Inferred",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Voltage units",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Sampling interval",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Timestamps and time zone",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Channel order and indexing",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Temperature channels and units",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "SOC source",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack-voltage meaning",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Missing-value placeholders",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Chemistry",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Pack configuration (series x parallel)",
+     "status": "Agree",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Nominal pack voltage",
+     "status": "Computed",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Capacity",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Unit identity and overlaps with other releases",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    },
+    {
+     "item": "Window and snippet structure",
+     "status": "Measured",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Label definitions and provenance",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Labels",
+     "status": "Not logged",
+     "colour": "grey",
+     "problem": ""
+    },
+    {
+     "item": "Vehicle type",
+     "status": "Stated",
+     "colour": "green",
+     "problem": ""
+    },
+    {
+     "item": "Publisher alterations",
+     "status": "Conflict",
+     "colour": "amber",
+     "problem": ""
+    }
+   ]
+  }
+ ],
+ "counts": {
+  "green": 609,
+  "grey": 110,
+  "amber": 261,
+  "red": 0
+ }
+}

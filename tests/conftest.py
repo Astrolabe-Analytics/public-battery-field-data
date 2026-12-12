@@ -15,6 +15,14 @@ def pytest_configure(config):
         config.option.basetemp = str(root / str(os.getpid()))
     if config.option.basetemp is not None:
         Path(config.option.basetemp).resolve().parent.mkdir(parents=True, exist_ok=True)
+    # A checkout with no configured data root (public CI, a fresh clone) gets an empty temporary one, so tests that
+    # only need a root to exist run instead of failing; tests that need holdings skip because nothing is held there.
+    from fielddata.config import data_root
+    try:
+        data_root()
+    except ValueError:
+        import tempfile
+        os.environ["FIELDDATA_DATA_ROOT"] = tempfile.mkdtemp(prefix="pbfd-empty-data-root-")
 
 
 @pytest.fixture

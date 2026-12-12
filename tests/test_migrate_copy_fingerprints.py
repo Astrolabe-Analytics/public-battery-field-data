@@ -17,7 +17,12 @@ def _archive_files(revision, root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in Path(root).rglob("*") if p.is_file()}
 
 
+def _has_commit(revision):
+    return subprocess.run(["git", "cat-file", "-e", f"{revision}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0
+
+
 @pytest.mark.full_only  # over 5 s in quick mode
+@pytest.mark.skipif(not _has_commit(migrate.BASELINE), reason="baseline commit is only in the development history")
 def test_snapshot_matches_git_archive(tmp_path):
     revision = migrate.BASELINE
     migrate.snapshot(revision, tmp_path / "new")
