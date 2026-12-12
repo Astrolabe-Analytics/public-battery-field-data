@@ -51,6 +51,10 @@ ONDECK_PUBLIC = False
 DESCRIPTOR = ROOT / "docs" / "descriptor"
 OUT = ROOT / "docs" / "dashboard"
 REPO = "https://github.com/Astrolabe-Analytics/public-battery-field-data/blob/main"
+# Header links: the maker (logo), the code and the data descriptor paper
+SITE = "https://astrolabe-analytics.com/"
+GITHUB = "https://github.com/Astrolabe-Analytics/public-battery-field-data"
+PAPER = "https://arxiv.org/abs/2610.05811"
 
 NOUNS = {  # service class -> (singular, plural)
     "passenger car": ("passenger car", "passenger cars"),
@@ -357,7 +361,7 @@ CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:min(95vw,1800px);margin:0 auto;padding:24px 16px 64px}
-h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .4em}h2{margin-top:2.2em;font-size:1.35rem}h3{margin:0;font-size:1.15rem}h4{margin:1.1em 0 .3em;font-size:.95rem}
+.site{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-bottom:.8rem;margin-bottom:.6rem;border-bottom:1px solid var(--line)}.site .brand img{display:block;height:56px;width:auto}.site nav{display:flex;gap:.5rem;flex-wrap:wrap}.site nav a{padding:.35em .8em;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-weight:600}.site nav a:hover{background:var(--soft)}h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .4em}h2{margin-top:2.2em;font-size:1.35rem}h3{margin:0;font-size:1.15rem}h4{margin:1.1em 0 .3em;font-size:.95rem}
 a{color:var(--accent)}.muted{color:var(--muted)}
 .lede{font-size:1.08rem}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:.6rem 0 1.2rem}
@@ -555,6 +559,7 @@ def page(data: list[dict], private: bool = False) -> str:
 <meta name="description" content="{len(data)} public battery field-data releases: what they contain, how to download them, and how to load them.">
 <style>{CSS}</style></head>
 <body><main>
+<header class="site"><a class="brand" href="{e(SITE)}" rel="noopener" aria-label="Astrolabe Analytics"><picture><source srcset="img/astrolabe_logo_white.svg" media="(prefers-color-scheme: dark)"><img src="img/astrolabe_logo.svg" alt="Astrolabe Analytics" width="145" height="56"></picture></a><nav><a href="{e(GITHUB)}" rel="noopener">Code on GitHub</a><a href="{e(PAPER)}" rel="noopener">Paper on arXiv</a></nav></header>
 <h1>Public battery field data</h1>
 {kpi_html(len(data))}
 <p class="note"><a href="{e(REPO + '/CHANGELOG.md')}">Version history and changelog</a></p>
