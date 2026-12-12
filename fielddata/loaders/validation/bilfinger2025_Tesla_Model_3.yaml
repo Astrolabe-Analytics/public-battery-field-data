@@ -1,0 +1,306 @@
+# Validation source for the bilfinger2025 (Tesla_Model_3) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0, 29-member data.zip (1 data file in our counting).
+# Related releases (same group, same physical Tesla Model 3 SR+): bilfinger2024, bilfinger2026
+# (fielddata/loaders/bilfinger2024_SCHEMA.md, bilfinger2026_SCHEMA.md). Code: https://github.com/TUMFTM/nature_soh.
+# Check outputs: reports/checks/validation/bilfinger_stage3a.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger_stage3a.py: a row-aligned duplicate check of the 2021 file against
+# bilfinger2024, and a channel-distinctness check of every cell_voltage_* column in both Tesla_Model_3 files and
+# four reference Tesla files) plus fielddata/package_facts.csv data_card_* rows (scripts/facts/data_cards.py, 2
+# units measured) and fielddata/loaders/bilfinger2025_SCHEMA.md.
+dataset: bilfinger2025
+subset: Tesla_Model_3
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is never negative in either Tesla_Model_3 file (both are full AC charges). The
+      committed card measured 100% of 2,976 ten-minute steps agreeing with charge positive against the SOC change.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", I); fielddata/package_facts.csv
+      (bilfinger2025,data_card_pack_current, Tesla_Model_3 row); scripts/facts/data_cards.py SIGN_INFO["bilfinger2025"].
+    release_value: 'Native: charge positive. `I` is never negative in either Tesla_Model_3 file (both are full AC charges).
+      The committed card measured 100% of 2,976 ten-minute steps agreeing with charge positive against the SOC change.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any charge/discharge split for the Tesla Model 3 vehicle (both files are charges only).'
+  - item: Current units
+    value: Amperes, stated (column `I`).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Amperes, stated (column `I`).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on Tesla_Model_3 files.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel; see Channel order and indexing for how many of the 2025 file's channels carry independent data).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel; see Channel order and indexing for
+      how many of the 2025 file's channels carry independent data).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell-voltage threshold or spread statistic computed per channel on the 2025 Tesla Model
+        3 file (most channels duplicate one of only 3 distinct series).'
+  - item: Sampling interval
+    value: >-
+      Not stated by the paper for this release. Measured (committed card): median 10.0 s, p10 10.0 s, p90 15.0 s
+      across the 2 Tesla_Model_3 files, matching the paper's stated 10 s Tesla cadence for the related bilfinger2024
+      release.
+    status: Agree
+    source: >-
+      fielddata/package_facts.csv (bilfinger2025,data_card_sampling_interval_s, Tesla_Model_3 row);
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("the paper fixes the vehicle sample rate at 10 s, Sec. 4.2").
+    release_value: 'Not stated by the paper for this release. Measured (committed card): median 10.0 s, p10 10.0 s,
+      p90 15.0 s across the 2 Tesla_Model_3 files, matching the paper''s stated 10 s Tesla cadence for the related bilfinger2024
+      release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any duration-based statistic computed per row rather than per elapsed time for a Tesla_Model_3
+        file.'
+  - item: Timestamps and time zone
+    value: >-
+      None: Tesla files carry elapsed time only (time_ms/s/min/h), no calendar date column (data_card_timestamps
+      "relative" for this card, unlike every other bilfinger2025 card). This is why the 2021 file's duplicate check
+      against bilfinger2024 (see Unit identity and overlaps) used a row-aligned comparison rather than a timestamp
+      merge.
+    status: Measured
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", date: "The Tesla files carry elapsed
+      time only."); fielddata/package_facts.csv (bilfinger2025,data_card_timestamps, Tesla_Model_3 row, "relative");
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, duplicate_check used the row-aligned method
+      because neither Tesla file has a `date` column).
+    release_value: 'None: Tesla files carry elapsed time only (time_ms/s/min/h), no calendar date column (data_card_timestamps
+      "relative" for this card, unlike every other bilfinger2025 card). This is why the 2021 file''s duplicate check
+      against bilfinger2024 (see Unit identity and overlaps) used a row-aligned comparison rather than a timestamp merge.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that assigns a calendar date to a Tesla_Model_3 row.'
+  - item: Channel order and indexing
+    value: >-
+      The 2021 file (Tesla_Model_3_JB_6A_CEE7_FTM_2021) has 106 cell_voltage_N columns, numbered 0 to 105, and this
+      stage confirmed all 106 are genuinely distinct value series (no two are bit-identical), matching the paper's
+      stated topology. The 2025 file (Tesla_Model_3_JB_6A_CEE7_FTM_2025) has 111 columns, numbered 0 to 110 with no
+      gaps, but this stage found they collapse into only 3 distinct, bit-identical value series (37 columns each);
+      every column agrees exactly with 36 others over the whole record, not merely approximately. Four reference
+      Tesla files (bilfinger2024's 2021 and 2022 files, bilfinger2026's 2022_w_cv and AC_5A_C17_w_cv files), checked
+      the same way, each have 106 of 106 genuinely distinct channels, so this is specific to the new 2025 file, not
+      a general property of this vehicle's cell-voltage telemetry.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", cell_voltage_N row: "111 in the
+      2025 Tesla Model 3 and both Model Y files, more columns than the 106 ... series cells the paper gives");
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, distinct_cell_voltage_value_groups: 2021 file
+      106 of 106 distinct, 2025 file 3 distinct groups of 37; same result for both Tesla_Model_Y files; 4 reference
+      Tesla files all 106 of 106 distinct).
+    release_value: The 2021 file (Tesla_Model_3_JB_6A_CEE7_FTM_2021) has 106 cell_voltage_N columns, numbered 0 to 105,
+      and this stage confirmed all 106 are genuinely distinct value series (no two are bit-identical), matching the
+      paper's stated topology. The 2025 file (Tesla_Model_3_JB_6A_CEE7_FTM_2025) has 111 columns, numbered 0 to 110
+      with no gaps, but this stage found they collapse into only 3 distinct, bit-identical value series (37 columns
+      each); every column agrees exactly with 36 others over the whole record, not merely approximately. Four reference
+      Tesla files (bilfinger2024's 2021 and 2022 files, bilfinger2026's 2022_w_cv and AC_5A_C17_w_cv files), checked
+      the same way, each have 106 of 106 genuinely distinct channels, so this is specific to the new 2025 file, not
+      a general property of this vehicle's cell-voltage telemetry.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any per-channel Tesla Model 3 finding on the 2025 file, and any statement that the 2025 file
+        carries 106 or 111 independent per-cell voltages (it carries at most 3).'
+  - item: Temperature channels and units
+    value: >-
+      The two files differ: the 2021 file has `pack_temp_min` and `pack_temp_max` (kept as `source__pack_temp_min`/
+      `source__pack_temp_max` in the standard view, matching the paper's stated Tesla_1min/max convention), while the
+      2025 file instead has a single column, `BMS_battTempPct`, 100% filled (kept as `source__BMS_battTempPct`).
+      package_facts.csv reports "1 probe" at the card level, which does not distinguish the 2021 file's two named
+      extremes from the 2025 file's one differently-named column. "Pct" in the 2025 column's name suggests percent,
+      so whether it is a direct degree-Celsius reading is not established.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", temperatures row: "pack_temp_min and
+      pack_temp_max" for Tesla files generally); fielddata/package_facts.csv (bilfinger2025,data_card_temperature,
+      Tesla_Model_3 row, "1 probe"); this stage's fresh column read of both Tesla_Model_3 files (pack_temp_min/max in
+      the 2021 file, BMS_battTempPct in the 2025 file).
+    release_value: 'The two files differ: the 2021 file has `pack_temp_min` and `pack_temp_max` (kept as `source__pack_temp_min`/
+      `source__pack_temp_max` in the standard view, matching the paper''s stated Tesla_1min/max convention), while the
+      2025 file instead has a single column, `BMS_battTempPct`, 100% filled (kept as `source__BMS_battTempPct`). package_facts.csv
+      reports "1 probe" at the card level, which does not distinguish the 2021 file''s two named extremes from the 2025
+      file''s one differently-named column. "Pct" in the 2025 column''s name suggests percent, so whether it is a direct
+      degree-Celsius reading is not established.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Tesla_Model_3 temperature-based threshold computed without distinguishing the 2021 file''s
+        named pack-temperature extremes from the 2025 file''s single, differently-named and unit-unconfirmed column.'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, present in both Tesla_Model_3 files (data_card_soc 100% filled, 0% out of range).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", SOC); fielddata/package_facts.csv (bilfinger2025,data_card_soc, Tesla_Model_3 row).
+    release_value: BMS-estimated SOC in percent, present in both Tesla_Model_3 files (data_card_soc 100% filled, 0%
+      out of range).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any SOC-based rest/charge/discharge segmentation (data_card_pack_current rest/charge/discharge
+        shares 0/100/0% for Tesla_Model_3).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Tesla_Model_3 card.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", U); fielddata/package_facts.csv (bilfinger2025,data_card_pack_current, Tesla_Model_3 row).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Tesla_Model_3 card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Tesla_Model_3 pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      None documented by the loader docstring ("clean=True changes nothing"). This stage's channel-distinctness
+      check found the 2025 file's channel duplication is a real, exact-equal data condition, not a masked or
+      sentinel-coded placeholder: the repeated columns hold ordinary-looking cell-voltage values, just not
+      independent ones (see Channel order and indexing).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: 'None documented by the loader docstring ("clean=True changes nothing"). This stage''s channel-distinctness
+      check found the 2025 file''s channel duplication is a real, exact-equal data condition, not a masked or sentinel-coded
+      placeholder: the repeated columns hold ordinary-looking cell-voltage values, just not independent ones (see Channel
+      order and indexing).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether any Tesla_Model_3 value should be masked before a fault-coding rule is applied (none
+        are; the duplication is a resolution limit, not an out-of-range value).'
+  - item: Chemistry
+    value: LFP, stated.
+    status: Stated
+    source: "arXiv 2508.15517v1, p. 20, Table 1 (Tesla Model 3 SR+ LFP); fielddata/package_facts.csv (bilfinger2025,chemistry)."
+    release_value: LFP, stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to Tesla_Model_3 cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      106 series positions x 1 parallel (106s1p), 106 physical cells, stated for this vehicle (matching bilfinger2024
+      and bilfinger2026). The 2025 file nominally has 111 cell_voltage_* columns, but only 3 are independent (see
+      Channel order and indexing), so no per-cell topology beyond 3 groups can be read from that file; the 2021 file
+      supports the stated 106s1p.
+    status: Conflict
+    source: >-
+      arXiv 2508.15517v1, p. 20, Table 1; fielddata/loaders/bilfinger2024_SCHEMA.md (106s1p, 106 LFP prismatic
+      cells); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, 2025 file collapses to 3 distinct
+      groups of 37).
+    release_value: 106 series positions x 1 parallel (106s1p), 106 physical cells, stated for this vehicle (matching
+      bilfinger2024 and bilfinger2026). The 2025 file nominally has 111 cell_voltage_* columns, but only 3 are independent
+      (see Channel order and indexing), so no per-cell topology beyond 3 groups can be read from that file; the 2021
+      file supports the stated 106s1p.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Physical-cell counts for the Tesla Model 3 SR+ vehicle (106, already counted once under bilfinger2024;
+        fielddata/package_facts.csv cells_liion note)'
+      - 'unresolved: any per-cell finding drawn from the 2025 file specifically.'
+  - item: Nominal pack voltage
+    value: 'Computed: 106 x 3.2 V = 339.2 V, using stated LFP chemistry and 106S1P topology, not the duplicated columns in the later file.'
+    status: Computed
+    source: https://arxiv.org/html/2508.15517v1, Methods, Vehicles under test and Table 1 p. 20; fielddata/loaders/bilfinger2025_SCHEMA.md.
+    release_value: 'Computed: 106 x 3.2 V = 339.2 V, using stated LFP chemistry and 106S1P topology, not the duplicated columns in the later file.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 55 kWh gross and 52.5 kWh net, stated. Table 1 also reports 161.5 Ah nominal from cited literature, not a new capacity estimate.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Table 1 p. 20, gross/net energy, nominal capacity and footnote c.
+    release_value: 55 kWh gross and 52.5 kWh net, stated. Table 1 also reports 161.5 Ah nominal from cited literature, not a new capacity estimate.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      1 vehicle (Tesla Model 3 SR+) behind the Tesla_Model_3 card's 2 files, already counted under bilfinger2024,
+      whose 2021 file is identical to this card's 2021 file on every shared column. This stage's row-aligned
+      duplicate check (no shared `date` column; both files have exactly 20,738 rows) found all 118 columns shared
+      between the two files agree exactly, including all 106 cell_voltage_* channels; the bilfinger2025 file adds 2
+      extra columns (pack_temp_min, pack_temp_max) not present in bilfinger2024's file. The same check on
+      bilfinger2026's "2022_w_cv" file against bilfinger2024's 2022 file (both 20,214 rows) found the identical
+      result: all 118 shared columns, including all 106 cell_voltage_* channels, agree exactly. So this one physical
+      vehicle's 2021 and 2022 charges are each released three times (bilfinger2024, and once more each in
+      bilfinger2025 or bilfinger2026), and its 2025 charge (the new file, with the channel-duplication problem
+      above) is the only genuinely new Tesla_Model_3 recording in bilfinger2025. fielddata/counting.py
+      (BILFINGER_HELD) already counts this vehicle once, under bilfinger2024.
+    status: Agree
+    source: >-
+      fielddata/loaders/_bilfinger.py (vehicle() naming); fielddata/counting.py (BILFINGER_HELD; bilfinger2025 RULES
+      row); docs/DECISIONS.md (O3); fielddata/loaders/bilfinger2025_SCHEMA.md (Vehicles table, "the 2021 file is
+      identical to bilfinger2024's 2021 charge"); fielddata/loaders/bilfinger2026_SCHEMA.md ("Tesla_JB_6A_CEE7_C57_2022_w_cv
+      is identical to bilfinger2024 Tesla_JB_8A_CEE7_C57_2022 on all shared columns"); reports/checks/validation/bilfinger_stage3a.csv/.md
+      (this stage, duplicate_check: 118 of 118 shared columns and 106 of 106 cell-voltage columns agree exactly for
+      both the 2021-vs-bilfinger2024 and the bilfinger2026-2022-vs-bilfinger2024 comparisons; full vehicle_overlap
+      table shows Tesla Model 3 SR+ present in all three releases).
+    release_value: '1 vehicle (Tesla Model 3 SR+) behind the Tesla_Model_3 card''s 2 files, already counted under bilfinger2024,
+      whose 2021 file is identical to this card''s 2021 file on every shared column. This stage''s row-aligned duplicate
+      check (no shared `date` column; both files have exactly 20,738 rows) found all 118 columns shared between the
+      two files agree exactly, including all 106 cell_voltage_* channels; the bilfinger2025 file adds 2 extra columns
+      (pack_temp_min, pack_temp_max) not present in bilfinger2024''s file. The same check on bilfinger2026''s "2022_w_cv"
+      file against bilfinger2024''s 2022 file (both 20,214 rows) found the identical result: all 118 shared columns,
+      including all 106 cell_voltage_* channels, agree exactly. So this one physical vehicle''s 2021 and 2022 charges
+      are each released three times (bilfinger2024, and once more each in bilfinger2025 or bilfinger2026), and its 2025
+      charge (the new file, with the channel-duplication problem above) is the only genuinely new Tesla_Model_3 recording
+      in bilfinger2025. fielddata/counting.py (BILFINGER_HELD) already counts this vehicle once, under bilfinger2024.'
+    paper_value: ''
+    claims:
+      - 'unresolved: The Tesla_Model_3 unit count (0 new vehicles, 1 held) in any table'
+      - 'unresolved: any fault-paper control tally or service-time figure that counts the 2021 (or 2022) charge
+        as independent across bilfinger2024, bilfinger2025 and bilfinger2026 (it is one charge, released up to three
+        times).'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, 2 files for 1 vehicle. Rows per file: 17,184 (2025 file,
+      despite its channel problem) to 20,738 (2021 file, a full duplicate of bilfinger2024's), median 18,961
+      (fielddata/package_facts.csv data_card_record_length).
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_record_length, Tesla_Model_3 row); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: 'One continuous recording per file, no windows, 2 files for 1 vehicle. Rows per file: 17,184 (2025
+      file, despite its channel problem) to 20,738 (2021 file, a full duplicate of bilfinger2024''s), median 18,961
+      (fielddata/package_facts.csv data_card_record_length).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Tesla_Model_3 row-count or service-time figure that counts the 2021 file as an independent
+        event in addition to bilfinger2024''s identical recording.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for the Tesla Model 3 SR+ vehicle in this release.
+    status: Stated
+    source: docs/descriptor/TABLE3_faults.md (bilfinger2025's one listed fault is the second VW ID.3 only); reports/candidates/bilfinger2025/NOTES.md ("Faults, 1, in 1 battery").
+    release_value: No label column and no reported fault for the Tesla Model 3 SR+ vehicle in this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 3''s bilfinger2025 fault count (1, not attributable to either Tesla_Model_3 file).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an electric vehicle of model Tesla Model 3 Standard Range Plus (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2025), arXiv 2508.15517v1, p. 8 and p. 13 and p. 13.
+    release_value: >-
+      Stated: an electric vehicle of model Tesla Model 3 Standard Range Plus (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None documented by the loader ("clean=True changes nothing"). This stage's finding that the 2025 file's
+      cell_voltage_* columns collapse to 3 distinct series is a property of the released file itself (the loader
+      renames nothing and reads the feather file as released, fielddata/loaders/_bilfinger.py load()), not a loader
+      artifact; its cause (a decoding or export limitation on the authors' side) is not established here.
+    status: Unknown
+    source: fielddata/loaders/_bilfinger.py (load(), "the frame is returned unchanged" for clean=False); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: None documented by the loader ("clean=True changes nothing"). This stage's finding that the 2025
+      file's cell_voltage_* columns collapse to 3 distinct series is a property of the released file itself (the loader
+      renames nothing and reads the feather file as released, fielddata/loaders/_bilfinger.py load()), not a loader
+      artifact; its cause (a decoding or export limitation on the authors' side) is not established here.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Whether the 2025 Tesla Model 3 file should be described as fully raw per-cell telemetry (it
+        is raw, but not per-cell resolved beyond 3 groups).'

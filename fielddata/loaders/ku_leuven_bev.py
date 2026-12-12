@@ -84,3 +84,23 @@ def load(unit, session_type=None, clean=False, session=None):
     out = concat(frames, _PACKAGE, clean, unit=name, session_type=session_type, sessions=len(frames))
     out["unit"] = name
     return out.set_index("Timestamp").sort_index(kind="stable")
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "max-min"
+NATIVE_CURRENT_SIGN = "discharge positive (observed)"
+STANDARD_MAPPING = {"RawBattCurrent132": ("pack_current", -1), "BattVoltage132": ("pack_voltage", 1),
+                    "SOCave292": ("soc", 1), "BMSminPackTemperature": ("temp_min", 1),
+                    "BMSmaxPackTemperature": ("temp_max", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "BEV1", "session_type": "driving"}
+QUICKSTART_PLOT = ("BattVoltage132", None)
+
+# from fielddata/fetch.py
+FETCH_MANUAL_NOTES = ["the zip is Dataverse's \"Access dataset > Download ZIP\" on the KU Leuven RDR page."]
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one row per vehicle")

@@ -1,0 +1,20 @@
+measure,value
+frames_in_record,116330
+warning_frame_zero_based,116276
+collapse_frame_zero_based,116305
+last_frame_zero_based,116329
+frames_warning_to_collapse,29
+frames_collapse_to_end,24
+rows_abs_current_ge_900A_in_record,0
+rows_abs_current_ge_900A_in_warning_window,0
+rows_identical_to_previous_in_warning_window,16
+current_A_range_in_warning_window,-0.0 to 4.2
+minutes_warning_to_collapse_at_1s,0.48
+minutes_collapse_to_end_at_1s,0.4
+days_whole_record_at_1s,1.35
+minutes_warning_to_collapse_at_10s,4.83
+minutes_collapse_to_end_at_10s,4.0
+days_whole_record_at_10s,13.46
+minutes_warning_to_collapse_at_30s,14.5
+minutes_collapse_to_end_at_30s,12.0
+days_whole_record_at_30s,40.39

@@ -1,0 +1,280 @@
+# Validation source for the cloverleaf data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Zenodo record 10.5281/zenodo.6373656 (Futech, EU CIRCUSOL project, 2022-03-21); no paper. Context only:
+# pv-magazine, 21 January 2022 (not checked). cloverleaf is not part of the Cao fault-detection paper reproduced
+# elsewhere in reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims affected" are the catalog's own
+# descriptor tables (docs/descriptor/TABLE2_packages.md) and the data card text (docs/DATA_CARDS.md).
+# Check outputs: reports/checks/validation/cloverleaf_stage3c.csv (scripts/checks/validation/cloverleaf_stage3c.py,
+# new for this stage); fielddata/package_facts.csv; fielddata/loaders/cloverleaf_SCHEMA.md.
+dataset: cloverleaf
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive (Ipack). Not documented by the Zenodo record, which defines no sign convention. Measured
+      on the three pack sheets (raw): corr(Ipack, next-row dSOC) is 0.717 to 0.726; on the typical-day sheet SOC rises
+      after 99 of 100 rows with Ipack > 0.5 A and falls after 109 of 112 rows with Ipack < -0.5 A. The standard view
+      keeps this sign (already charge positive; SIGN_INFO in scripts/facts/data_cards.py).
+    status: Inferred
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, Ipack row and Standard view; scripts/checks/source_audit/changan_cloverleaf_fei_agv/cloverleaf_audit_checks.py
+      output (cloverleaf_out.txt), corr and sign-agreement figures.
+    release_value: 'Native: charge positive (Ipack). Not documented by the Zenodo record, which defines no sign convention.
+      Measured on the three pack sheets (raw): corr(Ipack, next-row dSOC) is 0.717 to 0.726; on the typical-day sheet
+      SOC rises after 99 of 100 rows with Ipack > 0.5 A and falls after 109 of 112 rows with Ipack < -0.5 A. The standard
+      view keeps this sign (already charge positive; SIGN_INFO in scripts/facts/data_cards.py).'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md cloverleaf row (no current-sign-dependent figure)'
+      - 'unresolved: any future charge/discharge split for cloverleaf.'
+  - item: Current units
+    value: >-
+      Amperes, stated directly in the workbook's own row 2 ("Ampere" for Ipack on every sheet). Not an author
+      narrative statement; no separate paper exists.
+    status: Stated
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, Columns table; cloverleaf_audit_checks.py output, units row ("Ipack": "Ampere").
+    release_value: Amperes, stated directly in the workbook's own row 2 ("Ampere" for Ipack on every sheet). Not an
+      author narrative statement; no separate paper exists.
+    paper_value: unsplit
+    claims: []
+  - item: Voltage units
+    value: >-
+      Volts, stated directly in the workbook's own row 2 ("Volt" for Vpack, Vcavg, Vcmax, Vcmin, Vcdif on every sheet).
+    status: Stated
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, Columns table; cloverleaf_audit_checks.py output, units row.
+    release_value: Volts, stated directly in the workbook's own row 2 ("Volt" for Vpack, Vcavg, Vcmax, Vcmin, Vcdif
+      on every sheet).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv cloverleaf chemistry (NMC-class, from the 99th percentile of released
+        cell voltage, which assumes these volts are correct).'
+  - item: Sampling interval
+    value: >-
+      Stated: "All values are average values over 20000 seconds" (the three pack sheets) and "... 172 seconds" (typical
+      day), row 1 of each sheet. Measured: 520 to 521 rows per pack sheet over 2021-09-01 to 2022-01-01 (122 days,
+      consistent with about 527 steps of 20,000 s) and 489 rows for the typical day (one day, consistent with about
+      502 steps of 172 s). package_facts.csv's data_card_sampling_interval_s (20,000.0, all three percentiles) agrees.
+    status: Agree
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, averaging-note quote and Unit count section; cloverleaf_audit_checks.py
+      output (systems() row counts); fielddata/package_facts.csv cloverleaf data_card_sampling_interval_s.
+    release_value: 'Stated: "All values are average values over 20000 seconds" (the three pack sheets) and "... 172
+      seconds" (typical day), row 1 of each sheet. Measured: 520 to 521 rows per pack sheet over 2021-09-01 to 2022-01-01
+      (122 days, consistent with about 527 steps of 20,000 s) and 489 rows for the typical day (one day, consistent
+      with about 502 steps of 172 s). package_facts.csv''s data_card_sampling_interval_s (20,000.0, all three percentiles)
+      agrees.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv cloverleaf span_unit_years (1.0, first-to-last pack-sheet span).'
+  - item: Timestamps and time zone
+    value: >-
+      Not stated: the Zenodo record defines no time zone. Measured (raw, checked 2026-10-04): on the three pack
+      sheets, the released `date` column equals `epoch_ms` read as UTC in every month from September 2021 to
+      January 2022 (offset 0.0 h, all rows). On the typical-day sheet (1 January 2022, all 489 rows) `date` is one
+      hour ahead of `epoch_ms` read as UTC (for example epoch_ms 2021-12-31 23:01:26 UTC against released date
+      2022-01-01 00:01:26), i.e. UTC+1 (CET). The two kinds of sheet in the same release therefore do not share a
+      clock basis.
+    status: Conflict
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md ("the two kinds of sheet do not share a clock basis"); cloverleaf_audit_checks.py
+      output, "offset date - UTC(epoch_ms)" tables and "first rows" for each sheet.
+    release_value: 'Not stated: the Zenodo record defines no time zone. Measured (raw, checked 2026-10-04): on the three
+      pack sheets, the released `date` column equals `epoch_ms` read as UTC in every month from September 2021 to January
+      2022 (offset 0.0 h, all rows). On the typical-day sheet (1 January 2022, all 489 rows) `date` is one hour ahead
+      of `epoch_ms` read as UTC (for example epoch_ms 2021-12-31 23:01:26 UTC against released date 2022-01-01 00:01:26),
+      i.e. UTC+1 (CET). The two kinds of sheet in the same release therefore do not share a clock basis.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that lines up typical-day timing with pack-sheet timing (none exists today; the two
+        time bases differ by 1 h and must not be merged without adjustment).'
+  - item: Channel order and indexing
+    value: >-
+      No individual cell-voltage channel is released. The workbook gives only pack-level cell-voltage summaries in
+      this column order (row 1 of each sheet): SOH, SOC, Vcdif (spread), Vcavg (mean), Vcmax, Vcmin, then Vpack,
+      Ipack. No channel indexes a specific physical cell.
+    status: Stated
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, Columns table and `_PACK_COLUMNS` in fielddata/loaders/cloverleaf.py;
+      fielddata/package_facts.csv cloverleaf cell_channels_measured (not_in_release), data_card_cell_voltage_channels (0.0).
+    release_value: 'No individual cell-voltage channel is released. The workbook gives only pack-level cell-voltage
+      summaries in this column order (row 1 of each sheet): SOH, SOC, Vcdif (spread), Vcavg (mean), Vcmax, Vcmin, then
+      Vpack, Ipack. No channel indexes a specific physical cell.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md cloverleaf cell column ("not in release").'
+  - item: Temperature channels and units
+    value: No temperature channel is released on any sheet (pack or typical-day).
+    status: Not logged
+    source: >-
+      fielddata/loaders/cloverleaf.py `_PACK_COLUMNS` (no temperature field); fielddata/package_facts.csv cloverleaf
+      data_card_temperature (none).
+    release_value: No temperature channel is released on any sheet (pack or typical-day).
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: >-
+      Not documented. "The sources do not say how they are obtained; they are presumably BMS-reported estimates" (the
+      Zenodo record defines no column).
+    status: Inferred
+    source: fielddata/loaders/cloverleaf_SCHEMA.md, SOH/SOC row.
+    release_value: Not documented. "The sources do not say how they are obtained; they are presumably BMS-reported estimates"
+      (the Zenodo record defines no column).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv cloverleaf energy_mwh note, which "assumes the released SOC and
+        SOH are accurate BMS estimates".'
+  - item: Pack-voltage meaning
+    value: >-
+      Vpack, released directly and named as pack voltage by the workbook's own column header. No further definition
+      (terminal vs. open-circuit, measurement point) is given by the record.
+    status: Stated
+    source: fielddata/loaders/cloverleaf_SCHEMA.md, Vpack row.
+    release_value: Vpack, released directly and named as pack voltage by the workbook's own column header. No further
+      definition (terminal vs. open-circuit, measurement point) is given by the record.
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv cloverleaf energy_mwh note ("times mean pack voltage 360 V").'
+  - item: Missing-value placeholders
+    value: >-
+      None found. No sentinel convention is documented (package_facts.csv sentinels_documented: no). A new check
+      (raw, all four sheets: three pack sheets and the typical day) finds zero nulls in every released column, zero
+      SOC or SOH values outside 0-100, zero Vpack values at or below 0 V or above 500 V, and zero cell-voltage summary
+      values at or below 0 V or above 5 V (implausible for an NMC-class pack).
+    status: Agree
+    source: >-
+      fielddata/package_facts.csv cloverleaf sentinels_documented; reports/checks/validation/cloverleaf_stage3c.csv
+      (scripts/checks/validation/cloverleaf_stage3c.py, new for this stage).
+    release_value: 'None found. No sentinel convention is documented (package_facts.csv sentinels_documented: no). A
+      new check (raw, all four sheets: three pack sheets and the typical day) finds zero nulls in every released column,
+      zero SOC or SOH values outside 0-100, zero Vpack values at or below 0 V or above 500 V, and zero cell-voltage
+      summary values at or below 0 V or above 5 V (implausible for an NMC-class pack).'
+    paper_value: ''
+    claims: []
+  - item: Chemistry
+    value: >-
+      NMC-class, derived from the released data by the package facts cell-voltage rule (99th percentile of released
+      cell voltage, 4.071 V over 3 packs, above the >3.95 V NMC-class threshold). No author document names a chemistry;
+      lead-acid vs. lithium-ion is not in question here, only the lithium cathode family, which cannot be told apart
+      by this rule (NMC, NCA and LMO read alike).
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv cloverleaf chemistry; fielddata/specs.py cell-voltage range rule; docs/descriptor/TABLE2_packages.md
+      footnote on NMC-class inference.
+    release_value: NMC-class, derived from the released data by the package facts cell-voltage rule (99th percentile
+      of released cell voltage, 4.071 V over 3 packs, above the >3.95 V NMC-class threshold). No author document names
+      a chemistry; lead-acid vs. lithium-ion is not in question here, only the lithium cathode family, which cannot
+      be told apart by this rule (NMC, NCA and LMO read alike).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md cloverleaf chemistry cell ("NMC-class").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released and not derivable. The workbook gives pack- and cell-summary signals only; it states no physical
+      cell count, no series count and no parallel count for any of the three packs.
+    status: Unknown
+    source: >-
+      fielddata/package_facts.csv cloverleaf cells_liion ("The released workbooks provide pack and cell-summary
+      signals but do not state physical cell count."); fielddata/loaders/cloverleaf_SCHEMA.md (no cell-count statement
+      anywhere in the Zenodo record).
+    release_value: Not released and not derivable. The workbook gives pack- and cell-summary signals only; it states
+      no physical cell count, no series count and no parallel count for any of the three packs.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md cloverleaf cell column ("not in release").'
+  - item: Nominal pack voltage
+    value: Not stated. Series count is unknown. The saved calculation's 360 V is a mean operating voltage, not a verified nominal pack rating.
+    status: Unknown
+    source: fielddata/loaders/cloverleaf_SCHEMA.md; fielddata/package_facts.csv, cloverleaf energy_mwh method note; doi:10.5281/zenodo.6373656.
+    release_value: Not stated. Series count is unknown. The saved calculation's 360 V is a mean operating voltage, not a verified nominal pack rating.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data: 79.7 kWh for the three-pack system together, not per pack. Saved beginning-of-life approximation from 65.7 Ah over a 71 percent BMS SOC swing, divided by BMS SOH 0.89, times mean pack voltage 360 V and three assumed-identical packs. Not a stated rating or an unfiltered raw-data statistic. The earlier unverified 84 kWh trade-press figure is not adopted.'
+    status: Inferred
+    source: fielddata/package_facts.csv, cloverleaf energy_mwh, full method note; fielddata/loaders/cloverleaf_SCHEMA.md, unit and energy basis; scripts/facts/_extra.py, cloverleaf calculation.
+    release_value: 'Estimated from data: 79.7 kWh for the three-pack system together, not per pack. Saved beginning-of-life approximation from 65.7 Ah over a 71 percent BMS SOC swing, divided by BMS SOH 0.89, times mean pack voltage 360 V and three assumed-identical packs. Not a stated rating or an unfiltered raw-data statistic. The earlier unverified 84 kWh trade-press figure is not adopted.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Three physical packs (2100173, 2100177, 2100179), each with its own serial number, inverter workbook and state
+      of health (90.0-93.0, 89.0-91.4, 89.0-91.4 percent), run as one second-life system. Decided 2026-10-03: counted
+      as three units, the same rule as m5bat-2023-04 (one unit per physical pack). No overlap with any other release
+      in the collection is recorded in docs/DECISIONS.md.
+    status: Agree
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md, Unit count section (decision and correlation evidence, 2026-10-03);
+      fielddata/package_facts.csv cloverleaf units_released; docs/DECISIONS.md (no cloverleaf row in the overlaps table).
+    release_value: 'Three physical packs (2100173, 2100177, 2100179), each with its own serial number, inverter workbook
+      and state of health (90.0-93.0, 89.0-91.4, 89.0-91.4 percent), run as one second-life system. Decided 2026-10-03:
+      counted as three units, the same rule as m5bat-2023-04 (one unit per physical pack). No overlap with any other
+      release in the collection is recorded in docs/DECISIONS.md.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md cloverleaf units column (3).'
+  - item: Window and snippet structure
+    value: >-
+      One continuous record per pack, not windows or snippets: 521 rows (2100173) or 520 rows (2100177, 2100179) at
+      20,000 s averages, 2021-09-01 to 2022-01-01, plus a separate 489-row typical-day sheet (172 s averages,
+      2022-01-01) that is not a unit. No gap or discontinuity is documented or apparent from the row counts matching
+      the stated averaging window.
+    status: Measured
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md ("three HV pack sheets ... 520 or 521 rows each"); cloverleaf_audit_checks.py
+      output (systems() table).
+    release_value: 'One continuous record per pack, not windows or snippets: 521 rows (2100173) or 520 rows (2100177,
+      2100179) at 20,000 s averages, 2021-09-01 to 2022-01-01, plus a separate 489-row typical-day sheet (172 s averages,
+      2022-01-01) that is not a unit. No gap or discontinuity is documented or apparent from the row counts matching
+      the stated averaging window.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv cloverleaf span_unit_years (1.0).'
+  - item: Label definitions and provenance
+    value: >-
+      No fault or event label of any kind is released; cloverleaf has no rows in docs/descriptor/TABLE3_faults.md.
+      Only SOH and SOC are released as condition signals.
+    status: Not logged
+    source: docs/descriptor/TABLE3_faults.md (no cloverleaf row); fielddata/loaders/cloverleaf_SCHEMA.md.
+    release_value: No fault or event label of any kind is released; cloverleaf has no rows in docs/descriptor/TABLE3_faults.md.
+      Only SOH and SOC are released as condition signals.
+    paper_value: ''
+    claims: []
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: every value is an average over the sheet's window (20,000 s or 172 s), not instantaneous readings, so
+      Vcmax and Vcmin are averages of the per-sample extremes, not the extremes over the window. No other cleaning,
+      filtering or filling is stated or found (new check: zero nulls, zero out-of-range values; see Missing-value
+      placeholders).
+    status: Stated
+    source: >-
+      fielddata/loaders/cloverleaf_SCHEMA.md ("Row 1 of each sheet says ... average values ..."); reports/checks/validation/cloverleaf_stage3c.csv.
+    release_value: 'Stated: every value is an average over the sheet''s window (20,000 s or 172 s), not instantaneous
+      readings, so Vcmax and Vcmin are averages of the per-sample extremes, not the extremes over the window. No other
+      cleaning, filtering or filling is stated or found (new check: zero nulls, zero out-of-range values; see Missing-value
+      placeholders).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cloverleaf cell-voltage-spread statistic (Vcdif), which is a windowed average, not an instantaneous
+        spread.'

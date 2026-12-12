@@ -6,7 +6,7 @@ derived-output note for each (fielddata/registry.py, ``derived_outputs``). A fil
 lists every note.
 
 Decision recorded here (maintainer, 2 October 2026): this repository is non-commercial (free, public, academic, no
-revenue). Derived outputs of the four non-commercial releases are published under each release's own license.
+revenue). Derived outputs of the non-commercial releases (listed from fielddata/registry.py) are published under each release's own license.
 Previews and facts of the two releases that state no data license (ppl, zhou2026) are also published; their
 authors were asked and did not reply.
 
@@ -63,6 +63,12 @@ def main() -> None:
         notes = sorted({PACKAGES[p]["derived_outputs"] for p in packages})
         rows.append((path, packages, notes))
     counts = Counter(note for _, packages, _ in rows for note in {PACKAGES[p]["derived_outputs"] for p in packages})
+    noncommercial = {p: e["license"] for p, e in sorted(PACKAGES.items()) if "-NC" in e["license"].upper()}
+    by_licence = {}
+    for p, lic in noncommercial.items():
+        by_licence.setdefault(lic, []).append(p)
+    noncommercial_text = "; ".join(f"{' and '.join(ps) if len(ps) < 3 else ', '.join(ps[:-1]) + ' and ' + ps[-1]}, {lic}"
+                                   for lic, ps in sorted(by_licence.items()))
     lines = [
         "# Derived-output license audit",
         "",
@@ -71,7 +77,7 @@ def main() -> None:
         "Decision (maintainer, 2 October 2026): this repository is non-commercial use (free, public, academic, no revenue).",
         "",
         "- Releases under CC BY, CC0 or MIT: derived outputs may be published, crediting the release.",
-        "- The four non-commercial releases (changan and evbattery, CC BY-NC-SA 4.0; schaeffer and tumftm, CC BY-NC 4.0): derived outputs are published for non-commercial use only, each under its release's license. The dashboard prints that license under each preview.",
+        f"- The {len(noncommercial)} non-commercial releases ({noncommercial_text}): derived outputs are published for non-commercial use only, each under its release's license. The dashboard prints that license under each preview.",
         "- The two releases with no stated data license (ppl, zhou2026): previews and facts are published by maintainer decision. Their authors were emailed and did not reply. The dashboard says under each preview that no license is stated.",
         "",
         f"{len(rows)} tracked files are derived from releases. Files per note (a file made from several releases counts under each): "

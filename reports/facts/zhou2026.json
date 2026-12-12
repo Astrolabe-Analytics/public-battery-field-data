@@ -2,7 +2,7 @@
   "package": "zhou2026",
   "facts": {
     "application": {
-      "value": "passenger EV, bus",
+      "value": "passenger car, bus",
       "basis": "derived",
       "source": "classification mapping required by the facts audit brief",
       "note": "The release holds two NMC passenger cars (vehicle45, vehicle69) and one LFP bus (LFP01): https://doi.org/10.1038/s41560-026-02131-5, SI Supplementary Table 1 p. 16, and TotalCells 95 / 156 (measured)."

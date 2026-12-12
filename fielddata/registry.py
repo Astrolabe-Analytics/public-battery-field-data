@@ -39,7 +39,7 @@ PACKAGES.update({
     "changan": _entry("changan", "Multi-modal framework for battery SOH evaluation using open-source EV data", "http://ivstskl.changan.com.cn/?p=2697", "https://github.com/HoraceLiu1010/Multi-modal-SOH-estimation", "https://doi.org/10.1038/s41467-025-56485-7", "CC BY-NC-SA 4.0", "Multi-modal framework for battery state of health evaluation using open-source electric vehicle data/data", ["raw/RAW_DATA.z01", "raw/RAW_DATA.zip"]),
     "cloverleaf": _entry("cloverleaf", "Monitoring data second-life battery at Cloverleaf", "https://doi.org/10.5281/zenodo.6373656", None, "Voets and Ben-Al-Lal, pv magazine, 21 Jan 2022", "CC BY 4.0", "Monitoring data second-life battery at Cloverleaf/data", ["Monitoring data 2nd life battery.zip"]),
     "deng": _entry("deng", "Prognostics of battery capacity based on charging data for on-road vehicles", "https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles", "https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles", "https://doi.org/10.1016/j.apenergy.2023.120954", "MIT (repository)", "Prognostics of battery capacity based on charging data and data-driven methods for on-road vehicles/data", ["#1.rar through #20.rar"]),
-    "evbattery": _entry("evbattery", "EVBattery - Large-Scale EV Dataset for Battery Health & Capacity", "https://doi.org/10.6084/m9.figshare.23301881", "https://github.com/thinkenergy/dynamic_vae", "arXiv:2201.12358", "CC BY-NC-SA 4.0", "EVBattery - A Large-Scale Electric Vehicle Dataset for Battery Health and Capacity Estimation/data", ["battery_dataset1.tar.gz", "battery_dataset2.tar.gz", "battery_dataset3.tar.gz"]),
+    "evbattery": _entry("evbattery", "EVBattery - Large-Scale EV Dataset for Battery Health & Capacity", "https://doi.org/10.6084/m9.figshare.23301881", "https://github.com/thinkenergy/dynamic_vae", "arXiv:2201.12358", "CC BY 4.0", "EVBattery - A Large-Scale Electric Vehicle Dataset for Battery Health and Capacity Estimation/data", ["battery_dataset1.tar.gz", "battery_dataset2.tar.gz", "battery_dataset3.tar.gz"]),
     "fei_bus": _entry("fei_bus", "Real EV dataset - Commercial Electric Buses", "https://doi.org/10.17632/j9ky68gnd3.3", None, "Mendeley", "CC BY 4.0", "Real EV dataset - Commercial Electric Buses/data", ["vin1.csv", "vin5.csv", "vin12.csv", "vin19.csv"]),
     "flashbattery-agv": _entry("flashbattery-agv", "Automated Battery Power Fade Estimation for Fast Charge/Discharge", "https://zenodo.org/records/7748947", None, "https://doi.org/10.1109/CCNC51644.2023.10060391", "CC BY 4.0", "Automated Battery Power Fade Estimation for Fast Charge and Discharge Operations/data", ["dataset.csv"]),
     "ku_leuven_bev": _entry("ku_leuven_bev", "Unveiling Energy Dynamics of Battery Electric Vehicle Using High-Resolution Data", "https://doi.org/10.48804/8KPDTW", "https://github.com/mayasko/BEV-data", "https://doi.org/10.1038/s41597-025-06148-5", "CC BY 4.0", "Unveiling Energy Dynamics of Battery Electric Vehicle Using High-Resolution Data/data", ["doi-10.48804-8kpdtw.zip"]),
@@ -47,6 +47,14 @@ PACKAGES.update({
     "m5bat-2023-04": _entry("m5bat-2023-04", "M5BAT Large-Scale Battery Storage System: Evaluation Operation Report 04/2023", "https://publications.rwth-aachen.de/record/985923", None, "https://doi.org/10.18154/RWTH-2024-04895", "CC BY 4.0", "M5BAT Large-Scale Battery Storage System Dataset - Evaluation Operation Report 04-2023/data", ["M5BAT_04-2023_RAW.zip"]),
     "m5bat-pbacid": _entry("m5bat-pbacid", "Operational Degradation of Flooded Lead-Acid Under FCR: Long-Term Evidence", "https://publications.rwth-aachen.de/record/1038622", None, "https://doi.org/10.3390/en19174141", "CC BY 4.0", "Operational Degradation of Flooded Lead-Acid Storage Under Frequency Containment Reserve/data", ["Full_Dataset_M5BAT_Battery_Unit_Pb1.zip"]),
 })
+# EVBattery is deposited twice with identical archives (all three match the figshare MD5 and the Mendeley SHA-256,
+# scripts/checks/evbattery_deposit_hashes.py, reports/checks/evbattery_deposit_hashes.json). figshare states
+# CC BY-NC-SA 4.0 and Mendeley ("EV field datasets Tsinghua") CC BY 4.0; the least restrictive licence granted applies
+# (maintainer decision 2026-12-06, applied 2026-12-10). Both deposits are cited.
+PACKAGES["evbattery"]["urls"]["data_mendeley"] = "https://doi.org/10.17632/mcsh4hnb8b.1"
+PACKAGES["evbattery"]["license_note"] = ("CC BY 4.0 from the Mendeley deposit doi:10.17632/mcsh4hnb8b.1; the figshare "
+                                         "deposit doi:10.6084/m9.figshare.23301881 holds identical archives under "
+                                         "CC BY-NC-SA 4.0 (hashes: reports/checks/evbattery_deposit_hashes.json)")
 PACKAGES["m5bat-pbacid"]["urls"]["dataset_doi"] = "https://doi.org/10.18154/RWTH-2026-06637"
 PACKAGES["m5bat-pbacid"]["paper_citation"] = "Zurmühlen, Koltermann, Sauer, \"Operational Degradation of Flooded Lead-Acid Storage Under Frequency Containment Reserve\", Energies 19(17) 4141 (2026), doi:10.3390/en19174141"
 PACKAGES["m5bat-pbacid"]["checksum_source"] = "RWTH record page https://publications.rwth-aachen.de/record/1038622, checked manually 2026-09-10"
@@ -69,7 +77,7 @@ _LICENSE_SOURCES = {
     "changan": "http://ivstskl.changan.com.cn/?p=2697",
     "cloverleaf": "https://doi.org/10.5281/zenodo.6373656",
     "deng": "https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles",
-    "evbattery": "https://doi.org/10.6084/m9.figshare.23301881",
+    "evbattery": "https://doi.org/10.17632/mcsh4hnb8b.1",
     "fei_bus": "https://doi.org/10.17632/j9ky68gnd3.3",
     "flashbattery-agv": "https://zenodo.org/records/7748947",
     "ku_leuven_bev": "https://doi.org/10.48804/8KPDTW",
@@ -247,7 +255,7 @@ CANDIDATES.update({
         "beijing_ev", "Online estimation of driving range for battery electric vehicles based on SOC-segmented actual driving cycle",
         "https://doi.org/10.17632/mm9rvfvmrb.3", "https://doi.org/10.1016/j.est.2022.104091", "CC BY 4.0",
         "Online estimation of driving range for battery electric vehicles based on SOC-segmented actual driving cycle",
-        ["2018/**", "2019/**"], {"application": "EV (passenger car)", "chemistry": None, "units": 1, "span": "12 days, 2018-01 to 2019-08"},
+        ["2018/**", "2019/**"], {"application": "EV (type not disclosed)", "chemistry": None, "units": 1, "span": "12 days, 2018-01 to 2019-08"},
         checksum_source="https://data.mendeley.com/public-api/datasets/mm9rvfvmrb (folders/3)"),
 })
 
@@ -278,21 +286,19 @@ CANDIDATES.update({
                  "https://api.datacite.org/dois/10.18154/RWTH-2024-01907")),
     "cornejo_stabl": _ondeck(
         "cornejo_stabl", "BatteryRecursiveGPs.jl",
-        "https://doi.org/10.5281/zenodo.22281621", None, "MIT",
+        "https://doi.org/10.5281/zenodo.22281621", "https://arxiv.org/abs/2609.04487", "MIT",
         "Cornejo STABL second-life storage",
         ["martincornejo/BatteryRecursiveGPs.jl-v0.1.0.zip"],
-        {"application": "stationary storage (second-life)", "chemistry": "LMO (supplied screening context, unverified)",
-         "units": "1 system, 27 modules, 324 logical cells (author README; not a physical-cell census)",
-         "span": "2025-12-10/11 analysis window; 2026-01-31 and 2026-02-01 validation filenames",
+        {"application": "stationary storage (second-life)", "chemistry": "LMO/graphite (paper p. 3)",
+         "units": "1 system, 27 modules, 324 logical channels, 648 physical cells (paper p. 3, cell_map.csv)",
+         "span": "Raw cycling timestamps measured in reports/candidates/cornejo_stabl/recordings.csv; reference logs excluded",
          "version": "v0.1.0", "concept_doi": "10.5281/zenodo.22281620",
          "source_files": [{"name": "martincornejo/BatteryRecursiveGPs.jl-v0.1.0.zip",
                            "bytes": 19516459, "checksum": "md5:3c8b7980e24692039e9f61f83e4d780f"}],
-         "screening_notes": "Short field-operation case study inside a code release, not long-term aging data. Author tree lists cycle CSVs, validation parquet logs and reference OCV in yuasa/data/. Supplied context identifies a STABL Energy MMC prototype with 2P GS Yuasa LEV50N cells and 20 s cycle logs; these details await source/data screening. No data downloaded."},
+         "screening_notes": "Short field-operation case study inside a code release, not long-term aging data. Paper pp. 3, 9 and 14 separates cycling telemetry from dedicated reference measurements and reports two busbar-contact faults. Raw values retained. Shared v1.4 rebuild pending."},
         code="https://github.com/martincornejo/BatteryRecursiveGPs.jl/tree/v0.1.0",
         license_source="https://zenodo.org/records/22281621",
-        checksum_source="https://zenodo.org/api/records/22281621",
-        context=("author README: Estimating the Health and State of Charge of Each Cell in a Second-Life Battery System from Field Data",
-                 "https://github.com/martincornejo/BatteryRecursiveGPs.jl/tree/v0.1.0")),
+        checksum_source="https://zenodo.org/api/records/22281621"),
 })
 
 # v1.3 intake (2026-11-20): three releases admitted with loader, schema note, synthetic-data test, facts script and
@@ -339,6 +345,14 @@ for _name in V13_ADMITTED:
     _entry_v13.pop("status", None)
     PACKAGES[_name] = _entry_v13
 
+# Admission is approved independently of the coordinated v1.4 output rebuild.
+V14_ADMITTED = ["cornejo_stabl"]
+V14_REBUILD_PENDING: list[str] = []  # cleared by the final v1.4 rebuild (2026-12-11)
+for _name in V14_ADMITTED:
+    _entry_v14 = CANDIDATES.pop(_name)
+    _entry_v14.pop("status", None)
+    PACKAGES[_name] = _entry_v14
+
 # Related sources for releases without a paper (maintainer, 2026-10-16): shown as "related" next to the author citation.
 PACKAGES["cloverleaf"]["urls"]["context"] = ("https://www.pv-magazine.com/2022/01/21/economic-and-technical-feasibility-of-a-storage-as-a-"
                                              "service-model-using-second-life-batteries-for-a-commercial-end-user/")
@@ -363,6 +377,55 @@ PACKAGES["bilfinger2025"] = {
 }
 PACKAGES["bilfinger2025"]["urls"]["dataset_doi"] = "https://doi.org/10.14459/2024mp1765567"
 PACKAGES["bilfinger2025"]["urls"]["preprint"] = "https://arxiv.org/abs/2508.15517"
+
+# Battery Data Commons v02.12.2026. Deterministic shared URL/DOI matches only.
+# None means no exact linked record, not proof that BDC has no related dataset.
+# Lists permit more than one BDC record for a release. Refresh at each BDC version.
+_BDC_IDS = {
+    "aitio": ["bdc_000160"],
+    "beijing_ev": ["bdc_000238"],
+    "bilfinger2024": None,
+    "bilfinger2025": None,
+    "bilfinger2026": ["bdc_000380"],
+    "birds_cubesat": ["bdc_000242"],
+    "brazil_star": ["bdc_000237"],
+    "cao": ["bdc_000241"],
+    "cell_to_pack": ["bdc_000403"],
+    "changan": ["bdc_000249"],
+    "cloverleaf": None,
+    "cornejo_stabl": ["bdc_000417"],
+    "deng": ["bdc_000236"],
+    "evbattery": None,
+    "fei_bus": None,
+    "flashbattery-agv": None,
+    "giu_ebike": ["bdc_000435"],
+    "ku_leuven_bev": None,
+    "li2026": None,
+    "li2026_evfault": ["bdc_000428"],
+    "lin_agv": ["bdc_000405"],
+    "m5bat-2023-04": ["bdc_000232"],
+    "m5bat-pbacid": None,
+    "pnnl_epri": ["bdc_000410"],
+    "ppl": None,
+    "rise_conbat": None,
+    "rwth-android": ["bdc_000379"],
+    "rwth-home": ["bdc_000233"],
+    "rwth_commercial_fleet": None,
+    "schaeffer": ["bdc_000234"],
+    "shenzhen_charging": ["bdc_000240"],
+    "stanford_ev": ["bdc_000338"],
+    "tongji_rest": ["bdc_000325"],
+    "tsukuba": None,
+    "tum_id3_2022": ["bdc_000225"],
+    "tumftm": ["bdc_000243"],
+    "ved": None,
+    "xie": None,
+    "zhang2023": ["bdc_000246"],
+    "zhou2026": ["bdc_000415"],
+}
+for _entries in (PACKAGES, CANDIDATES):
+    for _slug, _metadata in _entries.items():
+        _metadata["bdc_id"] = _BDC_IDS.get(_slug)
 
 def metadata(package: str) -> dict:
     """Registry entry for an admitted package or a candidate."""

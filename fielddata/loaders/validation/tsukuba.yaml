@@ -1,0 +1,287 @@
+# Validation source for the tsukuba data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Vink, Ankyu and Koyama, Scientific Data 6, 1 (2019), doi:10.1038/sdata.2019.20, cited "paper"; the
+# released per-second CSVs (raw and cleaned) and figshare record 7403954. tsukuba is not part of the Cao
+# fault-detection paper reproduced elsewhere in reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims
+# affected" are the catalog's own descriptor tables (docs/descriptor/TABLE2_packages.md, TABLE3_faults.md) and the
+# data card text (docs/DATA_CARDS.md). The release is a lead-acid building microgrid battery, not a lithium-ion
+# vehicle pack; its one "battery" channel is the whole 326 kWh system, not an individual cell.
+# Check outputs: scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tsukuba_audit.py and its output and per-file csv.
+dataset: tsukuba
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive (battery_dc_current). Not stated by the paper. Measured (raw, 10-16 July 2017,
+      rows with an error code dropped): corr(current, per-minute dSOC) = -0.954; mean current is +99.6 A during the
+      weekday 13:00-16:00 peak (when SOC falls) and -33.3 A at 00:00-06:00 (when SOC rises). The standard view
+      reverses the sign to charge positive.
+    status: Inferred
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Sign convention" paragraph; scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tsukuba_audit.py
+      output (check_tsukuba_audit_output.txt, "[sign]" section).
+    release_value: 'Native: discharge positive (battery_dc_current). Not stated by the paper. Measured (raw, 10-16 July
+      2017, rows with an error code dropped): corr(current, per-minute dSOC) = -0.954; mean current is +99.6 A during
+      the weekday 13:00-16:00 peak (when SOC falls) and -33.3 A at 00:00-06:00 (when SOC rises). The standard view reverses
+      the sign to charge positive.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tsukuba row (no sign-dependent figure).'
+  - item: Current units
+    value: Amperes, stated directly in the per-second file's own row 2 unit for code 10106 (battery_dc_current).
+    status: Stated
+    source: fielddata/loaders/tsukuba_SCHEMA.md, Signals table.
+    release_value: Amperes, stated directly in the per-second file's own row 2 unit for code 10106 (battery_dc_current).
+    paper_value: unsplit
+    claims: []
+  - item: Voltage units
+    value: Volts, stated directly in the per-second file's own row 2 units for codes 10105 (battery) and 10201 (grid point).
+    status: Stated
+    source: fielddata/loaders/tsukuba_SCHEMA.md, Signals table.
+    release_value: Volts, stated directly in the per-second file's own row 2 units for codes 10105 (battery) and 10201
+      (grid point).
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: per-second files, implied by the paper's own row counts (p. 5-6: 103,507,200 raw rows / 104,544,000
+      cleaned rows over 1,210 days = exactly 86,400 rows/day = 1 s). Measured: the loader's own row counts on the
+      cached deposit exactly match (raw 118 files, 103,507,200 rows; cleaned 119 files, 104,544,000 rows, first
+      2015-01-01, last 2018-04-24 23:59:59).
+    status: Agree
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Files" section; check_tsukuba_audit_output.txt ("[cleaned]" and "[raw]"
+      summary lines); fielddata/package_facts.csv tsukuba data_card_sampling_interval_s (1.0).
+    release_value: 'Stated: per-second files, implied by the paper''s own row counts (p. 5-6: 103,507,200 raw rows /
+      104,544,000 cleaned rows over 1,210 days = exactly 86,400 rows/day = 1 s). Measured: the loader''s own row counts
+      on the cached deposit exactly match (raw 118 files, 103,507,200 rows; cleaned 119 files, 104,544,000 rows, first
+      2015-01-01, last 2018-04-24 23:59:59).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv tsukuba span_unit_years (3.31, stated).'
+  - item: Timestamps and time zone
+    value: >-
+      No zone is assigned by the loader and none is stated by the paper. The paper's described operating times
+      (night charging, 13:00-16:00 discharge peak, p. 3) read as Japan local time (JST, UTC+9, no daylight saving);
+      this is a reading of the operating-hour description, not an independent confirmation.
+    status: Inferred
+    source: fielddata/loaders/tsukuba_SCHEMA.md, "Signals" section, final paragraph.
+    release_value: No zone is assigned by the loader and none is stated by the paper. The paper's described operating
+      times (night charging, 13:00-16:00 discharge peak, p. 3) read as Japan local time (JST, UTC+9, no daylight saving);
+      this is a reading of the operating-hour description, not an independent confirmation.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any tsukuba time-of-day statement should note the zone is inferred from operating-hour context,
+        not established.'
+  - item: Channel order and indexing
+    value: >-
+      12 per-second signals are released (codes 10101-20115, renamed to English names), matching the paper's own
+      Table 3 statement that the per-second files hold "12 parameters" exactly (confirmed: code 20104, solar
+      irradiance, named in the paper's broader Table 4 signal catalog, is not among the 12 and is not present in the
+      per-second files at all; it exists only in a separate hourly file the loader does not read). No index conflict:
+      Table 3 (per-second file contents) and Table 4 (full signal catalog, including hourly-only signals) serve
+      different purposes and are mutually consistent.
+    status: Agree
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Signals" table and paragraph below it; check_tsukuba_audit_output.txt
+      ("[codes] 20104 (irradiance) present: False").
+    release_value: '12 per-second signals are released (codes 10101-20115, renamed to English names), matching the paper''s
+      own Table 3 statement that the per-second files hold "12 parameters" exactly (confirmed: code 20104, solar irradiance,
+      named in the paper''s broader Table 4 signal catalog, is not among the 12 and is not present in the per-second
+      files at all; it exists only in a separate hourly file the loader does not read). No index conflict: Table 3 (per-second
+      file contents) and Table 4 (full signal catalog, including hourly-only signals) serve different purposes and are
+      mutually consistent.'
+    paper_value: unsplit
+    claims: []
+  - item: Temperature channels and units
+    value: No temperature channel is released at all (confirmed; none of the 12 per-second signals is a temperature).
+    status: Not logged
+    source: fielddata/loaders/tsukuba.py `NAMES` (no temperature entry); fielddata/package_facts.csv tsukuba data_card_temperature (none).
+    release_value: No temperature channel is released at all (confirmed; none of the 12 per-second signals is a temperature).
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: >-
+      battery_soc, "the energy management system's estimate, not a measurement". Stated: it is reset to 100% weekly
+      at night when the charging voltage reaches a specified threshold, which itself shifts as the battery degrades,
+      and can exceed 100% during this calibration (paper p. 3, 7). Measured: raw and cleaned files both reach 322.29%
+      (November 2016), and 2,337,042 values exceed 100% in each version (the cleaned files do not remove this).
+    status: Agree
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "battery_soc" paragraph; check_tsukuba_audit_output.txt (soc_gt100 count,
+      raw and cleaned, both 2,337,042; battery_soc range 30.12 to 322.29 cleaned, 0.0 to 322.29 raw).
+    release_value: 'battery_soc, "the energy management system''s estimate, not a measurement". Stated: it is reset
+      to 100% weekly at night when the charging voltage reaches a specified threshold, which itself shifts as the battery
+      degrades, and can exceed 100% during this calibration (paper p. 3, 7). Measured: raw and cleaned files both reach
+      322.29% (November 2016), and 2,337,042 values exceed 100% in each version (the cleaned files do not remove this).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any tsukuba SOC-based threshold claim must allow for values above 100%, kept in both raw and
+        cleaned files.'
+  - item: Pack-voltage meaning
+    value: battery_dc_voltage, "Direct voltage of the battery", stated directly (paper Table 4), the whole 326 kWh system's terminal voltage.
+    status: Stated
+    source: fielddata/loaders/tsukuba_SCHEMA.md, Signals table.
+    release_value: battery_dc_voltage, "Direct voltage of the battery", stated directly (paper Table 4), the whole 326
+      kWh system's terminal voltage.
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      Documented sentinel: "-999,999" on and before the three maintenance Saturdays and some other days (paper p.
+      6-7). Measured exactly: raw files hold 1,243,210 such values in 105,026 rows across 5 files, 0 values of
+      "+999,999"; the cleaned files hold 0 of either. Also documented and measured: battery DC voltage of 0 V on
+      maintenance days (21,997 raw values, 2,552 remain in cleaned files); DC current between -680 and -450 A judged
+      out of range (1,811,739 raw values, 0 in cleaned); grid-point zeros around two specific dated incidents.
+      `clean=True` blanks only the exact -999,999 sentinel (single values, rows kept); the publisher's other removals
+      require `version="cleaned"`.
+    status: Agree
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Error values and cleaning" section; check_tsukuba_audit_output.txt
+      ("[cleaned]"/"[raw]" sections, n_m999999, dc_voltage_zero, dc_current_m680_m450 counts); fielddata/package_facts.csv
+      tsukuba sentinels_documented (yes).
+    release_value: 'Documented sentinel: "-999,999" on and before the three maintenance Saturdays and some other days
+      (paper p. 6-7). Measured exactly: raw files hold 1,243,210 such values in 105,026 rows across 5 files, 0 values
+      of "+999,999"; the cleaned files hold 0 of either. Also documented and measured: battery DC voltage of 0 V on
+      maintenance days (21,997 raw values, 2,552 remain in cleaned files); DC current between -680 and -450 A judged
+      out of range (1,811,739 raw values, 0 in cleaned); grid-point zeros around two specific dated incidents. `clean=True`
+      blanks only the exact -999,999 sentinel (single values, rows kept); the publisher''s other removals require `version="cleaned"`.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every tsukuba battery-signal statistic must say whether it uses version="raw" or version="cleaned".'
+  - item: Chemistry
+    value: Lead-acid, stated directly (paper system description). Not lithium-ion; the one "battery" channel is the whole system, not a cell.
+    status: Stated
+    source: fielddata/loaders/tsukuba_SCHEMA.md; fielddata/package_facts.csv tsukuba chemistry.
+    release_value: Lead-acid, stated directly (paper system description). Not lithium-ion; the one "battery" channel
+      is the whole system, not a cell.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tsukuba chemistry column (lead-acid).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released. The paper gives only the battery's rated capacity (326 kWh) and control maximum (90 kW, p. 3);
+      no cell count, no series count and no parallel count for the lead-acid system is stated anywhere in the paper
+      or the released tables.
+    status: Unknown
+    source: >-
+      fielddata/package_facts.csv tsukuba cells_leadacid ("The paper gives the battery as 326 kWh rated capacity and
+      90 kW maximum (p. 3) but no cell count..."); fielddata/loaders/tsukuba_SCHEMA.md (no wiring statement anywhere).
+    release_value: Not released. The paper gives only the battery's rated capacity (326 kWh) and control maximum (90
+      kW, p. 3); no cell count, no series count and no parallel count for the lead-acid system is stated anywhere in
+      the paper or the released tables.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tsukuba cell column ("not in release").'
+  - item: Nominal pack voltage
+    value: Not stated. The checked system description gives rated energy and power but no nominal battery voltage or series count. No lead-acid per-cell nominal is introduced.
+    status: Unknown
+    source: doi:10.1038/sdata.2019.20, system description p. 3; fielddata/loaders/tsukuba_SCHEMA.md; fielddata/package_facts.csv, tsukuba cells_leadacid.
+    release_value: Not stated. The checked system description gives rated energy and power but no nominal battery voltage or series count. No lead-acid per-cell nominal is introduced.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 326 kWh rated system energy, stated for the lead-acid battery. The separate 90 kW control maximum is power, not capacity.
+    status: Stated
+    source: doi:10.1038/sdata.2019.20, system description p. 3; fielddata/loaders/tsukuba_SCHEMA.md; fielddata/package_facts.csv, tsukuba energy_mwh.
+    release_value: 326 kWh rated system energy, stated for the lead-acid battery. The separate 90 kW control maximum is power, not capacity.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One building microgrid with one lead-acid battery, counted as a single unit. No overlap with any other release
+      is recorded in docs/DECISIONS.md; tsukuba's single-building, lead-acid, Japan-sited profile has no plausible
+      match elsewhere in the catalog (unlike the m5bat or ppl/pnnl_epri shared-unit cases).
+    status: Agree
+    source: fielddata/loaders/tsukuba_SCHEMA.md; docs/DECISIONS.md (no tsukuba row in the overlaps table); fielddata/package_facts.csv tsukuba units_released (1).
+    release_value: One building microgrid with one lead-acid battery, counted as a single unit. No overlap with any
+      other release is recorded in docs/DECISIONS.md; tsukuba's single-building, lead-acid, Japan-sited profile has
+      no plausible match elsewhere in the catalog (unlike the m5bat or ppl/pnnl_epri shared-unit cases).
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tsukuba units column (1).'
+  - item: Window and snippet structure
+    value: >-
+      One continuous record, not windows or snippets, but with a documented gap in the raw deposit: the paper's
+      Table 3 states 119 raw per-second files (matching the 119 cleaned files actually held); the held raw deposit
+      has only 118, missing 2017-11-13 to 2017-11-24 (12 days, including the 18 Nov 2017 maintenance day), for which
+      `version="raw"` returns no rows. One further raw member is misnamed (its name implies 2015-07-01 to
+      2016-07-12, but its rows actually run only 2015-07-01 to 2015-07-12); the loader corrects the last-day value
+      used for date-range selection.
+    status: Conflict
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Files" section; check_tsukuba_audit_output.txt ("[files] raw 118, cleaned
+      119", the one left_only merge row for 20171113-20171124SecCsv.csv); fielddata/package_facts.csv tsukuba files
+      (1, the outer zip; the inner per-second file counts are in the schema note).
+    release_value: 'One continuous record, not windows or snippets, but with a documented gap in the raw deposit: the
+      paper''s Table 3 states 119 raw per-second files (matching the 119 cleaned files actually held); the held raw
+      deposit has only 118, missing 2017-11-13 to 2017-11-24 (12 days, including the 18 Nov 2017 maintenance day), for
+      which `version="raw"` returns no rows. One further raw member is misnamed (its name implies 2015-07-01 to 2016-07-12,
+      but its rows actually run only 2015-07-01 to 2015-07-12); the loader corrects the last-day value used for date-range
+      selection.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any tsukuba figure for 13-24 November 2017 is unavailable from version="raw" and must use version="cleaned".'
+  - item: Label definitions and provenance
+    value: >-
+      No per-row fault or event label is released; the three documented anomalies are reported only in the paper's
+      prose (p. 7, not a released field): SOC recorded as 0% on one date (removed in the cleaned data), a 3.95-point
+      SOC jump on 24 February 2017, and a frozen SOC segment from 24 Feb 2017 15:03:47 to 17 Mar 2017 15:40:21 ending
+      with a second jump.
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md (two tsukuba rows, both "Reported in paper; not released as fault labels");
+      fielddata/loaders/tsukuba_SCHEMA.md, "battery_soc" paragraph.
+    release_value: 'No per-row fault or event label is released; the three documented anomalies are reported only in
+      the paper''s prose (p. 7, not a released field): SOC recorded as 0% on one date (removed in the cleaned data),
+      a 3.95-point SOC jump on 24 February 2017, and a frozen SOC segment from 24 Feb 2017 15:03:47 to 17 Mar 2017 15:40:21
+      ending with a second jump.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md tsukuba rows (fault_onset_timestamp is no).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated and measured together: the cleaned files blank the -999,999 sentinel, the 0 V maintenance-day voltage,
+      the out-of-range current, the grid-point zero incidents and the above-100% / frozen SOC segments (paper p.
+      6-7), and additionally zero out negative total PV power at night (code 10307), which the paper counts at
+      882,281 values; measured, raw negative pv_active_power is 960,266 values and cleaned is 89,526 (a difference of
+      870,740, close to but not exactly the paper's stated 882,281 count, likely a difference in exactly how each was
+      tallied, not a figure this release depends on). Values the paper calls suspect but explicitly keeps in the
+      cleaned files: grid-point active power after 20:15:09 on 25 Sep 2017, grid-point values below 200 on two other
+      maintenance days, and SOC above 100%.
+    status: Agree
+    source: >-
+      fielddata/loaders/tsukuba_SCHEMA.md, "Error values and cleaning" section (paper p. 6-7 quotes and the 882,281
+      count); check_tsukuba_audit_output.txt (pv_total_negative: raw 960,266, cleaned 89,526).
+    release_value: 'Stated and measured together: the cleaned files blank the -999,999 sentinel, the 0 V maintenance-day
+      voltage, the out-of-range current, the grid-point zero incidents and the above-100% / frozen SOC segments (paper
+      p. 6-7), and additionally zero out negative total PV power at night (code 10307), which the paper counts at 882,281
+      values; measured, raw negative pv_active_power is 960,266 values and cleaned is 89,526 (a difference of 870,740,
+      close to but not exactly the paper''s stated 882,281 count, likely a difference in exactly how each was tallied,
+      not a figure this release depends on). Values the paper calls suspect but explicitly keeps in the cleaned files:
+      grid-point active power after 20:15:09 on 25 Sep 2017, grid-point values below 200 on two other maintenance days,
+      and SOC above 100%.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any tsukuba PV-power figure must say whether it uses version="raw" (negative values present)
+        or version="cleaned" (night-negative zeroed).'

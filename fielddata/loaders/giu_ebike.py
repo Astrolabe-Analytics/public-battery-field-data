@@ -76,3 +76,58 @@ def systems() -> pd.DataFrame:
     """The one pack, as the README describes it."""
     return pd.DataFrame([{"unit": "pack", "topology": "13S4P", "cells": 52, "cell_model": "Samsung INR18650-30Q",
                           "bms": "JK-BMS JK_BD6A20S6P", "nominal_v": 48.0, "recordings": len(RECORDINGS)}])
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "discharge positive (README)"
+STANDARD_MAPPING = {"current_A": ("pack_current", -1), "pack_V": ("pack_voltage", 1),
+                    "jk_soc_pct": ("soc", 1), "t_amb_C": ("room_temperature", 1),
+                    "t_edge_C": ("temp_001", 1), "t_center_C": ("temp_002", 1),
+                    "t_pack_C": ("temperature", 1), "jk_t1_C": ("temp_003", 1),
+                    "jk_t2_C": ("temp_004", 1), "jk_mos_C": ("temp_005", 1)}
+
+# from fielddata/quickstart.py
+# v1.3: the ride before the faulty parallel group was replaced
+QUICKSTART_ARGS = {"recording": "raw/jk_001_before_repair"}
+QUICKSTART_PLOT = ("cell08", "utc_time")
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "the one 13S4P e-bike pack; its recordings, before and after the group 8 repair, are the same pack")
+UNIT_RULE_GROUP = "v1.3"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+STANDARD_KEEP_COLUMNS = ("recording",)
+
+
+def standard_check_unit(name):
+    if name != "pack":
+        raise ValueError(f"giu_ebike: unknown unit {name}; the six recordings belong to unit 'pack'")
+
+
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"cell(\d{2})", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_time(raw, name):
+    if "time" in raw:
+        time = raw["time"].dt.tz_localize("Etc/GMT-2").dt.tz_convert("UTC")
+        if "utc_time" in raw:
+            time = time.combine_first(raw["utc_time"])
+    else:
+        time = raw["utc_time"]
+    return ({"time": time}, {"time", "utc_time"},
+            "UTC; cleaned recordings converted from stated fixed UTC+2, raw recording already UTC")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    frames = [fielddata.load(package, recording=recording, **kwargs) for recording in RECORDINGS]
+    result = pd.concat(frames, ignore_index=True, sort=False)
+    result.attrs = frames[0].attrs.copy()
+    return result

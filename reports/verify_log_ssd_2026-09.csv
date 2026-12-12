@@ -7317,3 +7317,5 @@ li2026_evfault,data/Data & Code.rar,md5,33d92788aa81eb78b5184a106140ad02,33d9278
 li2026_evfault,paper/Li2026_cross-modal_topology_arXiv2608.10825.pdf,md5+sha256,,md5:6819d08925dd0c7f9033fd0fc2cc6fe5 sha256:046f5604f2fdd455c41a64436da1fc2efb2624874401d4e29b54522167f939f7,5837951,"own hash, no publisher reference",0.042
 li2026_evfault,paper/Li2026_ESM_105638.pdf,md5+sha256,,md5:859b5bec748a3424a8f80eaefabd6e84 sha256:308b0f9f4db5e8f93e6557ab57d4eafb1279e9c7b3a2a194f6bde7f23b9bd369,4374602,"own hash, no publisher reference",0.037
 giu_ebike,data/ebike-pack-dataset.zip,md5,8fd68a73c5914869bc6f2c9bc41cbd81,8fd68a73c5914869bc6f2c9bc41cbd81,1717062,match,0.002
+cornejo_stabl,data/martincornejo/BatteryRecursiveGPs.jl-v0.1.0.zip,md5,3c8b7980e24692039e9f61f83e4d780f,3c8b7980e24692039e9f61f83e4d780f,19516459,match,0.028
+cornejo_stabl,paper/2609.04487.pdf,md5+sha256,,md5:2804adc63d5aa8733d65721a9258bdfe sha256:5ab72ebc0c9b7a6740035a16578976755ac4b034603e5b573c89ecc8565ed81d,7751962,"own hash, no publisher reference",0.016

@@ -33,12 +33,18 @@ ENERGY_COVERAGE_PARTIAL = {
 APPLICATION = {
     "schaeffer": "distributed storage", "rwth-home": "distributed storage", "cloverleaf": "distributed storage",
     "ppl": "grid-scale storage", "li2026": "grid-scale storage", "m5bat-pbacid": "grid-scale storage",
-    "m5bat-2023-04": "grid-scale storage", "tsukuba": "distributed storage", "zhou2026": "passenger EV, bus",
+    "m5bat-2023-04": "grid-scale storage", "tsukuba": "distributed storage", "zhou2026": "passenger car, bus",
     "flashbattery-agv": "industrial and robotics", "rwth-android": "consumer electronics",
     "xie": "light electric mobility", "fei_bus": "bus", "aitio": "distributed storage",
+    # EV class from each card's "Vehicle type" item (maintainer, 2026-12-09): passenger car where the authors state passenger
+    # cars or name car models, otherwise "EV (type not disclosed)". Never inferred from pack size.
+    "bilfinger2024": "passenger car", "bilfinger2025": "passenger car", "bilfinger2026": "passenger car",
+    "ku_leuven_bev": "passenger car", "tumftm": "passenger car", "deng": "passenger car",
+    "cao": "EV (type not disclosed)", "changan": "EV (type not disclosed)", "evbattery": "EV (type not disclosed)",
+    "zhang2023": "EV (type not disclosed)",
 }
 APPLICATIONS = {
-    "passenger EV", "bus", "light electric mobility", "grid-scale storage",
+    "passenger car", "EV (type not disclosed)", "bus", "light electric mobility", "grid-scale storage",
     "distributed storage", "consumer electronics", "industrial and robotics",
     "satellite",  # v1.2 (birds_cubesat)
 }
@@ -101,7 +107,7 @@ def inventory(package: str) -> tuple[int, int]:
 
 def base_facts(package: str, script: str) -> dict[str, dict]:
     count, byte_count = inventory(package)
-    application = APPLICATION.get(package, "passenger EV")
+    application = APPLICATION.get(package, "EV (type not disclosed)")
     facts = {
         "application": fact(application, "derived", "classification mapping required by the facts audit brief"),
         "chemistry": fact(None, "open", note="Chemistry was not established from release metadata by this run."),
@@ -349,6 +355,11 @@ def measure(package: str) -> Path:
         _v13.apply(package, facts, script)
         if facts["units_released"]["value"] != counting.units(package):
             raise ValueError(f"{package}: facts units {facts['units_released']['value']} differ from fielddata/counting.py {counting.units(package)}")
+    if package == "cornejo_stabl":
+        from scripts.facts.cornejo_stabl import collect
+        own, extra = collect()
+        facts.update(own)
+        facts.update(extra)
     if package in counting.GROSS:  # display only: tables and dashboards show the gross count with a dagger (maintainer, 2026-10-16)
         facts["units_gross"] = fact(counting.gross_units(package), "measured", f"fielddata/counting.py GROSS over fielddata.systems('{package}')",
                                     f"Gross: {counting.GROSS[package][1]}. Not used in totals.")

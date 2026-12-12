@@ -2,7 +2,7 @@
   "package": "shenzhen_charging",
   "facts": {
     "application": {
-      "value": "passenger EV",
+      "value": "EV (type not disclosed)",
       "basis": "derived",
       "source": "classification mapping required by the facts audit brief",
       "note": "Charging sessions at 30 public stations in Shenzhen; vehicle types are not stated. The release is a separate charging-sessions group: no systems are counted (maintainer, 2026-10-13)."

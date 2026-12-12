@@ -108,3 +108,19 @@ def load(unit=None, system="Battery", clean=False):
                 frame.insert(0, "unit", u)
             frames.append(finish(frame, _PACKAGE, clean, masked, unit=u, system=system))
     return concat(frames, _PACKAGE, clean, system=system)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "not established; negative current may be unsigned-encoded"
+STANDARD_MAPPING = {"Voltage": ("pack_voltage", 0.001), "Current": ("source__current_A", 0.001),
+                    "SOC": ("soc", 0.1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "STAR-A", "system": "Battery"}
+QUICKSTART_PLOT = ("Voltage", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: s["household"].nunique(), "one battery per household")
+UNIT_RULE_GROUP = "candidate"

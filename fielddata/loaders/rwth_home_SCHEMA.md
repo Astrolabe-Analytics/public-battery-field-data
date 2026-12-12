@@ -6,6 +6,17 @@ Source files: `Data_ID_01.zip` to `Data_ID_21.zip`, one per home-storage system,
 
 `load(unit, month=None)` reads one system, all months or the given `"YYYY-MM"` month(s), indexed by `Time` (1 s rows, parsed from `dd-MMM-yyyy HH:mm:ss`, SI Note 2). A whole system is tens of millions of rows, so pass `month` to read less.
 
+`iter_load(unit, month=None, chunksize=100000)` reads each monthly CSV directly from
+its ZIP member in bounded batches. It retains released row order and duplicates, with
+the same timestamp parsing and values as `load`, but without the whole-unit sort.
+With `engine="arrow"`, pyarrow parses the seven documented CSV columns with multiple
+threads, one monthly member at a time, then yields the requested batch size.
+Numeric text is converted with pandas, retaining its default float parsing,
+including very small scientific-notation values.
+The default remains the pandas reader. Both paths retain publisher nulls and the
+same standard unit and sign mapping. Full-copy certification compares every
+column's count, null count, minimum and maximum, as well as the total row count.
+
 ## Measurement and processing before release
 
 The values are measured by research loggers, not by the storage system's BMS: Gantner A127 with a Gantner Q.pac logger (hardware version 1, IDs 14, 18, 21) or Electrex Femto / Atto D4 with a Gantner Q.reader (version 2, the other IDs), with voltage accuracy 0.05 % (v1) or 0.25 % (v2), a current shunt of 0.5 %, and PT100 temperature sensors (SI Note 1, pp. 2-3; SI Table 2). "The measurement sensors were installed between the DC side of the converter and the system-level battery. Thus, the provision of power to the BMS inside the storage system is included in the measurements" (SI Note 1). The BMS self-supply and balancing show up as a small steady current offset, "around -30 mA for the shown system" (SI Methods, SOC estimation and current offset, p. 16).

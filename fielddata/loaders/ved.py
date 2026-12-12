@@ -89,3 +89,26 @@ def load(unit=None, week=None, columns=None, clean=False):
         frame.insert(0, "week", w)
         frames.append(finish(frame.reset_index(drop=True), _PACKAGE, clean, 0, week=w))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "session"
+NATIVE_CURRENT_SIGN = "not established; retained as a source-named field"
+STANDARD_MAPPING = {"HV Battery Voltage[V]": ("pack_voltage", 1), "HV Battery SOC[%]": ("soc", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": 10, "week": "171101"}
+QUICKSTART_PLOT = ("HV Battery SOC[%]", "Timestamp(ms)")
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: int((s["battery_signals"] | (s["VehId"] == 439)).sum()), "the 28 vehicles with battery signals: the 27 of the PHEV and EV workbook and vehicle 439, listed as an HEV but carrying battery signals (maintainer, 2026-10-13); the other 356 are held but not units")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_systems_status(table):
+    if "battery_signals" in table:
+        no_battery = ~table["battery_signals"].astype(bool)
+        table.loc[no_battery, "standard_status"] = "blocked"
+        table.loc[no_battery, "standard_reason"] = "no released battery signals for this vehicle"

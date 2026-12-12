@@ -64,3 +64,20 @@ def load(unit, clean=False):
     body = body.set_index("date").sort_index(kind="stable")
     units = dict(zip(_PACK_COLUMNS, sheets[name].iloc[2, :10].tolist()))
     return finish(body, _PACKAGE, clean, 0, unit=name, units={k: v for k, v in units.items() if isinstance(v, str)})
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "max-min"
+NATIVE_CURRENT_SIGN = "charge positive (inferred from SOC)"
+STANDARD_MAPPING = {"Vpack": ("pack_voltage", 1), "Ipack": ("pack_current", 1), "SOC": ("soc", 1),
+                    "SOH": ("soh", 1), "Vcavg": ("cell_v_mean", 1), "Vcmax": ("cell_v_max", 1),
+                    "Vcmin": ("cell_v_min", 1), "Vcdif": ("cell_v_spread", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "SNAM HV - 2100173"}
+QUICKSTART_PLOT = ("Vpack", "epoch_ms")
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: int((s["kind"] == "pack").sum()), "one battery pack per pack sheet (each with its own serial number, inverter and state of health); the typical-day sheet is not a unit")

@@ -1,0 +1,317 @@
+# Validation source for the rise_conbat data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Record: Fast, Scott, Casanova and MoradiKouchi, "Data-driven State-of-Health prediction for reused batteries in new
+# applications", Zenodo, doi:10.5281/zenodo.17287096 (CC BY 4.0). RISE project funded by the Swedish Energy Agency.
+# No paper. Facts below come from the record's own README.md (re-fetched directly from Zenodo this stage, not a
+# release-data read: https://zenodo.org/records/17287096/files/README.md), fielddata/loaders/rise_conbat_SCHEMA.md
+# and fielddata/package_facts.csv. This card does not rescan the released CSVs this stage: another validation task
+# held the data-read lock at the time of this pass, so several package_facts.csv data_card_* fields remain
+# "open" (not yet measured) and are reported as such below.
+dataset: rise_conbat
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      String-level DC current is logged (`dc-current` metric in db-export-string.csv), but its sign convention is not
+      stated by the record's README and has not been measured.
+    status: Unknown
+    source: scripts/facts/data_cards.py SIGN_INFO["rise_conbat"]; README.md, File schemas (db-export-string.csv metrics).
+    release_value: String-level DC current is logged (`dc-current` metric in db-export-string.csv), but its sign convention
+      is not stated by the record's README and has not been measured.
+    paper_value: ''
+    claims:
+      - 'unresolved: Charge/discharge direction for any rise_conbat current-sign-dependent reading.'
+  - item: Current units
+    value: >-
+      Not stated by the README. The metric is named `dc-current` with no unit suffix (contrast `cell_to_pack`'s
+      explicit `current(A)`); amperes is assumed by convention for a DC current channel, not confirmed.
+    status: Inferred
+    source: README.md, File schemas (db-export-string.csv); fielddata/loaders/rise_conbat_SCHEMA.md, Files.
+    release_value: Not stated by the README. The metric is named `dc-current` with no unit suffix (contrast `cell_to_pack`'s
+      explicit `current(A)`); amperes is assumed by convention for a DC current channel, not confirmed.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any ampere-based reading of the string-level dc-current metric.'
+  - item: Voltage units
+    value: >-
+      Mixed: the string-level metric is named `dc-line-to-neutral-volts`, which states its own unit ("volts") in the
+      metric name. The module- and cell-level metrics (`voltage`, `cell`) carry no unit suffix at all; volts is
+      assumed by convention for these, not confirmed.
+    status: Inferred
+    source: README.md, Common conventions and File schemas (db-export-module.csv, db-export-cell.csv, db-export-string.csv).
+    release_value: 'Mixed: the string-level metric is named `dc-line-to-neutral-volts`, which states its own unit ("volts")
+      in the metric name. The module- and cell-level metrics (`voltage`, `cell`) carry no unit suffix at all; volts
+      is assumed by convention for these, not confirmed.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any volt-based reading of the module- or cell-level voltage metrics'
+      - 'unresolved: the string-level metric''s unit is more directly supported by its own name.'
+  - item: Sampling interval
+    value: >-
+      Not stated by the README, and not yet measured for this release (fielddata/package_facts.csv data_card_sampling_interval_s
+      is "open").
+    status: Unknown
+    source: fielddata/package_facts.csv, rise_conbat data_card_sampling_interval_s ("open"); README.md (silent on rate).
+    release_value: Not stated by the README, and not yet measured for this release (fielddata/package_facts.csv data_card_sampling_interval_s
+      is "open").
+    paper_value: ''
+    claims:
+      - 'unresolved: No per-row or logging-rate statement is supported for rise_conbat.'
+  - item: Timestamps and time zone
+    value: >-
+      `hour` is stated directly as ISO-8601 strings with a UTC offset, with a worked example from the README itself
+      ("2024-11-04 23:59:00+00"), i.e. UTC.
+    status: Stated
+    source: >-
+      README.md, Common conventions ("Timezone/format: hour uses ISO-8601 strings with UTC offset, e.g. 2024-11-04
+      23:59:00+00"); fielddata/loaders/rise_conbat_SCHEMA.md, Files ("hour is UTC (README)").
+    release_value: '`hour` is stated directly as ISO-8601 strings with a UTC offset, with a worked example from the
+      README itself ("2024-11-04 23:59:00+00"), i.e. UTC.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any calendar or time-zone claim for rise_conbat'
+      - 'unresolved: this is one of the more directly stated timestamp conventions in this catalog.'
+  - item: Channel order and indexing
+    value: >-
+      Not a fixed-column channel array: files are indexed by a hierarchy key (location, rack, string, module,
+      optionally cell), with a `metric` name and `value` pair per row in long-format windows (1 to 4, and the string
+      files throughout), or named columns (`voltage`, `temperature`) per hierarchy row in wide-format windows (5
+      onward, and BESS). The README states explicitly that layouts "evolve over time" and instructs readers to "rely
+      on headers present in each CSV" rather than assume a fixed schema. The exact distinct per-window cell/channel
+      count has not been measured for this release (fielddata/package_facts.csv data_card_cell_voltage_channels is
+      "open").
+    status: Stated
+    source: >-
+      README.md, Folder layout, Common conventions and File schemas; fielddata/loaders/rise_conbat_SCHEMA.md, Files
+      (Layouts); fielddata/package_facts.csv, rise_conbat data_card_cell_voltage_channels ("open").
+    release_value: 'Not a fixed-column channel array: files are indexed by a hierarchy key (location, rack, string,
+      module, optionally cell), with a `metric` name and `value` pair per row in long-format windows (1 to 4, and the
+      string files throughout), or named columns (`voltage`, `temperature`) per hierarchy row in wide-format windows
+      (5 onward, and BESS). The README states explicitly that layouts "evolve over time" and instructs readers to "rely
+      on headers present in each CSV" rather than assume a fixed schema. The exact distinct per-window cell/channel
+      count has not been measured for this release (fielddata/package_facts.csv data_card_cell_voltage_channels is "open").'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any fixed-column assumption about rise_conbat files'
+      - 'unresolved: readers must check headers per file, as the README itself states. No per-window channel count
+        claim is supported yet.'
+  - item: Temperature channels and units
+    value: >-
+      Module temperature is released in every window: as the metric `temperature` in the long-format module files of
+      windows 1 to 4, and as a `temperature` column in the wide module files of windows 5 to 11 and BESS. The README
+      notes its type varies ("string-typed in sample DB") and states no unit. Measured on raw values: medians 19.2 to
+      29.4 per window (29.4 in the June 2023 window), which fit degrees Celsius and rule out kelvin and Fahrenheit for
+      an operating indoor system. The standard view of a module (windows 8 to 11 and BESS) maps it to temperature in
+      degrees Celsius.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/rise_conbat.json (per-window
+      temperature); README.md, File schemas (db-export-module.csv); fielddata/loaders/rise_conbat_SCHEMA.md.
+    release_value: >-
+      Module temperature is released in every window: as the metric `temperature` in the long-format module files of
+      windows 1 to 4, and as a `temperature` column in the wide module files of windows 5 to 11 and BESS. The README
+      notes its type varies ("string-typed in sample DB") and states no unit. Measured on raw values: medians 19.2 to
+      29.4 per window (29.4 in the June 2023 window), which fit degrees Celsius and rule out kelvin and Fahrenheit for
+      an operating indoor system. The standard view of a module (windows 8 to 11 and BESS) maps it to temperature in
+      degrees Celsius.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any temperature statistic for rise_conbat must handle the string/float typing inconsistency
+        explicitly and state which collection windows it covers (early windows have none at all).'
+  - item: SOC source
+    value: No SOC or state-of-charge channel of any kind appears in the README's documented metrics or file schemas.
+    status: Not logged
+    source: README.md, File schemas (full column and metric list, no SOC); fielddata/loaders/rise_conbat_SCHEMA.md, Files.
+    release_value: No SOC or state-of-charge channel of any kind appears in the README's documented metrics or file
+      schemas.
+    paper_value: ''
+    claims:
+      - 'unresolved: No SOC-based claim is supported for rise_conbat.'
+  - item: Pack-voltage meaning
+    value: >-
+      Two voltage levels exist above the cell: a module-level `voltage` (one module, 12 cells in series) in module
+      files from window 5 on, and a string-level `dc-line-to-neutral-volts` metric. Measured on raw module files:
+      median module voltage 43.6 to 44.5 V per window, about 3.7 V per cell, so volts. The standard view of a module
+      (windows 8 to 11 and BESS, whose rows carry module_uuid) maps pack_voltage from the module voltage, the module
+      being the unit. The string-level name stays ambiguous ("line-to-neutral" is conventionally an AC three-phase
+      term, released alongside `ac-active-power`), and it stays unmapped.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/rise_conbat.json; README.md,
+      Common conventions and File schemas; fielddata/loaders/rise_conbat_SCHEMA.md, Standard view.
+    release_value: >-
+      Two voltage levels exist above the cell: a module-level `voltage` (one module, 12 cells in series) in module
+      files from window 5 on, and a string-level `dc-line-to-neutral-volts` metric. Measured on raw module files:
+      median module voltage 43.6 to 44.5 V per window, about 3.7 V per cell, so volts. The standard view of a module
+      (windows 8 to 11 and BESS, whose rows carry module_uuid) maps pack_voltage from the module voltage, the module
+      being the unit. The string-level name stays ambiguous ("line-to-neutral" is conventionally an AC three-phase
+      term, released alongside `ac-active-power`), and it stays unmapped.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that dc-line-to-neutral-volts is the full pack (string) terminal voltage'
+      - 'unresolved: the naming itself is not fully resolved.'
+  - item: Missing-value placeholders
+    value: >-
+      Conflict with the already-recorded package fact. fielddata/package_facts.csv states "no sentinel convention"
+      for rise_conbat, but the record's own README directly documents an `is_filler` quality flag on every metric
+      table ("indicates synthetic or gap-filled values"), which is exactly the kind of convention that fact is meant
+      to capture; it is not masked by the loader (`clean=True` masks nothing, `is_filler` is returned for the caller
+      to use). Separately, three files are truncated mid-row at about 1,020 MiB (two db-export-cell.csv in windows
+      10 and 11, one db-export-string.csv in window 11), with no export beyond the cut and the affected windows'
+      cell/string data ending well before their stated end date; `load()` marks these with `attrs["truncated"]`.
+    status: Conflict
+    source: >-
+      fielddata/package_facts.csv, rise_conbat sentinels_documented ("no"); README.md, Common conventions ("Quality
+      flag: is_filler indicates synthetic or gap-filled values"); fielddata/loaders/rise_conbat_SCHEMA.md, Truncated
+      exports and Cleaning; fielddata/loaders/rise_conbat.py TRUNCATED.
+    release_value: Conflict with the already-recorded package fact. fielddata/package_facts.csv states "no sentinel
+      convention" for rise_conbat, but the record's own README directly documents an `is_filler` quality flag on every
+      metric table ("indicates synthetic or gap-filled values"), which is exactly the kind of convention that fact is
+      meant to capture; it is not masked by the loader (`clean=True` masks nothing, `is_filler` is returned for the
+      caller to use). Separately, three files are truncated mid-row at about 1,020 MiB (two db-export-cell.csv in windows
+      10 and 11, one db-export-string.csv in window 11), with no export beyond the cut and the affected windows' cell/string
+      data ending well before their stated end date; `load()` marks these with `attrs["truncated"]`.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv''s sentinels_documented fact for rise_conbat should be corrected
+        to reflect the README''s documented is_filler flag'
+      - 'unresolved: any claim of record continuity for windows 10 and 11''s cell or string data must account for
+        the mid-row truncation.'
+  - item: Chemistry
+    value: Not stated by the README, the record description or existing loader documentation.
+    status: Unknown
+    source: >-
+      fielddata/package_facts.csv, rise_conbat chemistry (not_in_release); README.md (no chemistry mention);
+      https://zenodo.org/records/17287096 record description (fetched 2026-12-04, no chemistry stated).
+    release_value: Not stated by the README, the record description or existing loader documentation.
+    paper_value: ''
+    claims:
+      - 'unresolved: No chemistry-dependent claim is supported for rise_conbat.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      12 cells in series per module, stated directly by the released `cells_in_series` column in the module-info
+      tables (matches fielddata/package_facts.csv cells_liion = 1,056 = 88 modules x 12, docs/DECISIONS.md ledger C1).
+      No parallel count is stated for the module. Above the module, how many modules connect in series to form one
+      full string/pack is not stated by any source read for this card; the "8 modules per pack" figure used
+      elsewhere (fielddata/loaders/rise_conbat_SCHEMA.md, Ratings) is derived by dividing the Passat GTE's stated
+      pack energy (9.9 or 13.0 kWh) by the per-module nominal energy, not a release-stated module-per-string count.
+    status: Stated
+    source: >-
+      fielddata/loaders/rise_conbat_SCHEMA.md, Units and Ratings; fielddata/package_facts.csv, rise_conbat cells_liion;
+      docs/DECISIONS.md ledger C1.
+    release_value: 12 cells in series per module, stated directly by the released `cells_in_series` column in the module-info
+      tables (matches fielddata/package_facts.csv cells_liion = 1,056 = 88 modules x 12, docs/DECISIONS.md ledger C1).
+      No parallel count is stated for the module. Above the module, how many modules connect in series to form one full
+      string/pack is not stated by any source read for this card; the "8 modules per pack" figure used elsewhere (fielddata/loaders/rise_conbat_SCHEMA.md,
+      Ratings) is derived by dividing the Passat GTE's stated pack energy (9.9 or 13.0 kWh) by the per-module nominal
+      energy, not a release-stated module-per-string count.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The 12-cells-in-series-per-module fact (stated)'
+      - 'unresolved: the 8-modules-per-pack figure remains a derived assumption, not a release-stated string/pack
+        topology.'
+  - item: Nominal pack voltage
+    value: Not stated for the reused modules or assembled storage strings. Chemistry is not stated, and twelve series cells per module do not establish nominal voltage without it.
+    status: Unknown
+    source: fielddata/loaders/rise_conbat_SCHEMA.md, Units and Ratings; reports/candidates/rise_conbat/NOTES.md; doi:10.5281/zenodo.17287096.
+    release_value: Not stated for the reused modules or assembled storage strings. Chemistry is not stated, and twelve series cells per module do not establish nominal voltage without it.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Stated donor-pack energies: 9.9 kWh (VW Passat 15-) and 13.0 kWh (VW Passat 20-), not ratings of the counted reused modules. Module Ah/kWh: Not stated directly. The saved catalog allocation divides donor-pack energy by eight modules (about 1.24 or 1.63 kWh per module), an assumed allocation rather than a released module rating or a data-derived capacity estimate.'
+    status: Stated
+    source: fielddata/loaders/rise_conbat_SCHEMA.md, Ratings (nominal_energy_conversion); reports/candidates/rise_conbat/NOTES.md, Pack ratings and Fix-ups before ship; fielddata/package_facts.csv, rise_conbat energy_mwh method note.
+    release_value: 'Stated donor-pack energies: 9.9 kWh (VW Passat 15-) and 13.0 kWh (VW Passat 20-), not ratings of the counted reused modules. Module Ah/kWh: Not stated directly. The saved catalog allocation divides donor-pack energy by eight modules (about 1.24 or 1.63 kWh per module), an assumed allocation rather than a released module rating or a data-derived capacity estimate.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      88 distinct module ids are the units (maintainer's rule: one row per distinct module id). The record's "106
+      modules" are installation rows (107 with the BESS table), not distinct modules; 19 modules were installed
+      twice. 11 cars ("VW Passat 15-" and "VW Passat 20-") supply the modules, which rotate through 24 reporting
+      positions over the 11 collection windows, so position alone does not identify a module across windows. No
+      overlap with another release in this catalog was tested (no other second-life VW Passat BESS dataset exists in
+      the catalog).
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv, rise_conbat units_released and span_unit_years; fielddata/loaders/rise_conbat_SCHEMA.md,
+      Units.
+    release_value: '88 distinct module ids are the units (maintainer''s rule: one row per distinct module id). The record''s
+      "106 modules" are installation rows (107 with the BESS table), not distinct modules; 19 modules were installed
+      twice. 11 cars ("VW Passat 15-" and "VW Passat 20-") supply the modules, which rotate through 24 reporting positions
+      over the 11 collection windows, so position alone does not identify a module across windows. No overlap with another
+      release in this catalog was tested (no other second-life VW Passat BESS dataset exists in the catalog).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The 88-module unit count and the 106/107-installation-row distinction'
+      - 'unresolved: no cross-release overlap claim is supported.'
+  - item: Window and snippet structure
+    value: >-
+      11 collection windows (`1. 230420-230516` to `11. 240501-241104`) plus a `BESS/9. 240207-240214` sub-collection.
+      Three files are truncated mid-row at about 1,020 MiB (see Missing-value placeholders), cutting windows 10 and
+      11's cell (and, for window 11, string) data short of their stated end dates. Telemetry only covers these 11
+      discrete export windows, not a continuous record of the full 2023-04-20 to 2024-11-04 span.
+    status: Measured
+    source: >-
+      README.md, Folder layout; fielddata/loaders/rise_conbat_SCHEMA.md, Files and Truncated exports;
+      fielddata/package_facts.csv, rise_conbat span_unit_years.
+    release_value: 11 collection windows (`1. 230420-230516` to `11. 240501-241104`) plus a `BESS/9. 240207-240214`
+      sub-collection. Three files are truncated mid-row at about 1,020 MiB (see Missing-value placeholders), cutting
+      windows 10 and 11's cell (and, for window 11, string) data short of their stated end dates. Telemetry only covers
+      these 11 discrete export windows, not a continuous record of the full 2023-04-20 to 2024-11-04 span.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any continuity claim for rise_conbat telemetry'
+      - 'unresolved: the 11-window structure and the three truncations must be stated with any span or coverage
+        figure.'
+  - item: Label definitions and provenance
+    value: No fault, event or health label of any kind is released; this is a raw BESS telemetry export with no SOH or fault annotation.
+    status: Not logged
+    source: >-
+      fielddata/package_facts.csv, rise_conbat fault_onset_timestamp ("no"); docs/descriptor/TABLE3_faults.md (no
+      rise_conbat row); README.md (no label field documented).
+    release_value: No fault, event or health label of any kind is released; this is a raw BESS telemetry export with
+      no SOH or fault annotation.
+    paper_value: ''
+    claims:
+      - 'unresolved: No fault-label or fault-rate claim is supported for rise_conbat.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The README documents two publisher-side behaviours explicitly: the file schema evolves across collection
+      windows ("Some exports evolve over time ... Always rely on headers present in each CSV"), and the `is_filler`
+      flag marks "synthetic or gap-filled values" per row (see Missing-value placeholders for the conflict this
+      raises against the existing sentinels_documented package fact). `clean=True` masks nothing; `is_filler` values
+      are returned unmasked for the caller to use.
+    status: Stated
+    source: >-
+      README.md, Common conventions; fielddata/loaders/rise_conbat_SCHEMA.md, Cleaning; fielddata/loaders/rise_conbat.py
+      docstring ("clean masks nothing: is_filler flags are returned for the caller to use").
+    release_value: 'The README documents two publisher-side behaviours explicitly: the file schema evolves across collection
+      windows ("Some exports evolve over time ... Always rely on headers present in each CSV"), and the `is_filler`
+      flag marks "synthetic or gap-filled values" per row (see Missing-value placeholders for the conflict this raises
+      against the existing sentinels_documented package fact). `clean=True` masks nothing; `is_filler` values are returned
+      unmasked for the caller to use.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Raw-versus-cleaned basis for any rise_conbat statistic'
+      - 'unresolved: any cross-window comparison must account for the documented schema evolution.'

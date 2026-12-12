@@ -1,0 +1,4 @@
+period,groups,groups_cur_identical_to_first,cur_nan,cur_sentinel_hits,temp_nan,temp_sentinel_hits
+real_world_02-03,30,30,0,1800,0,0
+real_world_03_04,30,30,0,18210,0,0
+real_world_05_06,30,30,0,1320,0,0

@@ -1,0 +1,391 @@
+# Validation source for the zhou2026 data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: Zhou et al., "Quantifying the impact of cell-to-cell inconsistency on EV battery degradation and
+# utilization", data record via OneDrive, doi:10.1038/s41560-026-02131-5. Schema: fielddata/loaders/zhou2026_SCHEMA.md.
+# Facts: fielddata/package_facts.csv (zhou2026 rows); scripts/facts/zhou2026.py.
+# Check outputs: scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/check_zhou2026_audit.py ->
+# out/zhou2026_audit_checks.txt (processing-state checks, current sign, value ranges and status codes, per-cell
+# string structure against TotalCells). This script and the loader were used one vin at a time throughout (per
+# the memory rules): a whole vin with its per-cell strings needs well over 4 GB of memory, so scalar columns are
+# read for all partitions while CellVoltages/CellTemperatures are read for partition 0 only. Measured on the cached
+# release, raw (clean=False; clean=True changes nothing in this loader regardless).
+dataset: zhou2026
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native discharge positive; `TotalCurrent` negative = charging (SI Figures 23 and 24, pp. 39 to 40). Measured
+      per vin on rows with ChargingStatus == 1: TotalCurrent < 0 in 99.5% of LFP01's 791,627 charging rows, 100.0%
+      of vehicle45's 1,768,870 and 100.0% of vehicle69's 1,698,344 (medians -74.4, -17.3 and -17.4 A). A weaker
+      driving-state check (VehicleStatus == 1, not charging, Speed > 0) shows TotalCurrent > 0 in 66.0%, 80.4% and
+      65.8% of rows respectively, which is expected to be less clean (driving includes regenerative braking and
+      coasting, not a pure discharge state).
+    status: Agree
+    source: >-
+      Zhou et al., SI Figures 23 to 24, pp. 39 to 40; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/check_zhou2026_audit.py
+      and out/zhou2026_audit_checks.txt ([4] current sign per vin); scripts/facts/data_cards.py SIGN_INFO ("zhou2026":
+      "Native discharge positive, stated in Supplementary Figures 23 and 24.").
+    release_value: 'Native discharge positive; `TotalCurrent` negative = charging (SI Figures 23 and 24, pp. 39 to 40).
+      Measured per vin on rows with ChargingStatus == 1: TotalCurrent < 0 in 99.5% of LFP01''s 791,627 charging rows,
+      100.0% of vehicle45''s 1,768,870 and 100.0% of vehicle69''s 1,698,344 (medians -74.4, -17.3 and -17.4 A). A weaker
+      driving-state check (VehicleStatus == 1, not charging, Speed > 0) shows TotalCurrent > 0 in 66.0%, 80.4% and 65.8%
+      of rows respectively, which is expected to be less clean (driving includes regenerative braking and coasting,
+      not a pure discharge state).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The standard view''s sign reversal to pack_current'
+      - 'unresolved: data_card_pack_current ("yes, 100.0% filled, 92.1% nonzero") in package_facts.csv.'
+  - item: Current units
+    value: >-
+      Inferred. No source states a unit for `TotalCurrent`; the paper and SI do not restate units or codes from the
+      Chinese remote-monitoring standard they follow (paper p. 2, ref. 25). Inferred from value ranges: median 1.1 A
+      (LFP01), 0.5 A (vehicle45), 0 A (vehicle69), extremes -213.9 to 353.2 A, plausible for EV/bus pack currents.
+    status: Inferred
+    source: >-
+      fielddata/loaders/zhou2026_SCHEMA.md ("Units above are from value ranges unless a source is cited");
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt ([5] TotalCurrent medians/ranges per vin).
+    release_value: 'Inferred. No source states a unit for `TotalCurrent`; the paper and SI do not restate units or codes
+      from the Chinese remote-monitoring standard they follow (paper p. 2, ref. 25). Inferred from value ranges: median
+      1.1 A (LFP01), 0.5 A (vehicle45), 0 A (vehicle69), extremes -213.9 to 353.2 A, plausible for EV/bus pack currents.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_pack_current figures in package_facts.csv.'
+  - item: Voltage units
+    value: >-
+      Inferred, same basis. `TotalVoltage` (V): measured medians 515.2 V (LFP01), 364.6 V (vehicle45), 360.1 V
+      (vehicle69), matching the stated nominal packs (SI Table 1: bus 1P156S ~105 kWh, cars 1P95S ~52 kWh).
+      `MaxCellVoltage`/`MinCellVoltage` and `CellVoltages` entries are in mV (inferred from scale: 3,073 to 4,255
+      after /1000, a plausible cell-voltage range); the maximum of expanded `CellVoltages` equals `MaxCellVoltage`
+      and the minimum equals `MinCellVoltage` in 100.0% of partition-0 rows checked for every vin (measured),
+      confirming internal consistency between the two representations.
+    status: Agree
+    source: >-
+      fielddata/loaders/zhou2026_SCHEMA.md; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([5] TotalVoltage/MaxCellVoltage/MinCellVoltage medians and ranges; [6] "max cell voltage in CellVoltages equals MaxCellVoltage in 100.0%").
+    release_value: 'Inferred, same basis. `TotalVoltage` (V): measured medians 515.2 V (LFP01), 364.6 V (vehicle45),
+      360.1 V (vehicle69), matching the stated nominal packs (SI Table 1: bus 1P156S ~105 kWh, cars 1P95S ~52 kWh).
+      `MaxCellVoltage`/`MinCellVoltage` and `CellVoltages` entries are in mV (inferred from scale: 3,073 to 4,255 after
+      /1000, a plausible cell-voltage range); the maximum of expanded `CellVoltages` equals `MaxCellVoltage` and the
+      minimum equals `MinCellVoltage` in 100.0% of partition-0 rows checked for every vin (measured), confirming internal
+      consistency between the two representations.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: SI Supplementary Table 1 p. 16 nominal pack voltages/energies'
+      - 'unresolved: data_card_pack_voltage and data_card_cell_voltage_channels in package_facts.csv.'
+  - item: Sampling interval
+    value: >-
+      Stated: "a nominal frequency of 0.1 Hz" (paper p. 2), i.e. 10 s. Measured: exactly-10-s steps between distinct
+      timestamps are 77.5% of LFP01's steps (with a secondary 20-s mode at 21.8%, together 99.3%), 99.8% of
+      vehicle45's and 99.9% of vehicle69's. No records are logged while a vehicle is idle (SI Note 2, p. 8), which
+      explains the remaining gaps (steps from tens of seconds up to multi-day, measured histogram). Card aggregate:
+      sampling_median_s 10.0, p90 20.0 (data/data_cards.csv).
+    status: Agree
+    source: >-
+      Zhou et al., p. 2 ("a nominal frequency of 0.1 Hz"), SI Note 2, p. 8; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([2] steps between distinct timestamps, per vin histogram); data/data_cards.csv (zhou2026 row, sampling_median_s, sampling_p90_s).
+    release_value: 'Stated: "a nominal frequency of 0.1 Hz" (paper p. 2), i.e. 10 s. Measured: exactly-10-s steps between
+      distinct timestamps are 77.5% of LFP01''s steps (with a secondary 20-s mode at 21.8%, together 99.3%), 99.8% of
+      vehicle45''s and 99.9% of vehicle69''s. No records are logged while a vehicle is idle (SI Note 2, p. 8), which
+      explains the remaining gaps (steps from tens of seconds up to multi-day, measured histogram). Card aggregate:
+      sampling_median_s 10.0, p90 20.0 (data/data_cards.csv).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_sampling_interval_s (10.0) in package_facts.csv.'
+  - item: Timestamps and time zone
+    value: >-
+      Stated/measured. `Timestamp` is released as `YYYYMMDDhhmmss` integers, parsed by the loader; no time zone is
+      stated anywhere, and the vehicles operated in China (SI Note 1 and Supplementary Fig. 1, p. 17). Measured spans:
+      LFP01 2019-05-05 12:09:30 to 2023-12-12 23:36:03 (5,118,176 rows); vehicle45 2019-05-09 16:13:24 to 2022-04-04
+      18:38:56 (6,103,094 rows); vehicle69 2019-05-09 16:20:03 to 2022-04-04 23:59:57 (5,015,309 rows).
+    status: Agree
+    source: >-
+      fielddata/loaders/zhou2026.py (`load`, Timestamp parsing); fielddata/loaders/zhou2026_SCHEMA.md ("Sampling and
+      gaps"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt (per-vin header
+      lines); fielddata/package_facts.csv (zhou2026, span_unit_years, 10.417240823129768).
+    release_value: 'Stated/measured. `Timestamp` is released as `YYYYMMDDhhmmss` integers, parsed by the loader; no
+      time zone is stated anywhere, and the vehicles operated in China (SI Note 1 and Supplementary Fig. 1, p. 17).
+      Measured spans: LFP01 2019-05-05 12:09:30 to 2023-12-12 23:36:03 (5,118,176 rows); vehicle45 2019-05-09 16:13:24
+      to 2022-04-04 18:38:56 (6,103,094 rows); vehicle69 2019-05-09 16:20:03 to 2022-04-04 23:59:57 (5,015,309 rows).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years in package_facts.csv'
+      - 'unresolved: data_card_timestamps ("absolute").'
+  - item: Channel order and indexing
+    value: >-
+      Agree, with one documented non-1:1 mapping. `CellVoltages` holds one value per cell (`TotalCells` values are
+      constant per vin and match the SI exactly: 156 on every LFP01 row, 95 on every row of each car, 100.0% of rows
+      checked). `CellTemperatures` holds one value per temperature *probe*, not per cell: 34 probe entries per car
+      row against 95 cells, and 26 or 28 probe entries per LFP01 row (partition 0) against 156 cells (measured) --
+      the BMS measures "a few temperature points in each module" (SI Note 1, p. 5), so a temperature channel is a
+      module-level probe, not a per-cell reading. Cell identity is further complicated over time: in one car "six of
+      the 95 cells were replaced" in service (SI Note 2, p. 7), so a cell channel is a pack position, not a fixed
+      physical cell across the vehicle's multi-year span.
+    status: Agree
+    source: >-
+      fielddata/loaders/zhou2026.py (`expand_cells`); fielddata/loaders/zhou2026_SCHEMA.md ("CellTemperatures holds
+      one value per temperature probe, not per cell"; "Cells can be replaced in service"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([6] "entries in CellVoltages {156: ...}... in CellTemperatures {28: ..., 26: ...}"; TotalCells values).
+    release_value: 'Agree, with one documented non-1:1 mapping. `CellVoltages` holds one value per cell (`TotalCells`
+      values are constant per vin and match the SI exactly: 156 on every LFP01 row, 95 on every row of each car, 100.0%
+      of rows checked). `CellTemperatures` holds one value per temperature *probe*, not per cell: 34 probe entries per
+      car row against 95 cells, and 26 or 28 probe entries per LFP01 row (partition 0) against 156 cells (measured)
+      -- the BMS measures "a few temperature points in each module" (SI Note 1, p. 5), so a temperature channel is a
+      module-level probe, not a per-cell reading. Cell identity is further complicated over time: in one car "six of
+      the 95 cells were replaced" in service (SI Note 2, p. 7), so a cell channel is a pack position, not a fixed physical
+      cell across the vehicle''s multi-year span.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cells_liion (346, "one cell per released cell-voltage channel (TotalCells per vin)") in package_facts.csv'
+      - 'unresolved: any claim treating a CellTemperatures entry as one cell''s temperature.'
+  - item: Temperature channels and units
+    value: >-
+      Conflict. In the two NMC cars, the largest `CellTemperatures` probe value minus 40 equals `MaxTemp` in 100.0%
+      of non-255 rows checked (partition 0), i.e. probe values are offset by +40 C from true temperature; in LFP01
+      the probe values equal `MaxTemp` with *no* offset (0.0% with the +40 offset, 100.0% without), and both
+      `MaxTemp` and the probe strings carry the value 255 on a large share of rows (MaxTemp == 255 in 78.6% of
+      LFP01's partition-0 rows, median 255 over all of LFP01's rows). No source defines what 255 means; it is kept
+      as released, not masked, and is clearly not a real 255 C reading. So the same nominal signal (cell/probe
+      temperature) uses two incompatible encodings across vehicles within one release, with an undocumented sentinel
+      value in one of them.
+    status: Conflict
+    source: >-
+      fielddata/loaders/zhou2026_SCHEMA.md ("Temperature encoding, from the data"); fielddata/loaders/zhou2026.py
+      (`expand_cells` docstring); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([6] "max probe value - 40 equals MaxTemp in 0.0% [LFP01] / 100.0% [cars]"; "MaxTemp equal to 255").
+    release_value: Conflict. In the two NMC cars, the largest `CellTemperatures` probe value minus 40 equals `MaxTemp`
+      in 100.0% of non-255 rows checked (partition 0), i.e. probe values are offset by +40 C from true temperature;
+      in LFP01 the probe values equal `MaxTemp` with *no* offset (0.0% with the +40 offset, 100.0% without), and both
+      `MaxTemp` and the probe strings carry the value 255 on a large share of rows (MaxTemp == 255 in 78.6% of LFP01's
+      partition-0 rows, median 255 over all of LFP01's rows). No source defines what 255 means; it is kept as released,
+      not masked, and is clearly not a real 255 C reading. So the same nominal signal (cell/probe temperature) uses
+      two incompatible encodings across vehicles within one release, with an undocumented sentinel value in one of them.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_temperature ("30 probes plus highest and lowest") in package_facts.csv'
+      - 'unresolved: any cross-vehicle temperature comparison that does not account for the offset difference or
+        the 255 sentinel.'
+  - item: SOC source
+    value: >-
+      Stated. `SOC`, "the BMS's SOC estimate, not a measurement" (SI Note 1, p. 5); for the cars, 100% is defined as
+      "the terminal voltage reaching the upper cutoff of 4.2 V under a C/10 current" (SI Note 1, p. 6). Measured
+      ranges: LFP01 17 to 100% (median 72), vehicle45 0 to 100% (median 69), vehicle69 0 to 100% (median 63); SOC <= 0
+      occurs on 11 rows of vehicle45 and 107 of vehicle69 (not on LFP01), left in the release (not the authors' own
+      preprocessed output; see Publisher alterations item).
+    status: Stated
+    source: >-
+      Zhou et al., SI Note 1, pp. 5 to 6; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([5] SOC medians/ranges, [2] "SOC <= 0" counts per vin); fielddata/package_facts.csv (zhou2026, data_card_soc, "yes").
+    release_value: 'Stated. `SOC`, "the BMS''s SOC estimate, not a measurement" (SI Note 1, p. 5); for the cars, 100%
+      is defined as "the terminal voltage reaching the upper cutoff of 4.2 V under a C/10 current" (SI Note 1, p. 6).
+      Measured ranges: LFP01 17 to 100% (median 72), vehicle45 0 to 100% (median 69), vehicle69 0 to 100% (median 63);
+      SOC <= 0 occurs on 11 rows of vehicle45 and 107 of vehicle69 (not on LFP01), left in the release (not the authors''
+      own preprocessed output; see Publisher alterations item).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_soc ("yes") in package_facts.csv'
+      - 'unresolved: any SOC-based statement should account for the small share of SOC <= 0 rows still present.'
+  - item: Pack-voltage meaning
+    value: >-
+      Stated. `TotalVoltage`, inferred by the schema to be pack voltage from the GB/T 32960-style vocabulary and
+      value ranges; measured medians match the stated nominal packs per vehicle type (bus ~515 V vs stated 105 kWh
+      1P156S pack; cars ~360 to 365 V vs stated 52 kWh 1P95S packs). TotalVoltage <= 0 occurs on 123 rows of
+      vehicle45 and 33 of vehicle69 (not LFP01), again left in the release rather than removed (see Publisher
+      alterations item).
+    status: Agree
+    source: >-
+      fielddata/loaders/zhou2026_SCHEMA.md; Zhou et al., SI Supplementary Table 1, p. 16; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([5] TotalVoltage medians/ranges, [2] "TotalVoltage <= 0" counts per vin); fielddata/package_facts.csv (zhou2026, data_card_pack_voltage, "yes").
+    release_value: Stated. `TotalVoltage`, inferred by the schema to be pack voltage from the GB/T 32960-style vocabulary
+      and value ranges; measured medians match the stated nominal packs per vehicle type (bus ~515 V vs stated 105 kWh
+      1P156S pack; cars ~360 to 365 V vs stated 52 kWh 1P95S packs). TotalVoltage <= 0 occurs on 123 rows of vehicle45
+      and 33 of vehicle69 (not LFP01), again left in the release rather than removed (see Publisher alterations item).
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage in package_facts.csv'
+      - 'unresolved: energy_mwh note (SI Note 1 p. 5 and Supplementary Table 1 p. 16) in package_facts.csv.'
+  - item: Missing-value placeholders
+    value: >-
+      Agree. The undocumented 255 sentinel in temperature data (quantified in the Temperature channels and units
+      item) is the main placeholder found. Beyond that: LFP01 has 881 fully duplicated rows (timestamp and every
+      scalar column identical, 0.02% of rows, measured); vehicle45 has 10 NaN `MaxTemp` values; vehicle45 and
+      vehicle69 have SOC <= 0 (11 and 107 rows) and TotalVoltage <= 0 (123 and 33 rows). A linear-interpolation
+      signature was checked in `MaxCellVoltage` (three equal nonzero steps over consecutive 10-s intervals): present
+      in 1.88% (LFP01), 3.43% (vehicle45) and 3.27% (vehicle69) of eligible rows, suggesting some values were filled
+      rather than measured, though this check cannot distinguish genuine linear charge/discharge ramps from true
+      interpolation with certainty. All of the above (duplicates, SOC/voltage <= 0, NaN MaxTemp) exactly match the
+      rows the authors' own `code/01_data_preprocessing.py` drops (see Publisher alterations item), confirming these
+      are the un-preprocessed input, not an artifact of this catalog's reading.
+    status: Agree
+    source: >-
+      fielddata/loaders/zhou2026_SCHEMA.md ("Processing before release"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([2] duplicate/NaN/SOC<=0/TotalVoltage<=0 counts, MaxCellVoltage linear-run share; [6] 255 sentinel counts);
+      fielddata/package_facts.csv (zhou2026, sentinels_documented, "no").
+    release_value: 'Agree. The undocumented 255 sentinel in temperature data (quantified in the Temperature channels
+      and units item) is the main placeholder found. Beyond that: LFP01 has 881 fully duplicated rows (timestamp and
+      every scalar column identical, 0.02% of rows, measured); vehicle45 has 10 NaN `MaxTemp` values; vehicle45 and
+      vehicle69 have SOC <= 0 (11 and 107 rows) and TotalVoltage <= 0 (123 and 33 rows). A linear-interpolation signature
+      was checked in `MaxCellVoltage` (three equal nonzero steps over consecutive 10-s intervals): present in 1.88%
+      (LFP01), 3.43% (vehicle45) and 3.27% (vehicle69) of eligible rows, suggesting some values were filled rather than
+      measured, though this check cannot distinguish genuine linear charge/discharge ramps from true interpolation with
+      certainty. All of the above (duplicates, SOC/voltage <= 0, NaN MaxTemp) exactly match the rows the authors'' own
+      `code/01_data_preprocessing.py` drops (see Publisher alterations item), confirming these are the un-preprocessed
+      input, not an artifact of this catalog''s reading.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that zhou2026 rows are already cleaned'
+      - 'unresolved: this item and Publisher alterations show they are not.'
+  - item: Chemistry
+    value: >-
+      Stated. NMC (two passenger cars, vehicle45 and vehicle69) and LFP (one bus, LFP01), paper Methods; cell-voltage limits confirm the split (SI Table 1: cars 2.8 to 4.25 V, bus 2.5 to 3.65 V, matching measured MaxCellVoltage/MinCellVoltage ranges per vin).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41560-026-02131-5, Methods, SI Supplementary Table 1 p. 16; fielddata/package_facts.csv
+      (zhou2026, chemistry, "NMC and LFP", stated); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt ([5] MaxCellVoltage/MinCellVoltage ranges per vin).
+    release_value: 'Stated. NMC (two passenger cars, vehicle45 and vehicle69) and LFP (one bus, LFP01), paper Methods;
+      cell-voltage limits confirm the split (SI Table 1: cars 2.8 to 4.25 V, bus 2.5 to 3.65 V, matching measured MaxCellVoltage/MinCellVoltage
+      ranges per vin).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md zhou2026 row ("NMC, LFP").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Agree. `TotalCells`/`TotalPacks` are released directly and are constant per vin over every row measured: 156
+      and 1 for LFP01 (5,118,176 of 5,118,176 rows), 95 and 1 for each car (6,103,094 and 5,015,309 of their
+      respective rows), exactly matching SI Supplementary Table 1 p. 16 (bus 1P156S, cars 1P95S).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41560-026-02131-5, SI Supplementary Table 1, p. 16; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([5] "TotalCells values", "TotalPacks values" per vin); fielddata/package_facts.csv (zhou2026, cell_channels_measured, 346, "Maximum TotalCells per vin").
+    release_value: 'Agree. `TotalCells`/`TotalPacks` are released directly and are constant per vin over every row measured:
+      156 and 1 for LFP01 (5,118,176 of 5,118,176 rows), 95 and 1 for each car (6,103,094 and 5,015,309 of their respective
+      rows), exactly matching SI Supplementary Table 1 p. 16 (bus 1P156S, cars 1P95S).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cells_liion (346) in package_facts.csv'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md zhou2026 row ("346 Li-ion").'
+  - item: Nominal pack voltage
+    value: 'Computed: LFP01 bus 156 x 3.2 V = 499.2 V; vehicle45 and vehicle69 NMC cars 95 x 3.6 V = 342 V each. The SI states pack energy, capacity and topology, but no nominal pack voltage. Cell cut-off voltages are not nominal values.'
+    status: Computed
+    source: doi:10.1038/s41560-026-02131-5, SI Supplementary Table 1 printed p. 16; fielddata/loaders/zhou2026_SCHEMA.md, vehicle types.
+    release_value: 'Computed: LFP01 bus 156 x 3.2 V = 499.2 V; vehicle45 and vehicle69 NMC cars 95 x 3.6 V = 342 V each. The SI states pack energy, capacity and topology, but no nominal pack voltage. Cell cut-off voltages are not nominal values.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: LFP01 bus 210 Ah and 105 kWh nominal; vehicle45 and vehicle69 passenger cars 150 Ah and 52 kWh nominal each, stated. Energy ratings are not recomputed to force agreement with the nominal-voltage convention.
+    status: Stated
+    source: doi:10.1038/s41560-026-02131-5, SI Supplementary Table 1 printed p. 16; fielddata/loaders/zhou2026_SCHEMA.md, vehicle types and code/config.py identity mapping.
+    release_value: LFP01 bus 210 Ah and 105 kWh nominal; vehicle45 and vehicle69 passenger cars 150 Ah and 52 kWh nominal each, stated. Energy ratings are not recomputed to force agreement with the nominal-voltage convention.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Stated/measured gap, not an overlap finding. The public release holds 3 vehicles (LFP01, vehicle45, vehicle69),
+      each split across 20 parquet partitions (measured, `systems()`), against the paper's stated fleet of 133
+      vehicles (116 NMC passenger cars and 17 LFP buses, p. 1 to 2). Per the catalog's rule that the release's own
+      count is used over the paper's, 3 is used in every total, with the gap recorded explicitly. No cross-release
+      duplication with another catalog release is recorded in docs/DECISIONS.md; zhou2026 is the only release
+      sourced from this paper's fleet.
+    status: Conflict
+    source: >-
+      docs/descriptor/paper_claims.csv (zhou2026, units_released, 133, "116 passenger cars and 17 buses", p. 1);
+      docs/descriptor/TABLE4_differences.md (zhou2026, units, "116 passenger cars and 17 buses" vs "3"); fielddata/loaders/zhou2026.py
+      (`systems`); docs/DECISIONS.md (R1, "zhou2026 3 units (paper 133)").
+    release_value: Stated/measured gap, not an overlap finding. The public release holds 3 vehicles (LFP01, vehicle45,
+      vehicle69), each split across 20 parquet partitions (measured, `systems()`), against the paper's stated fleet
+      of 133 vehicles (116 NMC passenger cars and 17 LFP buses, p. 1 to 2). Per the catalog's rule that the release's
+      own count is used over the paper's, 3 is used in every total, with the gap recorded explicitly. No cross-release
+      duplication with another catalog release is recorded in docs/DECISIONS.md; zhou2026 is the only release sourced
+      from this paper's fleet.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md zhou2026 row ("3" units)'
+      - 'unresolved: any claim that the public release represents the paper''s full 133-vehicle fleet.'
+  - item: Window and snippet structure
+    value: >-
+      60 parquet partitions, 20 per vin, recorded in `zhou2026_partitions.csv` (vin, row count, first/last timestamp
+      per partition; generated once by `build_index()` because a full pass needs 2.2 GB). No independent
+      partition-boundary continuity test was run in this pass; the duplicate-row, gap and linear-interpolation checks
+      (Missing-value placeholders item) were run over each vin's full concatenated timeline (all 20 partitions
+      together), so any partition-seam discontinuity would appear as an anomalous timestamp gap or duplicate there,
+      and none beyond the measured gap histogram (Sampling interval item) was found.
+    status: Measured
+    source: >-
+      fielddata/loaders/zhou2026.py (`build_index`, `INDEX`, `load`); fielddata/loaders/zhou2026_partitions.csv;
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt ([2] gap histogram over full per-vin timeline).
+    release_value: 60 parquet partitions, 20 per vin, recorded in `zhou2026_partitions.csv` (vin, row count, first/last
+      timestamp per partition; generated once by `build_index()` because a full pass needs 2.2 GB). No independent partition-boundary
+      continuity test was run in this pass; the duplicate-row, gap and linear-interpolation checks (Missing-value placeholders
+      item) were run over each vin's full concatenated timeline (all 20 partitions together), so any partition-seam
+      discontinuity would appear as an anomalous timestamp gap or duplicate there, and none beyond the measured gap
+      histogram (Sampling interval item) was found.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length (5,118,176.0 rows median) in package_facts.csv.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. The paper reports "an aging knee and accelerated degradation beyond approximately 240,000 km" (pp.
+      4 to 6), explicitly described in docs/descriptor/TABLE3_faults.md as "Reported in paper; not released as a
+      fault label" and as "Degradation, not a fault". No column in the release carries a fault, event or anomaly
+      label of any kind.
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md (zhou2026 row); https://doi.org/10.1038/s41560-026-02131-5, pp. 4 to 6.
+    release_value: Not logged. The paper reports "an aging knee and accelerated degradation beyond approximately 240,000
+      km" (pp. 4 to 6), explicitly described in docs/descriptor/TABLE3_faults.md as "Reported in paper; not released
+      as a fault label" and as "Degradation, not a fault". No column in the release carries a fault, event or anomaly
+      label of any kind.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (zhou2026 contributes 0).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated for the fleet: "116 passenger cars and 17 buses" (p. 1), NMC cars and LFP buses (p. 2). For the three released vehicles, the authors' code names vehicle45 and vehicle69 NMC_passenger_01 and NMC_passenger_02 (code/config.py). The type of LFP01 is Not stated per vehicle; the paper's only LFP vehicles are its buses (p. 2).
+    status: Stated
+    source: >-
+      Zhou et al. (2026), https://doi.org/10.1038/s41560-026-02131-5, pp. 1 and 2; authors' code/config.py; fielddata/loaders/zhou2026_SCHEMA.md.
+    release_value: >-
+      Stated for the fleet: "116 passenger cars and 17 buses" (p. 1), NMC cars and LFP buses (p. 2). For the three released vehicles, the authors' code names vehicle45 and vehicle69 NMC_passenger_01 and NMC_passenger_02 (code/config.py). The type of LFP01 is Not stated per vehicle; the paper's only LFP vehicles are its buses (p. 2).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Conflict. The paper calls its fleet data a "processed dataset" in which "anomalies, missing values,
+      duplications and outliers" were handled "through deletion, interpolation and filtering" (Fig. 1 caption, p. 2),
+      and SI Note 1 (p. 6) says the model used only "intact charging curves". The released rows have demonstrably
+      not been through that processing: LFP01 still has 881 fully duplicated rows; vehicle45 and vehicle69 still have
+      SOC <= 0 (11, 107) and TotalVoltage <= 0 (123, 33) rows; vehicle45 still has 10 NaN MaxTemp rows (all measured,
+      this pass). The authors' own `code/01_data_preprocessing.py` drops exactly these rows, so the release is
+      confirmed, by name-matched published code, to be that preprocessing step's input, not its output -- directly
+      contradicting the paper's description of the released data as already processed. Charging rows are 15.5%,
+      29.0% and 33.9% of the three vins (measured), so the release is not simply the charging-curve subset either.
+      clean=True changes nothing in the loader.
+    status: Conflict
+    source: >-
+      https://doi.org/10.1038/s41560-026-02131-5, Fig. 1 caption p. 2, SI Note 1 p. 6; fielddata/loaders/zhou2026_SCHEMA.md
+      ("Processing before release"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/zhou2026_audit_checks.txt
+      ([2] duplicate/SOC/TotalVoltage/NaN counts, share of rows charging per vin).
+    release_value: 'Conflict. The paper calls its fleet data a "processed dataset" in which "anomalies, missing values,
+      duplications and outliers" were handled "through deletion, interpolation and filtering" (Fig. 1 caption, p. 2),
+      and SI Note 1 (p. 6) says the model used only "intact charging curves". The released rows have demonstrably not
+      been through that processing: LFP01 still has 881 fully duplicated rows; vehicle45 and vehicle69 still have SOC
+      <= 0 (11, 107) and TotalVoltage <= 0 (123, 33) rows; vehicle45 still has 10 NaN MaxTemp rows (all measured, this
+      pass). The authors'' own `code/01_data_preprocessing.py` drops exactly these rows, so the release is confirmed,
+      by name-matched published code, to be that preprocessing step''s input, not its output -- directly contradicting
+      the paper''s description of the released data as already processed. Charging rows are 15.5%, 29.0% and 33.9% of
+      the three vins (measured), so the release is not simply the charging-curve subset either. clean=True changes nothing
+      in the loader.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that the public zhou2026 release is already cleaned/processed as the paper describes'
+      - 'unresolved: downstream analyses should expect to repeat the authors'' deletion rules.'

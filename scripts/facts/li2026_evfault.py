@@ -50,7 +50,7 @@ def collect() -> tuple[dict, dict]:
                                    "Counted as stated (maintainer, 2026-11-20). Vehicle identifiers are not released, and snapshots cannot be linked to vehicles reliably "
                                    "(scripts/checks/li2026_evfault_link.py, reports/candidates/li2026_evfault/LINKING.md), so the files cannot rebuild the 99. "
                                    "Observation time is counted as system-hours from the snapshots.")
-    facts["application"] = fact("passenger EV", "derived", "classification mapping required by the facts audit brief",
+    facts["application"] = fact("EV (type not disclosed)", "derived", "classification mapping required by the facts audit brief",
                                 "In-service EVs (readme; paper Note S1). The vehicle type is not disclosed.")
     facts["chemistry"] = fact("NMC (ternary)", "stated", f"{PAPER}, Supplementary Note 1 ('14 series-connected ternary cells') and Discussion ('ternary chemistries')")
     facts["cells_liion"] = fact(99 * 14, "stated", f"release readme ('99 in-service EVs') and {PAPER}, Supplementary Note 1 (each pack 14 series-connected cells)",

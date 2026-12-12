@@ -1,0 +1,348 @@
+﻿# Validation source for the ku_leuven_bev data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: doi-10.48804-8kpdtw.zip (KU Leuven RDR, doi:10.48804/8KPDTW), for Verbrugge, B. et al., "Energy dynamics of two privately-owned battery electric
+#   vehicles", Scientific Data 12, 1 (2025), doi:10.1038/s41597-025-06148-5. readme_V2.txt and data_processing_V1.py are released inside the archive.
+# Schema: fielddata/loaders/ku_leuven_bev_SCHEMA.md. Facts: fielddata/package_facts.csv (ku_leuven_bev rows).
+# Check outputs: scripts/checks/source_audit/deng_kul_rwth/kul_checks.py -> out_kul/kul_sessions_outside.csv, kul_sign.csv, kul_coverage.csv, kul_summary.txt
+#   (2026-10-04, both vehicles, every session file read through the loader).
+dataset: ku_leuven_bev
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive, not stated by the paper ("The paper states no sign", schema) but measured directly. Charging: in slow-charging sessions
+      with SOC rising more than 1 point (39 of 42 BEV1 sessions, 62 of 67 BEV2), charging-on rows have RawBattCurrent132 below 0 in 231,811 of 243,195 rows
+      for BEV1 (above 0 in only 11,384) and 349,730 of 350,429 for BEV2; fast charging is almost entirely negative (11,403 of 11,409 BEV1 rows, 31,676 of
+      31,685 BEV2). Driving: at speed above 80 km/h, current is positive in 160,259 of 189,353 BEV1 rows (85%) and 341,553 of 380,812 BEV2 rows (90%). Both
+      directions agree: negative while delivering charge to the pack, positive while driving, i.e. discharge positive. The standard view reverses this to
+      charge positive.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, p. 10 (CAN signal decoding; the paper gives no sign); scripts/checks/source_audit/deng_kul_rwth/out_kul/kul_sign.csv
+      and kul_summary.txt (per-session charging-on current sign counts; "BEV1 driving, speed > 80 km/h: current rows < 0: 29094, > 0: 160259");
+      fielddata/loaders/ku_leuven_bev_SCHEMA.md (BattVoltage132, RawBattCurrent132 row).
+    release_value: 'Native: discharge positive, not stated by the paper ("The paper states no sign", schema) but measured
+      directly. Charging: in slow-charging sessions with SOC rising more than 1 point (39 of 42 BEV1 sessions, 62 of
+      67 BEV2), charging-on rows have RawBattCurrent132 below 0 in 231,811 of 243,195 rows for BEV1 (above 0 in only
+      11,384) and 349,730 of 350,429 for BEV2; fast charging is almost entirely negative (11,403 of 11,409 BEV1 rows,
+      31,676 of 31,685 BEV2). Driving: at speed above 80 km/h, current is positive in 160,259 of 189,353 BEV1 rows (85%)
+      and 341,553 of 380,812 BEV2 rows (90%). Both directions agree: negative while delivering charge to the pack, positive
+      while driving, i.e. discharge positive. The standard view reverses this to charge positive.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any sign-dependent statistic in the data card'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s energy cross-check, which integrates this current.'
+  - item: Current units
+    value: >-
+      Amperes, by column name (RawBattCurrent132) and by the plausible measured magnitudes above (tens to a few hundred amperes, consistent with a
+      passenger-car DC fast charger and highway driving). Paper Table 5 (p. 12) lists the signal without a stated physical unit column for current, so the
+      unit is read from the name, not an explicit label.
+    status: Inferred
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12); fielddata/loaders/ku_leuven_bev_SCHEMA.md (Columns table, BattVoltage132, RawBattCurrent132 row).
+    release_value: Amperes, by column name (RawBattCurrent132) and by the plausible measured magnitudes above (tens
+      to a few hundred amperes, consistent with a passenger-car DC fast charger and highway driving). Paper Table 5
+      (p. 12) lists the signal without a stated physical unit column for current, so the unit is read from the name,
+      not an explicit label.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every current-based statistic in the data card (pack_current_filled_pct = 99.9%, pack_current_nonzero_pct
+        = 99.8%).'
+  - item: Voltage units
+    value: >-
+      Volts, stated: paper Table 5 (p. 12) describes BattVoltage132 as the pack voltage from the vehicle's sensors. Measured plausible range for a Tesla Model
+      Y 400 V-class pack (no explicit min/max reported here, but the paper's own stated energies, 60.5 and 78.8 kWh, are corroborated in this release by a
+      computed cross-check: BEV1 60.9 kWh and BEV2 80.1 kWh, both median of charges spanning at least 40 percent SOC using TotalChargeKWh per 100 percent SOC,
+      within 1 to 2% of the stated energies).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, BattVoltage132); p. 3 and Table 3 (p. 4, stated 60.5/78.8 kWh); fielddata/package_facts.csv
+      (ku_leuven_bev, energy_mwh, 0.1393, note giving the 60.9/80.1 kWh cross-check).
+    release_value: 'Volts, stated: paper Table 5 (p. 12) describes BattVoltage132 as the pack voltage from the vehicle''s
+      sensors. Measured plausible range for a Tesla Model Y 400 V-class pack (no explicit min/max reported here, but
+      the paper''s own stated energies, 60.5 and 78.8 kWh, are corroborated in this release by a computed cross-check:
+      BEV1 60.9 kWh and BEV2 80.1 kWh, both median of charges spanning at least 40 percent SOC using TotalChargeKWh
+      per 100 percent SOC, within 1 to 2% of the stated energies).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure in the data card'
+      - 'unresolved: energy_mwh in fielddata/package_facts.csv and docs/descriptor/TABLE2_packages.md.'
+  - item: Sampling interval
+    value: >-
+      Stated: the authors resample every decoded CAN signal to a fixed 1 s grid ("to ensure consistency at a fixed time resolution (1s resolution)", paper
+      p. 3; `data_processing_V1.py`, `resample('1S').mean()`), so released values are 1 s means of possibly several raw CAN messages (arriving "around 10 or
+      20 ms intervals", p. 10), not single readings. Measured: median step 1.0 s in every vehicle and session type (8 unit x type combinations), with
+      share_step_1s from 76.1% (BEV1 fast charging) to 99.98% (BEV1 slow charging); the gaps are consistent with "the vehicle entered sleep mode during some
+      sessions, which collected few data points" (paper p. 3).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, p. 3 ("filtering and combining tasks ... 1s resolution"; "sleep mode"), p. 10 (CAN message intervals),
+      Usage Notes p. 13 ("final, processed form with a time resolution of one second"); scripts/checks/source_audit/deng_kul_rwth/out_kul/kul_coverage.csv
+      and kul_summary.txt (median_step_s, share_step_1s per unit/type); fielddata/package_facts.csv (ku_leuven_bev, data_card_sampling_interval_s, 1.0).
+    release_value: 'Stated: the authors resample every decoded CAN signal to a fixed 1 s grid ("to ensure consistency
+      at a fixed time resolution (1s resolution)", paper p. 3; `data_processing_V1.py`, `resample(''1S'').mean()`),
+      so released values are 1 s means of possibly several raw CAN messages (arriving "around 10 or 20 ms intervals",
+      p. 10), not single readings. Measured: median step 1.0 s in every vehicle and session type (8 unit x type combinations),
+      with share_step_1s from 76.1% (BEV1 fast charging) to 99.98% (BEV1 slow charging); the gaps are consistent with
+      "the vehicle entered sleep mode during some sessions, which collected few data points" (paper p. 3).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rate-of-change figure from this release assumes a 1 s mean, not an instantaneous CAN reading'
+      - 'unresolved: rows-per-unit and hours-per-unit figures in the data card.'
+  - item: Timestamps and time zone
+    value: >-
+      Stated: "ISO 8601-formatted datetime values with UTC time zone" (paper Table 5, p. 12). The loader parses Timestamp as UTC and indexes on it directly.
+      8,635 rows across eight fast-charging sessions have an empty Timestamp field in the held CSVs; these become NaT while the original value is kept in
+      Timestamp_raw, and the processed copy preserves the rows (reports/checks/layer2_failed_releases/timestamp_issues.csv). 36 BEV1 files (16 driving, 19
+      parking, 1 slow charging) are dated past the paper's stated BEV1 collection end (2025-02-18), running to 2025-05-27; their own Timestamp values fall on
+      those later file-name dates (36 of 36 files agree), so they are extra coverage, not mislabeled files.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, Timestamp row); Table 3 (p. 4, stated collection periods);
+      scripts/checks/source_audit/deng_kul_rwth/out_kul/kul_sessions_outside.csv and kul_summary.txt ("BEV1 driving: 16 files dated outside the paper period
+      ... 16 with the file date inside their own Timestamp range"); fielddata/loaders/ku_leuven_bev_SCHEMA.md (Coverage section).
+    release_value: 'Stated: "ISO 8601-formatted datetime values with UTC time zone" (paper Table 5, p. 12). The loader
+      parses Timestamp as UTC and indexes on it directly. 8,635 rows across eight fast-charging sessions have an empty
+      Timestamp field in the held CSVs; these become NaT while the original value is kept in Timestamp_raw, and the
+      processed copy preserves the rows (reports/checks/layer2_failed_releases/timestamp_issues.csv). 36 BEV1 files
+      (16 driving, 19 parking, 1 slow charging) are dated past the paper''s stated BEV1 collection end (2025-02-18),
+      running to 2025-05-27; their own Timestamp values fall on those later file-name dates (36 of 36 files agree),
+      so they are extra coverage, not mislabeled files.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (1.826) in fielddata/package_facts.csv, which already notes the 1.55-vehicle-year
+        figure if restricted to the paper''s stated periods'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s span figure uses the full released span, not the paper''s
+        stated end date.'
+  - item: Channel order and indexing
+    value: >-
+      No cell-level signals are released at all ("No cell-level signals are released", schema); every battery channel (BattVoltage132, RawBattCurrent132,
+      SOCave292, BMSminPackTemperature, BMSmaxPackTemperature) is pack-level. There is therefore no channel order to index.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/ku_leuven_bev_SCHEMA.md ("No cell-level signals are released"); https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, no cell
+      voltage row); fielddata/package_facts.csv (ku_leuven_bev, cells_liion, not_in_release).
+    release_value: No cell-level signals are released at all ("No cell-level signals are released", schema); every battery
+      channel (BattVoltage132, RawBattCurrent132, SOCave292, BMSminPackTemperature, BMSmaxPackTemperature) is pack-level.
+      There is therefore no channel order to index.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_voltage_level ("pack only") and data_card_cell_voltage_channels (0.0) in fielddata/package_facts.csv'
+      - 'unresolved: no per-cell claim can be supported from this release.'
+  - item: Temperature channels and units
+    value: >-
+      Only the pack's two temperature extremes are released: BMSminPackTemperature and BMSmaxPackTemperature, degrees Celsius. Paper Table 5 (p. 12) gives the
+      minimum's unit as "V", which the schema identifies as a typo (the maximum is correctly given in degC and both columns hold temperature-plausible
+      values, not voltages).
+    status: Conflict
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, BMSminPackTemperature unit cell "V"); fielddata/loaders/ku_leuven_bev_SCHEMA.md (Columns
+      table, "Table 5 gives the minimum's unit as V, a typo; the maximum is in degC").
+    release_value: 'Only the pack''s two temperature extremes are released: BMSminPackTemperature and BMSmaxPackTemperature,
+      degrees Celsius. Paper Table 5 (p. 12) gives the minimum''s unit as "V", which the schema identifies as a typo
+      (the maximum is correctly given in degC and both columns hold temperature-plausible values, not voltages).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_temperature ("highest and lowest") in fielddata/package_facts.csv'
+      - 'unresolved: any downstream use of paper Table 5''s unit cell for BMSminPackTemperature should read degC,
+        not V.'
+  - item: SOC source
+    value: >-
+      SOCave292, stated as the "Battery average SoC values" from the BMS (paper Table 5, p. 12): an onboard estimate, not an independent measurement. Filled
+      in 99.9% of rows (fielddata/package_facts.csv, data_card_soc = "yes, ... 99.9% filled"), the same coverage as the 8,635 empty-Timestamp rows noted
+      above.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, SOCave292, "Battery average SoC values"); fielddata/package_facts.csv (ku_leuven_bev,
+      data_card_soc).
+    release_value: 'SOCave292, stated as the "Battery average SoC values" from the BMS (paper Table 5, p. 12): an onboard
+      estimate, not an independent measurement. Filled in 99.9% of rows (fielddata/package_facts.csv, data_card_soc
+      = "yes, ... 99.9% filled"), the same coverage as the 8,635 empty-Timestamp rows noted above.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for ku_leuven_bev is a BMS estimate, not an independently verified
+        SOC'
+      - 'unresolved: the 60.9/80.1 kWh energy cross-check uses this field''s charge-session SOC swing.'
+  - item: Pack-voltage meaning
+    value: >-
+      BattVoltage132, stated as the pack voltage from the vehicle's own sensors (paper Table 5, p. 12). No standard-level cross-check against individual
+      cells is possible (no cell-level signals are released, see Channel order and indexing); the energy cross-check above (60.9/80.1 kWh against the
+      paper's stated 60.5/78.8 kWh) supports this field describing the whole pack rather than a sub-pack voltage.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 5 (p. 12, BattVoltage132); p. 3 and Table 3 (stated energies); fielddata/package_facts.csv
+      (ku_leuven_bev, energy_mwh cross-check note).
+    release_value: BattVoltage132, stated as the pack voltage from the vehicle's own sensors (paper Table 5, p. 12).
+      No standard-level cross-check against individual cells is possible (no cell-level signals are released, see Channel
+      order and indexing); the energy cross-check above (60.9/80.1 kWh against the paper's stated 60.5/78.8 kWh) supports
+      this field describing the whole pack rather than a sub-pack voltage.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a ku_leuven_bev-based analysis.'
+  - item: Missing-value placeholders
+    value: >-
+      One undocumented sentinel: Odometer3B6 reads exactly 4,294,967.295 km (0xFFFFFFFF scaled by 0.001, i.e. the CAN "signal unavailable" all-ones pattern),
+      found in all non-null odometer rows of every charging and parking file of both cars except one row each in BEV2 slow-charging and parking files (e.g.
+      "BEV1 slow charging: Odometer3B6 == 4294967.295 in 1993 of 1993 non-null rows"), and in 592 of 590,909 BEV1 and 1,005 of 1,425,728 BEV2 driving rows. It
+      is not documented by the publisher; `clean=True` masks this value only, and nothing else is changed. No other placeholder magnitude (for current,
+      voltage, SOC or temperature) was found.
+    status: Conflict
+    source: >-
+      Fielddata/loaders/ku_leuven_bev_SCHEMA.md (Odometer3B6 paragraph); fielddata/package_facts.csv (ku_leuven_bev, sentinels_documented, no, noting the
+      Odometer3B6 value); scripts/checks/source_audit/deng_kul_rwth/out_kul/kul_summary.txt (per-unit/type Odometer3B6 sentinel counts).
+    release_value: 'One undocumented sentinel: Odometer3B6 reads exactly 4,294,967.295 km (0xFFFFFFFF scaled by 0.001,
+      i.e. the CAN "signal unavailable" all-ones pattern), found in all non-null odometer rows of every charging and
+      parking file of both cars except one row each in BEV2 slow-charging and parking files (e.g. "BEV1 slow charging:
+      Odometer3B6 == 4294967.295 in 1993 of 1993 non-null rows"), and in 592 of 590,909 BEV1 and 1,005 of 1,425,728
+      BEV2 driving rows. It is not documented by the publisher; `clean=True` masks this value only, and nothing else
+      is changed. No other placeholder magnitude (for current, voltage, SOC or temperature) was found.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any odometer-based statistic for ku_leuven_bev must mask this value first'
+      - 'unresolved: the loader''s `clean=True` already does so and no other released field needs masking.'
+  - item: Chemistry
+    value: >-
+      Stated directly in the paper: "BEV1 is LFP battery, while BEV2 employs a NCA battery" (p. 9; Table 3, p. 4). The release's own voltage-ratio rule
+      agrees for BEV1 (ratio 1.020, LFP) but cannot distinguish NCA from NMC for BEV2 (ratio 1.143, NMC-class only), so the stated NCA for BEV2 is not itself
+      confirmable from voltage alone; the paper is the only source for that distinction.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 3 (p. 4) and p. 9 ("BEV1 is LFP battery, while BEV2 employs a NCA battery"); fielddata/package_facts.csv
+      (ku_leuven_bev, chemistry, "LFP, NCA", note on the voltage-ratio rule's BEV1/BEV2 agreement and limit).
+    release_value: 'Stated directly in the paper: "BEV1 is LFP battery, while BEV2 employs a NCA battery" (p. 9; Table
+      3, p. 4). The release''s own voltage-ratio rule agrees for BEV1 (ratio 1.020, LFP) but cannot distinguish NCA
+      from NMC for BEV2 (ratio 1.143, NMC-class only), so the stated NCA for BEV2 is not itself confirmable from voltage
+      alone; the paper is the only source for that distinction.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ku_leuven_bev row ("LFP, NCA")'
+      - 'unresolved: any voltage-based fault rule tuned to one chemistry must be applied per vehicle, not to the
+        release as a whole.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released: no cell topology (series or parallel count) is stated for either vehicle in the paper, SI or readme, and no cell-level signal is released
+      to measure it from. Only the stated pack energies (60.5 kWh BEV1, 78.8 kWh BEV2) and chemistries are given.
+    status: Not logged
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, Table 3 (p. 4, no series/parallel count given); fielddata/package_facts.csv (ku_leuven_bev, cells_liion,
+      not_in_release, "Released CAN signals give pack voltage only; pack topology is not stated.").
+    release_value: 'Not released: no cell topology (series or parallel count) is stated for either vehicle in the paper,
+      SI or readme, and no cell-level signal is released to measure it from. Only the stated pack energies (60.5 kWh
+      BEV1, 78.8 kWh BEV2) and chemistries are given.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ku_leuven_bev row ("not in release" for cell count)'
+      - 'unresolved: no pack-topology claim can be supported from this release.'
+  - item: Nominal pack voltage
+    value: Not stated for either vehicle in the checked source notes. Series counts are not established. No NCA per-cell convention is introduced for BEV2.
+    status: Unknown
+    source: fielddata/loaders/ku_leuven_bev_SCHEMA.md, vehicles and signal tables; doi:10.1038/s41597-025-06148-5, Table 3 and p. 9; existing Pack configuration item.
+    release_value: Not stated for either vehicle in the checked source notes. Series counts are not established. No NCA per-cell convention is introduced for BEV2.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: BEV1 (Tesla Model Y SR, LFP) 60.5 kWh and BEV2 (Tesla Model Y LR, NCA) 78.8 kWh, stated pack energies. No gross/net distinction is supplied by the saved vehicle table.
+    status: Stated
+    source: doi:10.1038/s41597-025-06148-5, Table 3 p. 4; fielddata/loaders/ku_leuven_bev_SCHEMA.md, vehicles table.
+    release_value: BEV1 (Tesla Model Y SR, LFP) 60.5 kWh and BEV2 (Tesla Model Y LR, NCA) 78.8 kWh, stated pack energies. No gross/net distinction is supplied by the saved vehicle table.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Two vehicles, BEV1 and BEV2, stated and measured exactly (`fielddata.systems("ku_leuven_bev")` has 2 rows); both are "privately owned Tesla Model Y
+      cars, primarily used for commuting by a single driver, driven in Belgium" (paper pp. 2, 6, 9). No other release in this catalog is a privately owned
+      Belgian Tesla Model Y pair with CAN-logged energy dynamics; docs/DECISIONS.md records no overlap finding for ku_leuven_bev, and no formal cross-release
+      fingerprint test was run because no other release shares its publisher, country, vehicle model pair or logger.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, pp. 2, 6, 9 ("privately owned", "commuting by a single driver", Belgium); fielddata/package_facts.csv
+      (ku_leuven_bev, units_released, 2, "one row per vehicle"); docs/DECISIONS.md (no ku_leuven_bev overlap row).
+    release_value: Two vehicles, BEV1 and BEV2, stated and measured exactly (`fielddata.systems("ku_leuven_bev")` has
+      2 rows); both are "privately owned Tesla Model Y cars, primarily used for commuting by a single driver, driven
+      in Belgium" (paper pp. 2, 6, 9). No other release in this catalog is a privately owned Belgian Tesla Model Y pair
+      with CAN-logged energy dynamics; docs/DECISIONS.md records no overlap finding for ku_leuven_bev, and no formal
+      cross-release fingerprint test was run because no other release shares its publisher, country, vehicle model pair
+      or logger.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ku_leuven_bev unit count (2)'
+      - 'unresolved: no record of cross-release duplication for ku_leuven_bev exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      Four session-type folders per vehicle, the authors' own classification (paper p. 3; data_processing_V1.py sections 2-5): slow charging (109 files
+      released, 42 BEV1 + 67 BEV2 measured), fast charging (25; 8 + 17), driving (1,396; split at CAN gaps over 60 s) and parking ("any time during which no
+      charging or driving data was collected", paper p. 7). Measured rows per type/vehicle range from 14,990 (BEV1 fast charging) to 3,089,836 (BEV1 parking);
+      BEV1 covers 2024-07-23 to 2025-05-27 and BEV2 2024-05-08 to 2025-04-30 (measured first/last Timestamp per type, both past the paper's own stated end
+      dates for some session types, see Timestamps and time zone).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, p. 2 ("around 2310 files"), p. 3 and p. 7 (session classification rules), Data Records p. 9 (folder counts);
+      scripts/checks/source_audit/deng_kul_rwth/out_kul/kul_coverage.csv and kul_summary.txt (rows, first, last, median_step_s per unit/type).
+    release_value: 'Four session-type folders per vehicle, the authors'' own classification (paper p. 3; data_processing_V1.py
+      sections 2-5): slow charging (109 files released, 42 BEV1 + 67 BEV2 measured), fast charging (25; 8 + 17), driving
+      (1,396; split at CAN gaps over 60 s) and parking ("any time during which no charging or driving data was collected",
+      paper p. 7). Measured rows per type/vehicle range from 14,990 (BEV1 fast charging) to 3,089,836 (BEV1 parking);
+      BEV1 covers 2024-07-23 to 2025-05-27 and BEV2 2024-05-08 to 2025-04-30 (measured first/last Timestamp per type,
+      both past the paper''s own stated end dates for some session types, see Timestamps and time zone).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_record_length (3,361,458 rows median) in fielddata/package_facts.csv describes the
+        per-vehicle total across all four session types, not any one type alone'
+      - 'unresolved: rows-per-unit comparisons should specify the session type.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released; the paper is about energy-dynamics characterization, not fault detection. docs/descriptor/TABLE3_faults.md
+      has no ku_leuven_bev row, and fielddata/package_facts.csv already records fault_onset_timestamp = no.
+    status: Not logged
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5 (no fault or label section); fielddata/package_facts.csv (ku_leuven_bev, fault_onset_timestamp, no);
+      docs/descriptor/TABLE3_faults.md (no ku_leuven_bev row).
+    release_value: No fault, event or anomaly label of any kind is released; the paper is about energy-dynamics characterization,
+      not fault detection. docs/descriptor/TABLE3_faults.md has no ku_leuven_bev row, and fielddata/package_facts.csv
+      already records fault_onset_timestamp = no.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: "The BEV models are Tesla model Y standard range (SR) and model Y long range (LR)" (p. 2). A vehicle class such as passenger car is Not stated for these two vehicles.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, p. 2.
+    release_value: >-
+      Stated: "The BEV models are Tesla model Y standard range (SR) and model Y long range (LR)" (p. 2). A vehicle class such as passenger car is Not stated for these two vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated, extensively: the authors decode raw CAN logs with a DBC file, classify operation modes, and apply "filtering and combining tasks ... to ensure
+      consistency at a fixed time resolution (1s resolution)" (paper p. 3), i.e. every released value is a 1 s mean of the decoded CAN messages, not a raw
+      reading, and a signal is empty in seconds where none of its messages arrived. The session-type classification (slow/fast charging, driving, parking) is
+      also an authors' processing step, not a raw log property. `clean=True` masks only the Odometer3B6 sentinel (see Missing-value placeholders); nothing
+      else is changed by the loader.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41597-025-06148-5, p. 2-3 ("How the files were made" in fielddata/loaders/ku_leuven_bev_SCHEMA.md, quoting the paper and
+      data_processing_V1.py sections 1-5); Usage Notes p. 13.
+    release_value: 'Stated, extensively: the authors decode raw CAN logs with a DBC file, classify operation modes,
+      and apply "filtering and combining tasks ... to ensure consistency at a fixed time resolution (1s resolution)"
+      (paper p. 3), i.e. every released value is a 1 s mean of the decoded CAN messages, not a raw reading, and a signal
+      is empty in seconds where none of its messages arrived. The session-type classification (slow/fast charging, driving,
+      parking) is also an authors'' processing step, not a raw log property. `clean=True` masks only the Odometer3B6
+      sentinel (see Missing-value placeholders); nothing else is changed by the loader.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every ku_leuven_bev statistic in the data card and docs/descriptor/TABLE2_packages.md is computed
+        on 1 s authors''-processed means, not raw CAN frames'
+      - 'unresolved: any sub-second analysis is not possible from this release.'

@@ -15,6 +15,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlparse
 from urllib.request import Request, urlopen
 
+from fielddata import _release
 from fielddata.config import data_root
 from fielddata.registry import CANDIDATES, PACKAGES
 from fielddata.registry import metadata as registry_metadata
@@ -62,15 +63,6 @@ class FetchPlan:
     automatic: bool
 
 
-def default_root() -> Path:
-    try:
-        return data_root()
-    except ValueError:
-        print("No data folder is set, so files go to ./data inside this repository. To choose another folder, "
-              "copy config/local.example.toml to config/local.toml and set data_root.", file=sys.stderr)
-        return Path("data")
-
-
 def source_kind(url: str) -> str:
     host = urlparse(url).netloc.lower()
     if "zenodo.org" in host or "10.5281/zenodo." in url:
@@ -91,23 +83,39 @@ def source_kind(url: str) -> str:
 # Download routes added for the on-deck candidates (v1.2 intake, 2026-10-12). Admitted releases on these hosts stay manual
 # until the route is checked for them.
 CANDIDATE_ONLY_KINDS = {"mendeley", "sdr", "tumdataserv"}
+# A release on these hosts that keeps its documented manual route sets FETCH_DOCUMENTED_MANUAL = True in its loader.
 # fei_bus left this list on 2026-10-16: the Mendeley route returns its four held files with the held sizes and SHA-256.
 # The bilfinger releases are held as the TUM data server's "Download all" data.zip, which the server builds on each request:
 # a fresh copy has the same members (names, sizes, CRCs) but a new top-folder timestamp, so it never matches the held
 # file's checksum. They stay manual (checked 2026-10-16 for bilfinger2025).
-DOCUMENTED_MANUAL = {"bilfinger2024", "bilfinger2026"}
+#
+# Other per-release download values live in each release's loader (docs/DESIGN_RULES.md rule 1):
+#   FETCH_NOTE               one-command releases that are large or slow to download: shown before the download and on
+#                            the dashboard card
+#   FETCH_GITHUB_DATA_FILES  see GitHub releases below
+#   FETCH_MANUAL_NOTES       host-specific hints for the manual downloads
+#   FETCH_PARTLY_MANUAL      manual steps for the part of a release its automatic download does not cover
+_TABLES = {"FETCH_NOTES": "FETCH_NOTE", "GITHUB_DATA_FILES": "FETCH_GITHUB_DATA_FILES",
+           "MANUAL_NOTES": "FETCH_MANUAL_NOTES", "PARTLY_MANUAL": "FETCH_PARTLY_MANUAL"}
 
-# one-command releases that are large or slow to download: shown before the download and on the dashboard card
-FETCH_NOTES = {"aitio": "2.9 GB, slow host (Oxford ORA), allow ~15 min. Each file prints when it is done."}
+
+def __getattr__(name):
+    if name in _TABLES:
+        return _release.table(_TABLES[name])
+    if name == "DOCUMENTED_MANUAL":
+        return {package for package, flag in _release.table("FETCH_DOCUMENTED_MANUAL").items() if flag}
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def plan_package(package: str, to: str | Path | None = None) -> FetchPlan:
+    """Plan a package's download. With ``to=None`` the destination is ``data_root()``: this raises ValueError
+    (never silently falls back to the current folder or a guessed location) when no data folder is configured."""
     metadata = registry_metadata(package)
     record_url = metadata["urls"]["data"]
     expected = metadata.get("data_files") or tuple(metadata.get("archives", {}).keys())
-    base = Path(to) if to is not None else default_root()
+    base = Path(to) if to is not None else data_root()
     kind = "direct" if metadata.get("direct_files") else source_kind(record_url)
-    if kind in CANDIDATE_ONLY_KINDS and package in DOCUMENTED_MANUAL:
+    if kind in CANDIDATE_ONLY_KINDS and _release.value(package, "FETCH_DOCUMENTED_MANUAL", False):
         kind = "manual"  # these releases keep their documented manual route until it is re-verified for them
     return FetchPlan(
         package=package,
@@ -243,9 +251,9 @@ def _tum_files(plan: FetchPlan) -> list[RemoteFile]:
             for name, url, size in entries if not _is_paper(name)]
 
 
-# GitHub releases whose repository mixes data and code: files matching the pattern are the released data and go
-# under data/; every other repository file goes under data/code/, the same layout as the reference holdings.
-GITHUB_DATA_FILES = {"deng": r"^#\d+\.rar$"}
+# GitHub releases whose repository mixes data and code set FETCH_GITHUB_DATA_FILES in their loader: files matching the
+# pattern are the released data and go under data/; every other repository file goes under data/code/, the same layout
+# as the reference holdings.
 
 
 def _github_parts(url: str) -> tuple[str, str]:
@@ -269,7 +277,7 @@ def _github_files(plan: FetchPlan) -> list[RemoteFile]:
             continue
         raw = f"https://raw.githubusercontent.com/{owner}/{repository}/{quote(branch, safe='')}/{quote(path)}"
         destination = f"{prefix}/{path}" if prefix else path
-        data_pattern = GITHUB_DATA_FILES.get(plan.package)
+        data_pattern = _release.value(plan.package, "FETCH_GITHUB_DATA_FILES")
         if data_pattern and not re.search(data_pattern, path):
             destination = f"code/{path}"   # the repository's own files, kept apart from the released data
         files.append(RemoteFile(destination, raw, item.get("size")))
@@ -413,18 +421,6 @@ def _reference_sizes(package: str) -> dict[str, str]:
                 if row["package"] == package and row["file"].startswith("data/") and row["bytes"].isdigit()}
 
 
-# Host-specific hints for the manual downloads.
-MANUAL_NOTES = {
-    "bilfinger2024": ["data.zip is the \"Download all\" zip of the mediaTUM data-server share linked from the record."],
-    "bilfinger2026": ["data.zip is the \"Download all\" zip of the mediaTUM data-server share linked from the record."],
-    "bilfinger2025": ["data.zip is the \"Download all\" zip of the mediaTUM data-server share linked from the record (https://dataserv.ub.tum.de/index.php/s/m1765567, about 306 MB).",
-                      "From a script the share's download needs its session cookie; without it the server returns a small stub, so check the size."],
-    "ku_leuven_bev": ["the zip is Dataverse's \"Access dataset > Download ZIP\" on the KU Leuven RDR page."],
-    "changan": ["the two files are one split zip of about 74 GB (RAW_DATA.z01 51.5 GB, RAW_DATA.zip 22.8 GB); check you have the space first.",
-                "save both in a subfolder named raw inside the folder in step 3 (create it), and do not unzip them."],
-}
-
-
 def print_manual(plan: FetchPlan) -> None:
     rows = _checksum_rows(plan.package)
     sizes = _reference_sizes(plan.package)
@@ -434,7 +430,7 @@ def print_manual(plan: FetchPlan) -> None:
     print("2. Download the data files listed below. Do not download papers.")
     for name in plan.expected_files:
         print(f"   - {name} ({_size_text(sizes.get(name, ''))})")
-    for line in MANUAL_NOTES.get(plan.package, []):
+    for line in _release.value(plan.package, "FETCH_MANUAL_NOTES", []):
         print(f"   Note: {line}")
     if "publications.rwth-aachen.de" in plan.record_url:
         print("   Note: RWTH Publications needs a web browser; its download links do not work from a script.")
@@ -442,17 +438,8 @@ def print_manual(plan: FetchPlan) -> None:
     print(f"4. Run python -m fielddata.verify {plan.package} to check the saved files.")
 
 
-# Releases whose automatic download covers only part of what the publisher released: package -> manual steps
-# for the rest, printed after the automatic part. As of October 2026.
-PARTLY_MANUAL = {
-    "ppl": [
-        "The cell-level data (about 66.6 GB, one zip per month from December 2016) is not in the GitHub repository.",
-        "The repository's file BESS-Analysis/Cell_Level_Data links to it on a Box share:",
-        "https://app.box.com/s/s0ns2o1i4q0f7yxcnn96df7e5px5k0s6",
-        "Download the monthly zips in a web browser and save them in a folder named cell_level next to BESS-Analysis.",
-        "The ppl loader reads only the GitHub files, so this step is needed only to use the cell-level data yourself.",
-    ],
-}
+# Releases whose automatic download covers only part of what the publisher released set FETCH_PARTLY_MANUAL in their
+# loader: the manual steps for the rest, printed after the automatic part. As of October 2026.
 ROUTE_DATE = "October 2026"
 
 
@@ -460,12 +447,12 @@ def route(package: str) -> str:
     """How a release downloads, as of October 2026: "one command", "manual (browser)" or "partly manual"."""
     if not plan_package(package, to="data").automatic:
         return "manual (browser)"
-    return "partly manual" if package in PARTLY_MANUAL else "one command"
+    return "partly manual" if _release.value(package, "FETCH_PARTLY_MANUAL") else "one command"
 
 
 def print_partly_manual(plan: FetchPlan) -> None:
     print(f"{plan.package} is only partly downloaded by this command. One more step is manual:")
-    for line in PARTLY_MANUAL[plan.package]:
+    for line in _release.value(plan.package, "FETCH_PARTLY_MANUAL"):
         print(f"   {line}")
 
 
@@ -477,8 +464,8 @@ def fetch(plan: FetchPlan) -> int:
     if not files:
         raise RuntimeError(f"the {plan.source_kind} record returned no data files")
     print(f"Fetching {plan.package}: {len(files)} data file(s) from {plan.record_url}")
-    if plan.package in FETCH_NOTES:
-        print(f"Note: {FETCH_NOTES[plan.package]}")
+    if note := _release.value(plan.package, "FETCH_NOTE"):
+        print(f"Note: {note}")
     failures = 0
     for index, remote in enumerate(files, start=1):
         destination = plan.destination / Path(*PurePosixPath(remote.name).parts)
@@ -493,14 +480,14 @@ def fetch(plan: FetchPlan) -> int:
         print(f"   {result}")
         failures += result.startswith("MISMATCH")
     print(f"Saved under {plan.destination}")
-    if plan.package in PARTLY_MANUAL:
+    if _release.value(plan.package, "FETCH_PARTLY_MANUAL"):
         print_partly_manual(plan)
     return 1 if failures else 0
 
 
 def list_packages() -> None:
     for package in PACKAGES:
-        plan = plan_package(package)
+        plan = plan_package(package, to="data")  # listing only; writes nothing, so no data_root is required
         how = route(package) + (f" ({plan.source_kind})" if plan.automatic else "")
         print(f"{package:20} {how:28} {plan.record_url}")
 
@@ -508,7 +495,8 @@ def list_packages() -> None:
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("package", nargs="?", choices=sorted(PACKAGES) + sorted(CANDIDATES))
-    result.add_argument("--to", type=Path, help="download root; defaults to config/local.toml data_root or ./data")
+    result.add_argument("--to", type=Path, help="download root; defaults to data_root (FIELDDATA_DATA_ROOT or "
+                                                 "config/local.toml). Fetching stops with an error if neither is set.")
     result.add_argument("--list", action="store_true", help="list packages and download routes")
     return result
 

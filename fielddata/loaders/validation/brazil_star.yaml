@@ -1,0 +1,324 @@
+# Validation source for the brazil_star data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md;
+# "Not logged" is used here for channels the release has no column for at all; scripts/facts/data_cards.py's
+# VALIDATION_STATUS dict does not yet list "Not logged" as a key, so validation_lines() raises on this file until
+# that dict is extended -- see reviews/newdata/final/REVIEW_VALIDATION_STAGE3D.md for the exact finding).
+# Release: Gaura, Trindade, Brusey, Gyamfi and Verba, "Brazil STAR Project Microgrid Monitoring Data", Zenodo,
+# doi:10.5281/zenodo.3959739, CC BY 4.0. No paper describes the data; project context only (Gyamfi et al., Energies
+# 13(15) 3857 (2020), doi:10.3390/en13153857, and the Coventry STAR-energy project page, cite as context only).
+# Schema: fielddata/loaders/brazil_star_SCHEMA.md. Facts: fielddata/package_facts.csv (brazil_star rows);
+# scripts/facts/brazil_star.py; reports/candidates/brazil_star/NOTES.md (intake phases 1 to 3).
+# Check outputs: scripts/checks/v12_energy.py -> reports/checks/v12/brazil_star_energy.csv (coulomb-counting energy
+# check); scripts/checks/ondeck_deltas.py -> reports/checks/v12/brazil_star_deltas.json/.txt (unit-years, faults).
+# Measured on the cached release, raw unless noted (clean=True masks single values, never rows).
+dataset: brazil_star
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Inferred, not confirmed. Battery `Current` (mA) is logged, but its native sign is not established by any
+      source. Reasoned from an arithmetic near-match in the data: 2,576 battery rows across all four households show
+      values above 32,767 mA, up to 64,356; 65,536 minus 64,356 is 1,180, close to the most negative recorded value
+      (-1,205 mA), consistent with negative currents being stored as unsigned 16-bit integers. This is a plausible
+      explanation, not an independently confirmed one (no SOC- or voltage-direction cross-check of sign was
+      performed for this release in this pass). Values are kept exactly as released (not masked or reinterpreted);
+      the standard view keeps the native, unestablished current under `source__current_A` rather than mapping a
+      signed pack_current.
+    status: Inferred
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md ("Values that cannot be measurements"; "65,536 minus 64,356 is 1,180,
+      close to the most negative value"); scripts/facts/data_cards.py SIGN_INFO ("brazil_star": "Current logged, but
+      its native sign is not established. Some values may use unsigned encoding."); fielddata/loaders/brazil_star_SCHEMA.md ("Standard view").
+    release_value: 'Inferred, not confirmed. Battery `Current` (mA) is logged, but its native sign is not established
+      by any source. Reasoned from an arithmetic near-match in the data: 2,576 battery rows across all four households
+      show values above 32,767 mA, up to 64,356; 65,536 minus 64,356 is 1,180, close to the most negative recorded value
+      (-1,205 mA), consistent with negative currents being stored as unsigned 16-bit integers. This is a plausible explanation,
+      not an independently confirmed one (no SOC- or voltage-direction cross-check of sign was performed for this release
+      in this pass). Values are kept exactly as released (not masked or reinterpreted); the standard view keeps the
+      native, unestablished current under `source__current_A` rather than mapping a signed pack_current.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any directional (charge/discharge) claim built on brazil_star `Current`'
+      - 'unresolved: the standard-view mapping that retains native current rather than a signed pack_current.'
+  - item: Current units
+    value: Stated. Milliamperes (MonitoringDataReadMe.txt, Battery columns).
+    status: Stated
+    source: fielddata/loaders/brazil_star_SCHEMA.md (Columns); fielddata/loaders/brazil_star.py (module docstring, "current mA").
+    release_value: Stated. Milliamperes (MonitoringDataReadMe.txt, Battery columns).
+    paper_value: ''
+    claims:
+      - 'unresolved: The 0.001 scale factor to `source__current_A` in the standard-view mapping.'
+  - item: Voltage units
+    value: >-
+      Agree for Battery, Unknown for IAM. Battery `Voltage` is stated in millivolts, about 24 V (readme; schema),
+      plausible for an off-grid household battery system. IAM (individual appliance monitor) `Voltage` has no stated
+      unit at all: the readme itself gives no unit for this column (schema, "Voltage (unit unknown, per the
+      readme)"), i.e. this is the release's own documentation admitting it cannot be established, not merely this
+      catalog's gap.
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md (Columns: "Voltage (mV, about 24 V)"; "Voltage (unit unknown, per the
+      readme)"); fielddata/loaders/brazil_star.py (module docstring, "voltage mV").
+    release_value: 'Agree for Battery, Unknown for IAM. Battery `Voltage` is stated in millivolts, about 24 V (readme;
+      schema), plausible for an off-grid household battery system. IAM (individual appliance monitor) `Voltage` has
+      no stated unit at all: the readme itself gives no unit for this column (schema, "Voltage (unit unknown, per the
+      readme)"), i.e. this is the release''s own documentation admitting it cannot be established, not merely this catalog''s
+      gap.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage ("yes, 99.9% filled") in package_facts.csv describes the Battery system
+        only, not IAM.'
+  - item: Sampling interval
+    value: >-
+      Stated: "one row per minute" for Battery files (schema). Measured record length (rows per unit) 40,854 to
+      217,358, median 120,877 (package_facts.csv), consistent with roughly 28 to 150 days of minute-resolution
+      logging per household's valid battery-time coverage window. Note: package_facts.csv's
+      data_card_sampling_interval_s is recorded as "not measurable" because the generic data-card scan
+      (scripts/facts/data_cards.py) reads through the standard view, which does not map `Time` to a parsed timestamp
+      index for this release (see Timestamps and time zone item); the one-row-per-minute cadence itself is directly
+      stated by the readme and is not in question.
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md ("one row per minute"); fielddata/package_facts.csv (brazil_star,
+      data_card_record_length, "120877.0 rows median"; data_card_sampling_interval_s, "not measurable");
+      reports/facts/_cache/data_cards_units.csv (brazil_star rows, time_kind = none).
+    release_value: 'Stated: "one row per minute" for Battery files (schema). Measured record length (rows per unit)
+      40,854 to 217,358, median 120,877 (package_facts.csv), consistent with roughly 28 to 150 days of minute-resolution
+      logging per household''s valid battery-time coverage window. Note: package_facts.csv''s data_card_sampling_interval_s
+      is recorded as "not measurable" because the generic data-card scan (scripts/facts/data_cards.py) reads through
+      the standard view, which does not map `Time` to a parsed timestamp index for this release (see Timestamps and
+      time zone item); the one-row-per-minute cadence itself is directly stated by the readme and is not in question.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length in package_facts.csv'
+      - 'unresolved: the "not measurable" sampling-interval field should not be read as contradicting the readme''s
+        stated per-minute cadence.'
+  - item: Timestamps and time zone
+    value: >-
+      Agree, with a measurement-pipeline caveat. `Time` is released as text, local time, zone not stated (readme).
+      The raw loader parses it directly for `systems()`'s first/last valid battery time; 4,011 battery rows (all
+      four households) carry impossible times (clock resets, mostly 1969-12-31 20:00, some 1987, some unparseable
+      text), masked by clean=True (3,763 masked values across the four households' battery files). Valid battery
+      time coverage: STAR-A 2018-06-08 to 2019-02-14, STAR-B 2018-07-17 to 2019-02-28, STAR-C 2018-01-02 to
+      2018-10-26, STAR-D 2018-03-28 to 2018-11-28 (measured). The package's standard view does not map `Time` to a
+      parsed timestamp field for this release, so the generic data-card scan (which reads through the standard view)
+      reports data_card_timestamps = "none" in package_facts.csv; this reflects that scan's scope, not an absence of
+      timestamps in the raw release.
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star.py (`systems`, `VALID_FROM`/`VALID_TO`); fielddata/loaders/brazil_star_SCHEMA.md
+      ("Values that cannot be measurements"); reports/candidates/brazil_star/NOTES.md ("Valid battery times: STAR-A
+      2018-06-08 to 2019-02-14..."); fielddata/package_facts.csv (brazil_star, data_card_timestamps, "none");
+      reports/facts/_cache/data_cards_units.csv (brazil_star rows, time_kind = none).
+    release_value: 'Agree, with a measurement-pipeline caveat. `Time` is released as text, local time, zone not stated
+      (readme). The raw loader parses it directly for `systems()`''s first/last valid battery time; 4,011 battery rows
+      (all four households) carry impossible times (clock resets, mostly 1969-12-31 20:00, some 1987, some unparseable
+      text), masked by clean=True (3,763 masked values across the four households'' battery files). Valid battery time
+      coverage: STAR-A 2018-06-08 to 2019-02-14, STAR-B 2018-07-17 to 2019-02-28, STAR-C 2018-01-02 to 2018-10-26, STAR-D
+      2018-03-28 to 2018-11-28 (measured). The package''s standard view does not map `Time` to a parsed timestamp field
+      for this release, so the generic data-card scan (which reads through the standard view) reports data_card_timestamps
+      = "none" in package_facts.csv; this reflects that scan''s scope, not an absence of timestamps in the raw release.'
+    paper_value: ''
+    claims:
+      - 'unresolved: span_unit_years (2.790441763632215) in package_facts.csv, which is computed from the raw-loader
+        parse, not the standard-view scan that reports "none" timestamps.'
+  - item: Channel order and indexing
+    value: >-
+      Not logged. No per-cell channel is released; Battery, PV and IAM are each pack- or appliance-level scalar
+      readings, one row per minute, with no indexed array of cells or sensors.
+    status: Not logged
+    source: fielddata/loaders/brazil_star_SCHEMA.md (Columns); fielddata/package_facts.csv (brazil_star, cell_channels_measured, "", basis "not_in_release").
+    release_value: Not logged. No per-cell channel is released; Battery, PV and IAM are each pack- or appliance-level
+      scalar readings, one row per minute, with no indexed array of cells or sensors.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md brazil_star row ("not in release").'
+  - item: Temperature channels and units
+    value: Not logged. No temperature column exists in any of the three file kinds (Battery, PV, IAM).
+    status: Not logged
+    source: fielddata/loaders/brazil_star_SCHEMA.md (Columns); fielddata/package_facts.csv (brazil_star, data_card_temperature, "none").
+    release_value: Not logged. No temperature column exists in any of the three file kinds (Battery, PV, IAM).
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md brazil_star card ("temperature: none").'
+  - item: SOC source
+    value: >-
+      Agree. Battery `SOC`; the readme states percent, but released values run to 1000, so the loader (and the
+      schema) read it as tenths of a percent, not percent -- a documented readme/data disagreement, not a release
+      error. 420 battery rows fall outside the valid 0 to 1000 range, down to -1.3e10 (measured); these are masked
+      by clean=True, never rows dropped. data_card_soc is 99.8% filled (package_facts.csv).
+    status: Conflict
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md ("Readme and data disagree: SOC... the values run to 1000, so they are
+      tenths of a percent (inferred)"); fielddata/loaders/brazil_star.py (`load`, SOC masking rule); fielddata/package_facts.csv (brazil_star, data_card_soc, "99.8% filled" basis).
+    release_value: Agree. Battery `SOC`; the readme states percent, but released values run to 1000, so the loader (and
+      the schema) read it as tenths of a percent, not percent -- a documented readme/data disagreement, not a release
+      error. 420 battery rows fall outside the valid 0 to 1000 range, down to -1.3e10 (measured); these are masked by
+      clean=True, never rows dropped. data_card_soc is 99.8% filled (package_facts.csv).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim reading brazil_star SOC values directly as a percentage (0 to 100) rather than tenths
+        of a percent (0 to 1000).'
+  - item: Pack-voltage meaning
+    value: >-
+      Agree. Battery `Voltage`, millivolts, about 24 V (schema); the standard view multiplies by 0.001 to
+      `pack_voltage`. data_card_pack_voltage is 99.9% filled (package_facts.csv).
+    status: Agree
+    source: fielddata/loaders/brazil_star_SCHEMA.md (Standard view table); fielddata/package_facts.csv (brazil_star, data_card_pack_voltage, "yes", "99.9% filled").
+    release_value: Agree. Battery `Voltage`, millivolts, about 24 V (schema); the standard view multiplies by 0.001
+      to `pack_voltage`. data_card_pack_voltage is 99.9% filled (package_facts.csv).
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage in package_facts.csv.'
+  - item: Missing-value placeholders
+    value: >-
+      Agree. Three impossible-value families are found in the raw battery data across all four households, all
+      masked by clean=True (single values, never whole rows): (a) `Time` outside 2017 to 2030 (clock resets, e.g.
+      1969-12-31 20:00 and 1987; appliance monitors separately show some 2036 dates), 4,011 battery rows; (b) `SOC`
+      outside 0 to 1000, 420 battery rows down to -1.3e10; (c) `Current` above 32,767 mA (up to 64,356), 2,576
+      battery rows, left as released rather than masked (see Current sign item, where this pattern is used as
+      evidence, not treated as an error to remove). package_facts.csv's sentinels_documented is "no" (the record
+      states no convention; these are observed, not documented, by this catalog).
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md ("Values that cannot be measurements"; "Cleaning"); fielddata/loaders/brazil_star.py
+      (`load`, masking logic); fielddata/package_facts.csv (brazil_star, sentinels_documented, "no", "Observed, not
+      documented: battery times reset to 1969-12-31 20:00 and 1987, SOC outside 0 to 1000 and currents above 32,767 mA...").
+    release_value: 'Agree. Three impossible-value families are found in the raw battery data across all four households,
+      all masked by clean=True (single values, never whole rows): (a) `Time` outside 2017 to 2030 (clock resets, e.g.
+      1969-12-31 20:00 and 1987; appliance monitors separately show some 2036 dates), 4,011 battery rows; (b) `SOC`
+      outside 0 to 1000, 420 battery rows down to -1.3e10; (c) `Current` above 32,767 mA (up to 64,356), 2,576 battery
+      rows, left as released rather than masked (see Current sign item, where this pattern is used as evidence, not
+      treated as an error to remove). package_facts.csv''s sentinels_documented is "no" (the record states no convention;
+      these are observed, not documented, by this catalog).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that brazil_star values are released free of impossible readings'
+      - 'unresolved: clean=True''s masking behaviour.'
+  - item: Chemistry
+    value: Not logged. "Neither the release nor its paper or record states the cell chemistry" (package_facts.csv); no paper describes this record at all.
+    status: Not logged
+    source: fielddata/package_facts.csv (brazil_star, chemistry, "", basis "not_in_release"); reports/candidates/brazil_star/NOTES.md ("Battery chemistry and rating are not stated in the record.").
+    release_value: Not logged. "Neither the release nor its paper or record states the cell chemistry" (package_facts.csv);
+      no paper describes this record at all.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md brazil_star row ("not stated").'
+  - item: Pack configuration (series x parallel)
+    value: Not logged. "The release gives pack- or system-level signals and no cell topology" (package_facts.csv); no cell count, rating or series/parallel configuration is stated anywhere.
+    status: Not logged
+    source: fielddata/package_facts.csv (brazil_star, cells_liion, "", basis "not_in_release"); reports/candidates/brazil_star/NOTES.md.
+    release_value: Not logged. "The release gives pack- or system-level signals and no cell topology" (package_facts.csv);
+      no cell count, rating or series/parallel configuration is stated anywhere.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md brazil_star row ("not in release").'
+  - item: Nominal pack voltage
+    value: Not stated. Chemistry and series count are unknown, and the monitoring record supplies no nominal battery rating.
+    status: Unknown
+    source: fielddata/loaders/brazil_star_SCHEMA.md; reports/candidates/brazil_star/NOTES.md, Record and data disagree; doi:10.5281/zenodo.3959739.
+    release_value: Not stated. Chemistry and series count are unknown, and the monitoring record supplies no nominal battery rating.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data: STAR-A 1.245 kWh present usable energy from one saved qualifying run. STAR-B, STAR-C and STAR-D: Not stated, with no qualifying saved estimate. Method uses integrated current divided by BMS SOC swing, times mean pack voltage, requiring at least 40 SOC percentage points and no gap over 300 s. Not nominal ratings.'
+    status: Inferred
+    source: reports/checks/v12/brazil_star_energy.csv; scripts/checks/v12_energy.py; fielddata/package_facts.csv, brazil_star energy_mwh and method/coverage note.
+    release_value: 'Estimated from data: STAR-A 1.245 kWh present usable energy from one saved qualifying run. STAR-B, STAR-C and STAR-D: Not stated, with no qualifying saved estimate. Method uses integrated current divided by BMS SOC swing, times mean pack voltage, requiring at least 40 SOC percentage points and no gap over 300 s. Not nominal ratings.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Agree. Four households (STAR-A to STAR-D), one battery each (fielddata.counting.CANDIDATE_RULES, "one battery
+      per household"); fielddata.systems("brazil_star") measures exactly these 4 rows. docs/DECISIONS.md records
+      brazil_star and aitio as linked only by application classification, not data overlap
+      (`[["brazil_star", "aitio", "application"]]`, under the file's "mentions-not-overlap" heading); no data overlap
+      with any other release is recorded.
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star.py (`UNITS`, `systems`); fielddata/package_facts.csv (brazil_star, units_released,
+      4, "Rule: one battery per household."); docs/DECISIONS.md ("mentions-not-overlap", brazil_star/aitio/application).
+    release_value: Agree. Four households (STAR-A to STAR-D), one battery each (fielddata.counting.CANDIDATE_RULES,
+      "one battery per household"); fielddata.systems("brazil_star") measures exactly these 4 rows. docs/DECISIONS.md
+      records brazil_star and aitio as linked only by application classification, not data overlap (`[["brazil_star",
+      "aitio", "application"]]`, under the file's "mentions-not-overlap" heading); no data overlap with any other release
+      is recorded.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (4)'
+      - 'unresolved: the brazil_star/aitio link is a classification note only, not an overlap finding.'
+  - item: Window and snippet structure
+    value: >-
+      One daily CSV per household per system kind (822 files total: Battery days 138/187/64/38 for STAR-A to D; PV
+      the same except STAR-D, which has no PV files), no further windowing within a day. Valid battery time coverage
+      is 28 to 150 days per household (measured, see Timestamps and time zone item) spread over a roughly 14-month
+      record window (file-name dates run 2018-01-02 to 2019-02-28), i.e. long gaps exist between covered days, not a
+      continuous stream.
+    status: Agree
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md ("Units"); reports/candidates/brazil_star/NOTES.md ("Battery files:
+      STAR-A 138, STAR-B 187, STAR-C 64, STAR-D 38 days... Battery coverage per household is 38 to 187 days over
+      about 14 months, so there are long gaps."); fielddata/loaders/brazil_star.py (`systems`, `kind_days` per household).
+    release_value: 'One daily CSV per household per system kind (822 files total: Battery days 138/187/64/38 for STAR-A
+      to D; PV the same except STAR-D, which has no PV files), no further windowing within a day. Valid battery time
+      coverage is 28 to 150 days per household (measured, see Timestamps and time zone item) spread over a roughly 14-month
+      record window (file-name dates run 2018-01-02 to 2019-02-28), i.e. long gaps exist between covered days, not a
+      continuous stream.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length (120877.0 rows median) in package_facts.csv'
+      - 'unresolved: any claim treating brazil_star as a continuous multi-month recording.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. No battery fault label is released. The PV file's `Battery_state` code 2 ("Fault") is the solar
+      charge controller's own operating state, not a battery fault label (schema; loader docstring repeats this
+      explicitly). docs/descriptor/TABLE3_faults.md has no brazil_star row, and
+      reports/checks/v12/brazil_star_deltas.json records "faults": 0 on this exact basis.
+    status: Not logged
+    source: >-
+      fielddata/loaders/brazil_star_SCHEMA.md (PV columns, "Battery_state... the charge controller's state, not a
+      battery fault label"); reports/checks/v12/brazil_star_deltas.json ("faults": 0, "PV Battery_state 2 (Fault) is
+      the charge controller's state, not a battery fault label, so faults stay 0"); docs/descriptor/TABLE3_faults.md (no brazil_star row).
+    release_value: 'Not logged. No battery fault label is released. The PV file''s `Battery_state` code 2 ("Fault")
+      is the solar charge controller''s own operating state, not a battery fault label (schema; loader docstring repeats
+      this explicitly). docs/descriptor/TABLE3_faults.md has no brazil_star row, and reports/checks/v12/brazil_star_deltas.json
+      records "faults": 0 on this exact basis.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (brazil_star contributes 0)'
+      - 'unresolved: any claim reading PV Battery_state 2 as a battery-level fault.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Not logged. No publisher-side cleaning, correction or derived column is described anywhere; no paper exists
+      for this record, and the readme states only raw-column meanings. This catalog's own clean=True masking (see
+      Missing-value placeholders item) is an addition made here, not a publisher alteration.
+    status: Not logged
+    source: fielddata/loaders/brazil_star_SCHEMA.md; reports/candidates/brazil_star/NOTES.md ("No paper describes or uses the monitoring data.").
+    release_value: Not logged. No publisher-side cleaning, correction or derived column is described anywhere; no paper
+      exists for this record, and the readme states only raw-column meanings. This catalog's own clean=True masking
+      (see Missing-value placeholders item) is an addition made here, not a publisher alteration.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that brazil_star values are publisher-cleaned'
+      - 'unresolved: the schema and NOTES.md record none.'

@@ -1,6 +1,6 @@
 # Standard view and processed copy
 
-The standard view is a second entry point. `fielddata.load` and each release's raw loader retain their existing behavior. Every registered release has a `standard_systems` inventory and a release-specific section in its loader's `_SCHEMA.md` note. Supported units are mapped only where a source interpretation is established; unresolved, non-field or non-time-series units are explicitly blocked or retained under source names. Cao GIS, rise_conbat and cell_to_pack remain blocked.
+The standard view is a second entry point. `fielddata.load` and each release's raw loader retain their existing behavior. Every registered release has a `standard_systems` inventory and a release-specific section in its loader's `_SCHEMA.md` note. Supported units are mapped only where a source interpretation is established; unresolved, non-field or non-time-series units are explicitly blocked or retained under source names. Cao GIS stays blocked, and parts of rise_conbat and cell_to_pack stay blocked, each with a written reason (see Releases with recorded limitations below).
 
 ```python
 import fielddata
@@ -27,7 +27,14 @@ Standard views default to raw values after documented conversion. `clean=True` e
 
 ## Time
 
-Calendar `time` preserves the source's basis. Xie and Aitio use released UNIX epochs, parsed as UTC. Schaeffer and PPL use timezone-naive wall clocks because their sources give no timezone. Beijing EV, Tongji, Shenzhen, Bilfinger and Zhou timestamps also remain timezone-naive where the source gives no zone. The unsupported UTC tag applied by the raw PPL loader is removed without shifting wall-clock values.
+Calendar `time` preserves the source's basis except for documented timezone conversions.
+Xie and Aitio use released UNIX epochs, parsed as UTC. Schaeffer uses a timezone-naive
+wall clock because its source gives no timezone. Beijing EV, Tongji, Shenzhen,
+Bilfinger and Zhou timestamps also remain timezone-naive where the source gives no
+zone. PPL's clock is inferred to be fixed US Eastern Standard Time (UTC-5), without
+daylight saving, from cross-release alignment. Its loader converts to UTC and the
+standard view preserves that timezone. E-bike cleaned times use the README's fixed
+UTC+2 and are converted to UTC, while its raw UTC times are unchanged.
 
 Cao has no released timestamps. Its `frame_index` preserves row position, and `elapsed_time_s` is frame index times the paper's assumed frame spacing. This is not measured observation time and must not be used to infer gaps.
 
@@ -75,6 +82,54 @@ The API addition changes the conservative producing-code fingerprint. Previously
 
 ## Processed storage
 
+For the five large releases, run `python scripts/checks/parquet_five_releases.py --compare`
+first, then `python scripts/checks/parquet_five_releases.py`. The first command checks
+every supported unit of Beijing EV and Fei Bus against raw-loader card measurements.
+The second reuses the existing layout, verifies or rebuilds one unit at a time, and
+checkpoints on the data disk. It stops after the current unit when three timed units
+project more than six hours remaining in the run, or after two failed attempts.
+Later releases are projected from existing copy sizes and observed verification throughput.
+Restart skips current verified units. Existing copies can be certified without rewriting
+their parts only after a fresh complete loader pass reproduces all row counts and column
+counts, nulls, minima and maxima. Shared archive checksums are verified once per release
+before conversion, not redundantly inside each unit's parser.
+
+New verified manifests record the loader's Git revision, a package-specific content
+hash, converter version, exact raw-after-conversion column statistics, elapsed time
+and peak process memory. Unrelated reader changes no longer invalidate a loader hash.
+The v3 fingerprint retains shared core code and only statically reachable package
+branches and their helper dependencies. Runtime-dependent branches remain included.
+Changing shared core invalidates all its users, but changing one release's branch
+does not invalidate unrelated releases. Retained code is compared by exact
+identifier, literal and import tokens plus syntax structure, ignoring only layout
+and comments. Each release's own loader and schema still contribute in full.
+
+Existing verified markers can be migrated without reading data rows only when the
+stored producer hash matches a Git source snapshot and its retained core, package
+code, schema and registry exactly match the new fingerprint. Source and part stat
+signatures are checked, original manifests are backed up, and the old/new hashes
+and evidence are recorded. An unmatched producer or changed retained code is
+reported and never re-stamped. Migration creates no verification marker and does
+not replace the existing full-column statistics.
+
+Normal `processed.preferred_frames` reads require this verification and a current
+loader hash, check source signatures and part sizes, and stream bounded Parquet batches.
+Missing or stale copies log the reason before falling back to raw. Output read errors
+after selection are raised, never followed by a partial raw replay.
+
+The data-card builder uses exact disk-backed quantiles on the data disk and two bounded
+passes so chunk boundaries cannot reset current thresholds, lose time steps or split
+one recording into many artificial segments. Use
+`python scripts/facts/data_cards.py --remeasure stanford_ev m5bat-pbacid zhou2026 changan rwth-home`
+to replace only those releases' cached measurements and outputs, with no sampling or
+per-release time cap. Stanford remains the documented pack-voltage-only default view.
+Add `--verified-only` after a conversion stop to refresh only ready units. Successful
+prior raw measurements for unconverted units are retained, not erased or counted as
+fresh Parquet measurements.
+Statistics verification is not a new schema admission. The M5BAT Pb1:bsc unit maps
+`pack_voltage` from `voltage_bat_V_bsc` and `pack_current` from `current_A_bsc` x -1 since
+v1.4, following the measured voltage point and sign (see below).
+
 ```console
 python -m fielddata.processed cao schaeffer ppl xie zhang2023 evbattery aitio
 python -m fielddata.processed RELEASE
@@ -99,6 +154,20 @@ manifest = processed.validate("cao", "QAS:0")
 Normal reads check code, source size/modification signatures and output checksums without reparsing or rehashing the full original archives. `processed.validate` or `processed.load(..., verify_sources_now=True)` freshly hashes originals as well. Use this stronger check after copying files or when size and modification time cannot be trusted. This distinction is explicit because full archive hashing is not a seconds-scale query.
 
 Parts preserve source order, including duplicate or out-of-order timestamps. The ordinary Schaeffer raw loader sorts timestamps while its streaming reader preserves source order. Sort a processed frame stably by time if comparing with the ordinary sorted loader. The processed copy does not silently deduplicate either representation.
+
+## Releases with recorded limitations (v1.4)
+
+The v1.4 standard-view work (2026-12-10) mapped a column only where the release documents it or the data clearly show it, and recorded which. Sign was measured from the data where no source states it, as current against the SOC change. Evidence: `scripts/checks/standard_view_evidence.py`, outputs in `reports/checks/standard_view_evidence/`, and `scripts/checks/pb1_bsc_voltage_point.py`. Each release's schema note has the mapping table and its sources.
+
+| Release | Mapped | Still blocked or unmapped, and why |
+|---|---|---|
+| m5bat-pbacid, unit Pb1:bsc | `pack_voltage` from `voltage_bat_V_bsc` (V, battery-side point, measured; about 5.3 V below `voltage_inv_V_bsc` at zero current), `pack_current` from `current_A_bsc` x -1 (codebook: discharge positive) | `voltage_inv_V_bsc` stays source-named (inverter side, 0 V when disconnected). `current_ac_A_bsc` is AC and is not pack current. `voltage_bat_V_bms` stays the authoritative battery-pole voltage. The data dictionary and paper disagree on the voltage point; the mapping follows the measurement. |
+| tum_id3_2022 | `pack_current` (A, charge positive measured in 87 of 87 drives), `pack_voltage` (equals the 108-cell sum, median 0.05 V), `soc`, `temp_min`, `temp_max`, `temperature`, `temp_001` to `temp_018`, `cell_v_001` to `cell_v_108` | Time stays as released (ms since 1970), no zone assigned, because no source states one. Coolant, charger, climate, powertrain, GPS and IMU channels stay source-named. |
+| tumftm | `pack_voltage` (value_id 1200), `soc` (900), `temp_min` (1208), `temp_max` (1209), each in the rows of that signal of the long-format frame | No pack current is released, so there is no sign. Other signals stay in `source__value`. |
+| shenzhen_charging | `pack_voltage` from `chargingv`, `pack_current` from `charginga` (charge positive in 27,400 of 27,422 sessions), `soc` from `current_soc`, `pack_power` from `out_power` (V x A / 1000 = kW to 0.1 %) | All are charger-side measurements, not BMS readings. Whether the vehicle or the station computes `current_soc` is not stated. |
+| cell_to_pack | Field packs: `pack_current` from `current(A)` x -1 (current negative while SOC rises in all 9,578 cycles), `pack_voltage` from `Vpack` (equals the 416-cell sum), `soc`, `cell_v_001` to `cell_v_416` | Laboratory cells and packs stay blocked: they are held but are not field units (maintainer decision 2026-10-13). `time(s)` stays source-named because its origin is not stated. |
+| rise_conbat | The 29 modules with rows carrying `module_uuid` (windows 8 to 11 and BESS): `pack_voltage` from module `voltage` (V, median about 44 V for 12 cells), `temperature` (degrees Celsius from its range), time in UTC | The other 59 modules have telemetry only in windows 1 to 7, whose rows carry no `module_uuid` while module positions rotate, and windows 1 to 4 release no module voltage. Selecting their rows by position and installation dates is not established, so they stay blocked. String-level current and voltage are not in the module view. |
+| cao, brand GIS | Nothing | The 85 columns where DTI and QAS hold cell voltages lie between 0 and 0.075 in every GIS vehicle, no column has a current-like range, and the author code describes no width-90 layout. Naming the remaining columns from their value ranges alone would be a guess. |
 
 ## Reused work and verification
 

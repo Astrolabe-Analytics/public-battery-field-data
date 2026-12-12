@@ -108,3 +108,43 @@ def standard(unit, **kwargs):
     """Common view with cell voltages in V; inferred A and degC units remain documented."""
     from fielddata._standard import standard as view
     return view("xie", unit, **kwargs)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "charge positive (inferred)"
+STANDARD_MAPPING = {"totalCurrent": ("pack_current", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "0022234cc5964eae8c383cc9032cd51f"}
+QUICKSTART_PLOT = ("batCoreVoltage1", None)
+
+# from fielddata/doctor.py
+NEEDS_RAR = True
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one file per device")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"batCoreVoltage(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 0.001)
+    if match := re.fullmatch(r"batCoreTemp(\d+)", column):
+        return (f"temp_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_view(package, unit, **kwargs):
+    """A list of units is read in one pass over the archive."""
+    if not isinstance(unit, (list, tuple)):
+        return None
+    import fielddata
+    from fielddata._standard import canonical_unit, combine_units
+    names = [canonical_unit(package, name) for name in unit]
+    if not names or len(set(names)) != len(names):
+        raise ValueError("xie: specify a nonempty list of distinct units")
+    raw = fielddata.load(package, unit=names, **kwargs)
+    return combine_units(package, names, raw, lambda frame, name: frame[frame["unit"].astype(str) == name], "unit")

@@ -92,3 +92,25 @@ def load(unit=None, meter=None, columns=None, clean=False):
             frame.insert(0, "unit", u)
         frames.append(finish(frame, _PACKAGE, clean, 0, unit=u))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "max-min"
+NATIVE_CURRENT_SIGN = "discharge positive (author code)"
+STANDARD_MAPPING = {"Current": ("current_c_rate", -1), "Power": ("power_c_rate", -1),
+                    "HoursElapsed": ("elapsed_time_s", 3600), "SOC": ("soc", 100),
+                    "Voltage": ("cell_v_mean", 1), "VoltageMax": ("cell_v_max", 1),
+                    "VoltageMin": ("cell_v_min", 1), "VoltageAvg": ("cell_v_mean", 1),
+                    "TempMax": ("temp_max", 1), "TempMin": ("temp_min", 1), "TempAvg": ("temp_mean", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "ENW", "meter": "PDC", "columns": ["Voltage", "Current", "SOC", "Power"]}
+QUICKSTART_PLOT = ("SOC", "HoursElapsed")
+
+# from fielddata/counting.py
+UNIT_GROSS_RULE = (lambda s: len(s), "all 12 systems, including EPRI_NMC2, which is ppl's system")
+UNIT_SHARED_NOTE = "EPRI_NMC2 is the ppl system."
+UNIT_RULE = (lambda s: len(s) - 1, "one per system, EPRI_NMC2 left out (it is the ppl E.W. Brown system, counted once, under ppl)")
+UNIT_RULE_GROUP = "candidate"

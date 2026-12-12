@@ -1,0 +1,339 @@
+# Validation source for the m5bat-pbacid data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Zurmuehlen, Koltermann and Sauer, "Operational Degradation of Flooded Lead-Acid Storage Under Frequency
+# Containment Reserve", Energies 19(17) 4141 (2026), doi:10.3390/en19174141, cited "paper"; the released codebook
+# PDF Description_File.pdf and codebook.csv, cited "codebook"; the earlier M5BAT paper (Jacqué et al., Energies 15,
+# 1342 (2022)). m5bat-pbacid is not part of the Cao fault-detection paper reproduced elsewhere in
+# reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims affected" are the catalog's own descriptor
+# tables (docs/descriptor/TABLE2_packages.md, TABLE3_faults.md) and the data card text (docs/DATA_CARDS.md).
+# Check outputs: reports/checks/validation/ (none new needed; reused from scripts/checks/source_audit/m5bat/).
+# One unit at a time: this archive's two parquet families total about 500 million rows across 2017-2025; every
+# figure below was already produced by iter_load() or a bounded read (see fielddata/loaders/m5bat_pbacid.py), never
+# a full in-memory concatenation of all years.
+dataset: m5bat-pbacid
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive. Stated directly by the codebook for both current_A_bms and current_A_bsc ("Signed:
+      positive = discharging, negative = charging"). The standard view reverses it to charge positive (data_cards.csv
+      note: 97% of 175,204 SOC steps agree with charge positive after reversal).
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md ("Signs" section; BMS/BSC column tables); fielddata/loaders/m5bat_pbacid.py
+      docstring; data/data_cards.csv m5bat-pbacid sign-convention note.
+    release_value: 'Native: discharge positive. Stated directly by the codebook for both current_A_bms and current_A_bsc
+      ("Signed: positive = discharging, negative = charging"). The standard view reverses it to charge positive (data_cards.csv
+      note: 97% of 175,204 SOC steps agree with charge positive after reversal).'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-pbacid row (no sign-dependent figure).'
+  - item: Current units
+    value: Amperes, stated directly in the codebook for current_A_bms and current_A_bsc (float32/float64).
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, BMS and BSC columns tables.
+    release_value: Amperes, stated directly in the codebook for current_A_bms and current_A_bsc (float32/float64).
+    paper_value: ''
+    claims: []
+  - item: Voltage units
+    value: >-
+      Volts, stated directly in the codebook for voltage_bat_V_bms (BMS, battery pole terminals) and voltage_bat_V_bsc,
+      voltage_inv_V_bsc (BSC, inverter DC terminals).
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, BMS and BSC columns tables.
+    release_value: Volts, stated directly in the codebook for voltage_bat_V_bms (BMS, battery pole terminals) and voltage_bat_V_bsc,
+      voltage_inv_V_bsc (BSC, inverter DC terminals).
+    paper_value: ''
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: the paper (Sec. 3.2.1, 3.7) says the raw exports were "UTC-unified" and that "gaps shorter than 5 s
+      were forward-filled; longer gaps were preserved as discontinuities", implying an effective interval at or
+      below 5 s. Measured (raw, checked index steps 2017-2025): from 2022 the index has no steps of 2 or 3 s, one
+      4 s step (2025) and one 5 s step (2022), consistent with the stated fill. But in 2017-2021 the BMS files hold
+      150,156 to 709,979 steps of exactly 2 s per year and the BSC files 3,601 to 78,675, meaning sub-5 s gaps were
+      NOT filled in those years despite the stated rule. The interval is therefore mostly 1 s with the stated fill
+      applied only from 2022 on.
+    status: Conflict
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, "Processing before release" section (paper quotes and the 2017-2021
+      vs. 2022-2025 step-count comparison); paper Sec. 3.2.1 and 3.7.
+    release_value: 'Stated: the paper (Sec. 3.2.1, 3.7) says the raw exports were "UTC-unified" and that "gaps shorter
+      than 5 s were forward-filled; longer gaps were preserved as discontinuities", implying an effective interval at
+      or below 5 s. Measured (raw, checked index steps 2017-2025): from 2022 the index has no steps of 2 or 3 s, one
+      4 s step (2025) and one 5 s step (2022), consistent with the stated fill. But in 2017-2021 the BMS files hold
+      150,156 to 709,979 steps of exactly 2 s per year and the BSC files 3,601 to 78,675, meaning sub-5 s gaps were
+      NOT filled in those years despite the stated rule. The interval is therefore mostly 1 s with the stated fill applied
+      only from 2022 on.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any m5bat-pbacid row-count-based rate claim for 2017-2021 (the record is not a clean continuous
+        1 s grid in those years, contrary to the paper''s general processing description).'
+  - item: Timestamps and time zone
+    value: >-
+      UTC, stated by the codebook header and the paper ("UTC-unified", Sec. 3.2.1). The index `timestamp_utc` is
+      already UTC-aware (confirmed via pyarrow schema read on the 2025 file of each family).
+    status: Agree
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, "Processing before release" section and Archive layout.
+    release_value: UTC, stated by the codebook header and the paper ("UTC-unified", Sec. 3.2.1). The index `timestamp_utc`
+      is already UTC-aware (confirmed via pyarrow schema read on the 2025 file of each family).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv m5bat-pbacid span_unit_years basis.'
+  - item: Channel order and indexing
+    value: >-
+      No cell-voltage channel is released; the string (Pb1, 300 cells, 299 after the 2023 bypass) is monitored at
+      string level only, in 8 BMS and 23 BSC columns named by the codebook. One BMS flag, `flag_imbalance_voltage_bms`,
+      is defined by the codebook as "Triggered when voltage spread across battery strings exceeds BMS threshold" and
+      linked by the loader's own reading to the paper's "sulphation-related warning" discussed for groups of three
+      cells (Sec. 4.1); the paper (Sec. 2.3) itself calls it an "inter-string voltage imbalance warning flag", a
+      different unit of measurement (inter-string vs. intra-string cell-group) than the codebook's own quality note
+      for a single-string release. The paper also states this flag "was active during 72% of all sampled seconds in
+      January 2022", but the released flag is 1 in at most 7 rows per million in 2017-2021 and 0 in every non-null
+      row in 2022-2025 (raw, measured).
+    status: Conflict
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, BMS columns table (flag_imbalance_voltage_bms and
+      flag_alarm_voltage_imbalance_bms rows); paper Sec. 2.3 and 4.1; fielddata/loaders/m5bat_2023_04_SCHEMA.md (Pb1
+      wiring, 300s1p, for the single-string context).
+    release_value: No cell-voltage channel is released; the string (Pb1, 300 cells, 299 after the 2023 bypass) is monitored
+      at string level only, in 8 BMS and 23 BSC columns named by the codebook. One BMS flag, `flag_imbalance_voltage_bms`,
+      is defined by the codebook as "Triggered when voltage spread across battery strings exceeds BMS threshold" and
+      linked by the loader's own reading to the paper's "sulphation-related warning" discussed for groups of three cells
+      (Sec. 4.1); the paper (Sec. 2.3) itself calls it an "inter-string voltage imbalance warning flag", a different
+      unit of measurement (inter-string vs. intra-string cell-group) than the codebook's own quality note for a single-string
+      release. The paper also states this flag "was active during 72% of all sampled seconds in January 2022", but the
+      released flag is 1 in at most 7 rows per million in 2017-2021 and 0 in every non-null row in 2022-2025 (raw, measured).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim using flag_imbalance_voltage_bms as a sulphation indicator or citing the paper''s
+        72% figure against this release''s values.'
+  - item: Temperature channels and units
+    value: >-
+      One channel, in the BSC family only: temperature_degC_bsc, "Battery cabinet air temperature measured by the BMS
+      temperature sensor and relayed via the BSC (not an independent BSC sensor)", degrees Celsius, stated by the
+      codebook. The defective ambient sensor i_T_Ambient ("constant 0 degC throughout") is not released.
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, BSC columns table.
+    release_value: 'One channel, in the BSC family only: temperature_degC_bsc, "Battery cabinet air temperature measured
+      by the BMS temperature sensor and relayed via the BSC (not an independent BSC sensor)", degrees Celsius, stated
+      by the codebook. The defective ambient sensor i_T_Ambient ("constant 0 degC throughout") is not released.'
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: >-
+      soc_pct_bms, "A BMS estimate, not a measurement. Proprietary BMS algorithm (manufacturer-internal SoC model),
+      not independently calibrated", stated directly by the codebook. Percent, float32.
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, BMS columns table.
+    release_value: soc_pct_bms, "A BMS estimate, not a measurement. Proprietary BMS algorithm (manufacturer-internal
+      SoC model), not independently calibrated", stated directly by the codebook. Percent, float32.
+    paper_value: ''
+    claims: []
+  - item: Pack-voltage meaning
+    value: >-
+      Measured on raw Pb1:bsc values from 251,662,700 rows. In the 207,289,332 rows where voltage_bat_V_bsc and
+      voltage_inv_V_bsc both read above 400 V, the difference voltage_bat_V_bsc minus voltage_inv_V_bsc is -5.30 V
+      at rest (median, current_A_bsc below 1 A in magnitude, 155,306,290 rows) and grows with current. Its median is
+      -7.30 V at a mean charge current of 503 A and -3.75 V at a mean discharge current of 533 A. A least-squares
+      fit of the difference against current_A_bsc gives 2.35 mOhm over all these rows, 2.34 mOhm with at least 10 A,
+      3.56 mOhm through the current-bin medians and 1.85 to 3.44 mOhm year by year. In a further 26,674,407 rows
+      (99.6 % of them at rest) voltage_bat_V_bsc reads above 400 V while voltage_inv_V_bsc reads 400 V or less, with
+      a median of 0 V. The two voltages are therefore measured at different points, with a cable and a switch
+      between them. voltage_bat_V_bsc is the battery-side point, because the difference rises with discharge current
+      (publisher sign, discharge positive). The offset of about -5.3 V at zero current is a disagreement between the
+      two sensors, not a cable drop. voltage_bat_V_bms remains the authoritative battery-pole voltage per the
+      codebook. Documentation conflict, kept beside the measurement. The data dictionary (Description_File.pdf p. 5)
+      places voltage_bat_V_bsc at the inverter DC input, while the paper (doi 10.3390/en19174141, p. 6 Table 1 and
+      p. 7 section 3.3.1) places it at the battery terminal. The measurement agrees with the paper's battery-side
+      placement. The standard mapping follows the measured data, not either document: in the Pb1:bsc standard view
+      pack_voltage is voltage_bat_V_bsc (battery side, V, unchanged), reading about 5.3 V below voltage_inv_V_bsc
+      at zero current, and pack_current is current_A_bsc multiplied by -1 (publisher discharge positive).
+      voltage_inv_V_bsc stays source-named, current_ac_A_bsc is AC and is not pack_current, and voltage_bat_V_bms
+      stays the authoritative battery-pole voltage.
+    status: Measured
+    source: >-
+      scripts/checks/pb1_bsc_voltage_point.py and reports/checks/pb1_bsc_voltage_point.json (raw values from the
+      Parquet copy, with 2025 re-compared exactly against the original archive).
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, BSC columns table. Publisher Description_File.pdf p. 5. Zurmuehlen,
+      Koltermann and Sauer (2026), https://doi.org/10.3390/en19174141, p. 6 Table 1 and p. 7 section 3.3.1.
+      battery-field-analysis docs/review/v14_prep_REVIEW.md, section 2.
+    release_value: >-
+      Measured on raw Pb1:bsc values from 251,662,700 rows. In the 207,289,332 rows where voltage_bat_V_bsc and
+      voltage_inv_V_bsc both read above 400 V, the difference voltage_bat_V_bsc minus voltage_inv_V_bsc is -5.30 V
+      at rest (median, current_A_bsc below 1 A in magnitude, 155,306,290 rows) and grows with current. Its median is
+      -7.30 V at a mean charge current of 503 A and -3.75 V at a mean discharge current of 533 A. A least-squares
+      fit of the difference against current_A_bsc gives 2.35 mOhm over all these rows, 2.34 mOhm with at least 10 A,
+      3.56 mOhm through the current-bin medians and 1.85 to 3.44 mOhm year by year. In a further 26,674,407 rows
+      (99.6 % of them at rest) voltage_bat_V_bsc reads above 400 V while voltage_inv_V_bsc reads 400 V or less, with
+      a median of 0 V. The two voltages are therefore measured at different points, with a cable and a switch
+      between them. voltage_bat_V_bsc is the battery-side point, because the difference rises with discharge current
+      (publisher sign, discharge positive). The offset of about -5.3 V at zero current is a disagreement between the
+      two sensors, not a cable drop. voltage_bat_V_bms remains the authoritative battery-pole voltage per the
+      codebook. The Pb1:bsc standard view maps pack_voltage from voltage_bat_V_bsc and pack_current from
+      current_A_bsc multiplied by -1, following this measurement.
+    paper_value: 'voltage_bat_V_bsc is "DC voltage at battery terminal" (p. 6 Table 1) and is used as the battery-terminal
+      voltage for DCIR (p. 7 section 3.3.1).'
+    claims:
+      - 'unresolved: Any DCIR or cable-resistance calculation that assumes a single unambiguous "battery terminal"
+        voltage.'
+  - item: Missing-value placeholders
+    value: >-
+      Documented: codebook communication-error codes 2345/2356 (power_dc_W_bms, current_A_bms, voltage_bat_V_bms) and
+      2345 alone (soc_pct_bms), "treated as NaN in this dataset". Measured: none of these four columns contains
+      2345 or 2356 in the released files (a few NaN instead), consistent with the publisher having already replaced
+      them. A second, undocumented sentinel was also measured and is masked by clean=True: the BSC energy counters
+      energy_charge_kWh_bsc / energy_discharge_kWh_bsc hold 0xFFFFFFFF or a high word of 0xFFFF in 84.5% to 91.3% of
+      rows per year in 2017-2021 ("uninitialised 0xFFFF before 2022", per the codebook's own notes on the reconstructed
+      counters), about 4.3 billion kWh, which cannot be a measurement.
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, "Sentinels and clean=True" section; fielddata/loaders/m5bat_pbacid.py
+      `_SENTINELS`, `_UNINITIALISED_COUNTERS`; scripts/checks/source_audit/m5bat/check_m5bat_pbacid_columns.py output
+      (out/m5bat_pbacid_counters.csv); fielddata/package_facts.csv m5bat-pbacid sentinels_documented (yes).
+    release_value: 'Documented: codebook communication-error codes 2345/2356 (power_dc_W_bms, current_A_bms, voltage_bat_V_bms)
+      and 2345 alone (soc_pct_bms), "treated as NaN in this dataset". Measured: none of these four columns contains
+      2345 or 2356 in the released files (a few NaN instead), consistent with the publisher having already replaced
+      them. A second, undocumented sentinel was also measured and is masked by clean=True: the BSC energy counters energy_charge_kWh_bsc
+      / energy_discharge_kWh_bsc hold 0xFFFFFFFF or a high word of 0xFFFF in 84.5% to 91.3% of rows per year in 2017-2021
+      ("uninitialised 0xFFFF before 2022", per the codebook''s own notes on the reconstructed counters), about 4.3 billion
+      kWh, which cannot be a measurement.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any m5bat-pbacid energy-throughput figure from the BSC on-board counters before 2022 (use the
+        reconstructed columns instead; see Publisher alterations).'
+  - item: Chemistry
+    value: Flooded lead-acid, stated directly by the paper's title and Sec. 2.
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md ("Unit and chemistry" paragraph); fielddata/package_facts.csv m5bat-pbacid chemistry.
+    release_value: Flooded lead-acid, stated directly by the paper's title and Sec. 2.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-pbacid chemistry column (lead-acid).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      300 series cells, 1 parallel string (300s1p), stated by the codebook's quality notes for voltage_bat_V_bms
+      ("Nominal system voltage ~600 V, 300 series cells") and cross-checked against the m5bat-2023-04 wiring table
+      (Pb1 300s1p). One cell was bypassed on 10 August 2023, changing the string to 299s1p for the remainder of the
+      record (paper Sec. 2.2, 4.1).
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, BMS columns table (voltage_bat_V_bms row) and "Periods and events"
+      section; fielddata/loaders/m5bat_2023_04_SCHEMA.md, Units table; fielddata/package_facts.csv m5bat-pbacid
+      cells_leadacid (300).
+    release_value: 300 series cells, 1 parallel string (300s1p), stated by the codebook's quality notes for voltage_bat_V_bms
+      ("Nominal system voltage ~600 V, 300 series cells") and cross-checked against the m5bat-2023-04 wiring table (Pb1
+      300s1p). One cell was bypassed on 10 August 2023, changing the string to 299s1p for the remainder of the record
+      (paper Sec. 2.2, 4.1).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-pbacid cell column (300 lead-acid).'
+  - item: Nominal pack voltage
+    value: Approximately 600 V nominal system voltage, stated by the codebook for the original 300-cell Pb1 string. One cell was later bypassed. No 299-cell nominal rating is invented from a lead-acid per-cell convention.
+    status: Stated
+    source: fielddata/loaders/m5bat_pbacid_SCHEMA.md, voltage_bat_V_bms quality note (nominal system voltage approximately 600 V, 300 series cells) and Periods and events (10 August 2023 bypass).
+    release_value: Approximately 600 V nominal system voltage, stated by the codebook for the original 300-cell Pb1 string. One cell was later bypassed. No 299-cell nominal rating is invented from a lead-acid per-cell convention.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 1066 kWh nominal system energy, stated for Pb1. This is the original rating, not the residual capacity near the end of the record.
+    status: Stated
+    source: doi:10.3390/en19174141, Section 2; fielddata/package_facts.csv, m5bat-pbacid energy_mwh; fielddata/loaders/m5bat_2023_04_SCHEMA.md, Pb1 rating table.
+    release_value: 1066 kWh nominal system energy, stated for Pb1. This is the original rating, not the residual capacity near the end of the record.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One string (Pb1), also released as Batt1 inside m5bat-2023-04's April 2023 month. Decided (docs/DECISIONS.md
+      O4): counted once, under m5bat-pbacid; m5bat-2023-04's totals (units, cells, energy, span) leave Pb1 out and
+      are marked (dagger) in docs/descriptor/TABLE2_packages.md.
+    status: Agree
+    source: >-
+      docs/DECISIONS.md O4; fielddata/loaders/m5bat_2023_04.py `systems()` note column; fielddata/package_facts.csv
+      m5bat-pbacid units_released (1, "Rule: one string; rows are its two data sources").
+    release_value: 'One string (Pb1), also released as Batt1 inside m5bat-2023-04''s April 2023 month. Decided (docs/DECISIONS.md
+      O4): counted once, under m5bat-pbacid; m5bat-2023-04''s totals (units, cells, energy, span) leave Pb1 out and
+      are marked (dagger) in docs/descriptor/TABLE2_packages.md.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md footnote on m5bat-2023-04''s shared Pb1 string'
+      - 'unresolved: docs/DECISIONS.md O4.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous multi-year record (no windows or snippets), read per source and year via `iter_load()` for
+      memory reasons: BMS 249,423,269 rows and BSC 251,662,700 rows, both 2017-2025 (row counts measured from the
+      archive's own parquet footers). The paper describes the record as "April 2017 to May 2025" (Sec. 4, 2.3), but
+      the data measured start 2017-05-15 17:11:51 UTC and end 2025-06-17 06:30:05 UTC, about a month later at each
+      end than the paper's stated span.
+    status: Conflict
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md ("Row counts measured..." paragraph and "the data start... although
+      the paper describes..."); fielddata/package_facts.csv m5bat-pbacid span_unit_years (8.089).
+    release_value: 'One continuous multi-year record (no windows or snippets), read per source and year via `iter_load()`
+      for memory reasons: BMS 249,423,269 rows and BSC 251,662,700 rows, both 2017-2025 (row counts measured from the
+      archive''s own parquet footers). The paper describes the record as "April 2017 to May 2025" (Sec. 4, 2.3), but
+      the data measured start 2017-05-15 17:11:51 UTC and end 2025-06-17 06:30:05 UTC, about a month later at each end
+      than the paper''s stated span.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any m5bat-pbacid statement that repeats the paper''s "April 2017 to May 2025" span as the measured
+        data range.'
+  - item: Label definitions and provenance
+    value: >-
+      No per-row fault label is released. One event is reported only in the paper's prose (pp. 4, 10, not a released
+      field): a defective cell with elevated internal resistance causing recurring protection shutdowns, bypassed
+      on 10 August 2023 (string changed 300S to 299S).
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md m5bat-pbacid row ("Reported in paper; not released as a fault label");
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, "Periods and events" section.
+    release_value: 'No per-row fault label is released. One event is reported only in the paper''s prose (pp. 4, 10,
+      not a released field): a defective cell with elevated internal resistance causing recurring protection shutdowns,
+      bypassed on 10 August 2023 (string changed 300S to 299S).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md m5bat-pbacid row (fault count 1, fault_onset_timestamp is
+        no).'
+  - item: Labels
+    value: >-
+      Code to meaning: no label codes in the release. Unit: none released. Basis (Stated, Zurmuehlen, Koltermann and Sauer (2026) pp. 4 and 10): a defective cell with elevated internal resistance caused recurring protection shutdowns and was bypassed on 10 August 2023 (string changed from 300S to 299S). How the defect was diagnosed is Not stated.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, m5bat-pbacid row; https://doi.org/10.3390/en19174141, pp. 4 and 10; fielddata/loaders/m5bat_pbacid_SCHEMA.md, Periods and events.
+    release_value: >-
+      Code to meaning: no label codes in the release. Unit: none released.
+    paper_value: >-
+      Basis (Stated, Zurmuehlen, Koltermann and Sauer (2026) pp. 4 and 10): a defective cell with elevated internal resistance caused recurring protection shutdowns and was bypassed on 10 August 2023 (string changed from 300S to 299S). How the defect was diagnosed is Not stated.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated (paper Sec. 3.2.1, 3.7): "Raw exports were quality-filtered, UTC-unified, and deduplicated"; gaps
+      shorter than 5 s forward-filled (no flag marks filled rows); BSC channels "scaled to physical units during
+      preprocessing"; the on-board BSC energy counters were uninitialised before 2022 and reconstructed instead by
+      time-integrating power (energy_charge_recon_kWh_bsc / energy_discharge_recon_kWh_bsc, validated to <1% against
+      the on-board counter over the 2022-2025 overlap). The stated 5 s forward-fill is contradicted for 2017-2021
+      (see Sampling interval), so "quality-filtered" cannot be taken as uniformly applied across the whole span.
+    status: Conflict
+    source: >-
+      fielddata/loaders/m5bat_pbacid_SCHEMA.md, "Processing before release" and BSC columns table
+      (energy_charge_recon_kWh_bsc row); paper Sec. 3.2.1, 3.3.2, 3.7.
+    release_value: 'Stated (paper Sec. 3.2.1, 3.7): "Raw exports were quality-filtered, UTC-unified, and deduplicated";
+      gaps shorter than 5 s forward-filled (no flag marks filled rows); BSC channels "scaled to physical units during
+      preprocessing"; the on-board BSC energy counters were uninitialised before 2022 and reconstructed instead by time-integrating
+      power (energy_charge_recon_kWh_bsc / energy_discharge_recon_kWh_bsc, validated to <1% against the on-board counter
+      over the 2022-2025 overlap). The stated 5 s forward-fill is contradicted for 2017-2021 (see Sampling interval),
+      so "quality-filtered" cannot be taken as uniformly applied across the whole span.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any m5bat-pbacid statement that the whole 2017-2025 record received uniform gap-filling or
+        quality filtering.'

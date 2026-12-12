@@ -1,0 +1,312 @@
+# Validation source for the tongji_rest data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Tao, Zhu, Li, Jiang, Chang, Dai and Wei, "Cross-domain feature-based battery state-of-health estimation from
+# rest period for real-world electric vehicles", eTransportation 26, 100471 (2025), doi:10.1016/j.etran.2025.100471.
+# The paper could not be read for this card (ScienceDirect blocks automated access, fielddata/loaders/tongji_rest_SCHEMA.md);
+# facts below come from the release's column names, the converted data, and fielddata/package_facts.csv.
+# Check outputs: scripts/facts/tongji_rest.py -> reports/facts/tongji_rest.json; scripts/facts/data_cards.py (cached
+# per-unit measurements feeding fielddata/package_facts.csv data_card_* fields). This card reuses those saved
+# measurements and does not rescan released data this stage: another validation task held the data-read lock
+# at the time of this pass.
+dataset: tongji_rest
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native charge negative, inferred from the released charging data (no explicit author statement, the paper
+      being unreadable here). The standard view reverses it so that charge is positive. A saved raw-data SOC-step
+      check agrees with charge positive on 98% of 132,200 steps. The current channel (`totalCurrent`) is otherwise
+      well populated: the card-level measurement across cached units finds it 99.1% filled and 96.8% nonzero.
+    status: Inferred
+    source: >-
+      scripts/facts/data_cards.py SIGN_INFO["tongji_rest"]; fielddata/package_facts.csv, tongji_rest
+      data_card_pack_current (99.1% filled, 96.8% nonzero); fielddata/loaders/tongji_rest_SCHEMA.md, Columns of the
+      raw segments and Standard view.
+    release_value: 'Native charge negative, inferred from the released charging data (no explicit author statement,
+      the paper being unreadable here). The standard view reverses it so that charge is positive. A saved raw-data SOC-step
+      check agrees with charge positive on 98% of 132,200 steps. The current channel (`totalCurrent`) is otherwise well
+      populated: the card-level measurement across cached units finds it 99.1% filled and 96.8% nonzero.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Charge/discharge direction for any tongji_rest current-sign-dependent reading.'
+  - item: Current units
+    value: >-
+      Amperes, by the schema note's own column annotation ("totalCurrent (A, ... inferred)"); not confirmed against
+      the paper text, which could not be read for this card.
+    status: Inferred
+    source: fielddata/loaders/tongji_rest_SCHEMA.md, Columns of the raw segments.
+    release_value: Amperes, by the schema note's own column annotation ("totalCurrent (A, ... inferred)"); not confirmed
+      against the paper text, which could not be read for this card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any ampere-based reading of totalCurrent'
+      - 'unresolved: current-dependent lead-time or resistance claims should note the unit is inferred, not author-confirmed.'
+  - item: Voltage units
+    value: >-
+      Volts, by the schema note's own column annotation ("totalVoltage (V)"); not confirmed against the paper text,
+      which could not be read for this card.
+    status: Inferred
+    source: fielddata/loaders/tongji_rest_SCHEMA.md, Columns of the raw segments.
+    release_value: Volts, by the schema note's own column annotation ("totalVoltage (V)"); not confirmed against the
+      paper text, which could not be read for this card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any volt-based reading of totalVoltage or cellVoltage_N/cell_voltage_N.'
+  - item: Sampling interval
+    value: "reqDate steps about every 10 s, measured by the data-card script at 10.0 s across cached units."
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv, tongji_rest data_card_sampling_interval_s (10.0); fielddata/loaders/tongji_rest_SCHEMA.md,
+      Columns of the raw segments.
+    release_value: reqDate steps about every 10 s, measured by the data-card script at 10.0 s across cached units.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-row or per-segment rate statement for tongji_rest.'
+  - item: Timestamps and time zone
+    value: >-
+      reqDate is absolute (data_card_timestamps "absolute", measured). An unparseable or missing reqDate is retained
+      as `source__reqDate` and the standard-view `time` is `NaT`, with the affected segment, original value and row
+      count reported in `reports/checks/layer2_failed_releases/timestamp_issues.csv` (not rechecked this stage). No
+      time zone is stated by the release or the paper (unreadable here); the vehicles are named as Chinese models
+      (LFP01, NMC01, NMC02), so a China-local time zone is plausible but not confirmed by any source read for this
+      card.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, tongji_rest data_card_timestamps; fielddata/loaders/tongji_rest_SCHEMA.md,
+      Standard view.
+    release_value: reqDate is absolute (data_card_timestamps "absolute", measured). An unparseable or missing reqDate
+      is retained as `source__reqDate` and the standard-view `time` is `NaT`, with the affected segment, original value
+      and row count reported in `reports/checks/layer2_failed_releases/timestamp_issues.csv` (not rechecked this stage).
+      No time zone is stated by the release or the paper (unreadable here); the vehicles are named as Chinese models
+      (LFP01, NMC01, NMC02), so a China-local time zone is plausible but not confirmed by any source read for this card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that aligns tongji_rest timestamps to a specific civil time zone, or any cross-release
+        calendar comparison.'
+  - item: Channel order and indexing
+    value: >-
+      cellVoltage_1 upward (cell_voltage_1 upward for NMC01_Car02) are source-order cell channels: 123 for LFP01, 107
+      for NMC01_Car01, 108 for NMC01_Car02, 94 for NMC02 (measured per vehicle). The standard view maps these to
+      cell_v_NNN, preserving source order; the round-trip test checks values, not physical placement.
+    status: Measured
+    source: >-
+      fielddata/loaders/tongji_rest_SCHEMA.md, Units table and Standard view; fielddata/package_facts.csv, tongji_rest
+      cells_liion and cell_channels_measured notes.
+    release_value: 'cellVoltage_1 upward (cell_voltage_1 upward for NMC01_Car02) are source-order cell channels: 123
+      for LFP01, 107 for NMC01_Car01, 108 for NMC01_Car02, 94 for NMC02 (measured per vehicle). The standard view maps
+      these to cell_v_NNN, preserving source order; the round-trip test checks values, not physical placement.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Cell identity and any position-based comparison between the four tongji_rest vehicles.'
+  - item: Temperature channels and units
+    value: >-
+      The card-level figure (fielddata/package_facts.csv data_card_temperature, "1 probe") reflects only the single
+      standard-mapped `temperature` channel (`temp_mean`, degrees Celsius inferred), present for three of the four
+      field vehicles. NMC01_Car02 additionally carries `probe_temp_1` through `probe_temp_54` (54 raw channels),
+      which are left under source-named columns by the standard view (not folded into the single `temperature`
+      field); the "1 probe" card figure therefore understates what NMC01_Car02 actually releases. Units are not
+      stated by the release or the (unread) paper for either temp_mean or the probe_temp_N columns; degrees Celsius is
+      assumed by convention.
+    status: Conflict
+    source: >-
+      fielddata/package_facts.csv, tongji_rest data_card_temperature; fielddata/loaders/tongji_rest_SCHEMA.md, Columns
+      of the raw segments ("NMC01_Car02 also has probe_temp_1 to probe_temp_54") and Standard view.
+    release_value: The card-level figure (fielddata/package_facts.csv data_card_temperature, "1 probe") reflects only
+      the single standard-mapped `temperature` channel (`temp_mean`, degrees Celsius inferred), present for three of
+      the four field vehicles. NMC01_Car02 additionally carries `probe_temp_1` through `probe_temp_54` (54 raw channels),
+      which are left under source-named columns by the standard view (not folded into the single `temperature` field);
+      the "1 probe" card figure therefore understates what NMC01_Car02 actually releases. Units are not stated by the
+      release or the (unread) paper for either temp_mean or the probe_temp_N columns; degrees Celsius is assumed by
+      convention.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that tongji_rest releases only one temperature probe per vehicle'
+      - 'unresolved: NMC01_Car02 specifically should be described with its 54 raw probes, not the card''s single-channel
+        summary.'
+  - item: SOC source
+    value: >-
+      `soc` (percent, data_card_soc "yes", measured as present) exists for all four field vehicles. Whether this is
+      the vehicle BMS's own estimate or a value derived by the authors is not stated; the paper could not be read for
+      this card.
+    status: Inferred
+    source: fielddata/package_facts.csv, tongji_rest data_card_soc; fielddata/loaders/tongji_rest_SCHEMA.md, Columns of the raw segments.
+    release_value: '`soc` (percent, data_card_soc "yes", measured as present) exists for all four field vehicles. Whether
+      this is the vehicle BMS''s own estimate or a value derived by the authors is not stated; the paper could not be
+      read for this card.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that tongji_rest''s soc is a verified BMS reading rather than an authors'' derived
+        figure.'
+  - item: Pack-voltage meaning
+    value: >-
+      `totalVoltage` is named directly as a total (pack) voltage (data_card_pack_voltage "yes", measured as present),
+      not described anywhere as a sum or average of the released cell-voltage channels. It was not independently
+      cross-checked against the sum of cellVoltage_N/cell_voltage_N in this stage (raw-data rescan was not performed;
+      see the header note on the data-read lock).
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, tongji_rest data_card_pack_voltage; fielddata/loaders/tongji_rest_SCHEMA.md,
+      Columns of the raw segments and Standard view.
+    release_value: '`totalVoltage` is named directly as a total (pack) voltage (data_card_pack_voltage "yes", measured
+      as present), not described anywhere as a sum or average of the released cell-voltage channels. It was not independently
+      cross-checked against the sum of cellVoltage_N/cell_voltage_N in this stage (raw-data rescan was not performed;
+      see the header note on the data-read lock).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Pack-voltage thresholds and any power calculation that assumes totalVoltage is an independently
+        measured pack voltage rather than a summed or averaged quantity.'
+  - item: Missing-value placeholders
+    value: >-
+      No sentinel convention is documented by the release or the (unread) paper. Separately, the standard view
+      implements its own handling for rows with an unparseable or missing `reqDate`: they are kept, not dropped, and
+      routed to an `undated` partition with `time` set to `NaT` (see Timestamps and time zone); this is a maintainer
+      convention for this loader, not a publisher-documented sentinel.
+    status: Stated
+    source: >-
+      fielddata/package_facts.csv, tongji_rest sentinels_documented ("no"); fielddata/loaders/tongji_rest_SCHEMA.md,
+      Standard view.
+    release_value: 'No sentinel convention is documented by the release or the (unread) paper. Separately, the standard
+      view implements its own handling for rows with an unparseable or missing `reqDate`: they are kept, not dropped,
+      and routed to an `undated` partition with `time` set to `NaT` (see Timestamps and time zone); this is a maintainer
+      convention for this loader, not a publisher-documented sentinel.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Raw-data basis for any tongji_rest statistic'
+      - 'unresolved: clean=True masks nothing for this release.'
+  - item: Chemistry
+    value: >-
+      LFP for LFP01, NMC for NMC01_Car01, NMC01_Car02 and NMC02. This is read from the released vehicle names
+      themselves (a naming convention), not from an explicit chemistry sentence in the paper, which could not be read
+      for this card.
+    status: Stated
+    source: >-
+      fielddata/package_facts.csv, tongji_rest chemistry ("stated", source: vehicle names LFP01, NMC01 and NMC02 in
+      the release); fielddata/loaders/tongji_rest_SCHEMA.md, Units table.
+    release_value: LFP for LFP01, NMC for NMC01_Car01, NMC01_Car02 and NMC02. This is read from the released vehicle
+      names themselves (a naming convention), not from an explicit chemistry sentence in the paper, which could not
+      be read for this card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Chemistry-dependent voltage-plateau or threshold interpretation for each of the four vehicles.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Series-position counts are measured directly from the released cell-voltage channels (123, 107, 108, 94 for
+      LFP01, NMC01_Car01, NMC01_Car02, NMC02). Unlike cao, giu_ebike or bilfinger2025, tongji_rest has no documented
+      caveat (no entry in scripts/facts/data_cards.py SERIES_ELEMENT) stating whether one released channel is one
+      physical cell or a parallel group; the default one-channel-one-cell reading is therefore an unconfirmed
+      assumption here, not a release-stated fact. No parallel count is stated anywhere.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, tongji_rest cells_liion and cell_channels_measured; fielddata/loaders/tongji_rest_SCHEMA.md,
+      Units table; scripts/facts/data_cards.py SERIES_ELEMENT (no tongji_rest entry).
+    release_value: Series-position counts are measured directly from the released cell-voltage channels (123, 107, 108,
+      94 for LFP01, NMC01_Car01, NMC01_Car02, NMC02). Unlike cao, giu_ebike or bilfinger2025, tongji_rest has no documented
+      caveat (no entry in scripts/facts/data_cards.py SERIES_ELEMENT) stating whether one released channel is one physical
+      cell or a parallel group; the default one-channel-one-cell reading is therefore an unconfirmed assumption here,
+      not a release-stated fact. No parallel count is stated anywhere.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any physical-cell count for the four tongji_rest vehicles'
+      - 'unresolved: a parallel-group reading (as for giu_ebike or bilfinger2025) cannot be ruled out from the release
+        alone.'
+  - item: Nominal pack voltage
+    value: 'Computed conditionally from saved series-position counts and the release''s chemistry names: LFP01 123 x 3.2 V = 393.6 V, NMC01_Car01 107 x 3.6 V = 385.2 V, NMC01_Car02 108 x 3.6 V = 388.8 V, NMC02 94 x 3.6 V = 338.4 V. Not author-stated pack ratings. Chemistry comes from vehicle naming and a channel is assumed to represent one series position.'
+    status: Computed
+    source: fielddata/loaders/tongji_rest_SCHEMA.md, Units table; fielddata/package_facts.csv, tongji_rest chemistry and cell-channel counts; existing Chemistry and Pack configuration items.
+    release_value: 'Computed conditionally from saved series-position counts and the release''s chemistry names: LFP01 123 x 3.2 V = 393.6 V, NMC01_Car01 107 x 3.6 V = 385.2 V, NMC01_Car02 108 x 3.6 V = 388.8 V, NMC02 94 x 3.6 V = 338.4 V. Not author-stated pack ratings. Chemistry comes from vehicle naming and a channel is assumed to represent one series position.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data, saved present usable energies: LFP01 52.9 kWh (344 runs), NMC01_Car01 41.5 kWh (487), NMC01_Car02 41.5 kWh (507), NMC02 52.8 kWh (298). Per-unit medians of integrated current divided by BMS SOC swing times mean pack voltage, using runs of at least 40 SOC percentage points and no gap over 300 s. Not stated nominal ratings and no new integration.'
+    status: Inferred
+    source: reports/checks/v12/tongji_rest_energy.csv; scripts/checks/v12_energy.py; reports/candidates/tongji_rest/NOTES.md, Phase 3.
+    release_value: 'Estimated from data, saved present usable energies: LFP01 52.9 kWh (344 runs), NMC01_Car01 41.5 kWh (487), NMC01_Car02 41.5 kWh (507), NMC02 52.8 kWh (298). Per-unit medians of integrated current divided by BMS SOC swing times mean pack voltage, using runs of at least 40 SOC percentage points and no gap over 300 s. Not stated nominal ratings and no new integration.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Four field vehicles (LFP01, NMC01_Car01, NMC01_Car02, NMC02) are the units (maintainer's rule: vehicles with raw
+      segments only). 83 feature-only vehicles and 28 laboratory cells are held in the release but not counted as
+      units. Cross-release overlap with other Chinese EV releases in this catalog (for example zhang2023 or
+      evbattery) was not tested; there is no shared identifier or content-matching pass on record for tongji_rest.
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv, tongji_rest units_released; fielddata/loaders/tongji_rest_SCHEMA.md, Units.
+    release_value: 'Four field vehicles (LFP01, NMC01_Car01, NMC01_Car02, NMC02) are the units (maintainer''s rule:
+      vehicles with raw segments only). 83 feature-only vehicles and 28 laboratory cells are held in the release but
+      not counted as units. Cross-release overlap with other Chinese EV releases in this catalog (for example zhang2023
+      or evbattery) was not tested; there is no shared identifier or content-matching pass on record for tongji_rest.'
+    paper_value: ''
+    claims:
+      - 'unresolved: The 4-vehicle unit count'
+      - 'unresolved: no cross-release overlap claim is supported for tongji_rest.'
+  - item: Window and snippet structure
+    value: >-
+      Per vehicle: LFP01 805 charge / 797 rest segments (2021-07-12 to 2024-05-30); NMC01_Car01 553 / 533
+      (2021-09-18 to 2023-04-01); NMC01_Car02 712 / 712 (2021-09-18 to 2023-12-20); NMC02 504 / 440 (2020-09-29 to
+      2023-12-27). Segments are discrete charge or rest events (one file each), not a continuous telemetry stream.
+      Median record length across cached units is 192,719 rows (data_card_record_length).
+    status: Measured
+    source: >-
+      fielddata/loaders/tongji_rest_SCHEMA.md, Units; fielddata/package_facts.csv, tongji_rest data_card_record_length
+      and span_unit_years.
+    release_value: 'Per vehicle: LFP01 805 charge / 797 rest segments (2021-07-12 to 2024-05-30); NMC01_Car01 553 /
+      533 (2021-09-18 to 2023-04-01); NMC01_Car02 712 / 712 (2021-09-18 to 2023-12-20); NMC02 504 / 440 (2020-09-29
+      to 2023-12-27). Segments are discrete charge or rest events (one file each), not a continuous telemetry stream.
+      Median record length across cached units is 192,719 rows (data_card_record_length).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any segment-count, span or continuity claim for the four tongji_rest vehicles.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or health label of any kind is released. tongji_rest is a state-of-health estimation benchmark
+      built from ordinary charge and rest segments, not a labelled-fault release; fault_onset_timestamp is "no" and
+      no fault count is attributed to this release in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: >-
+      fielddata/package_facts.csv, tongji_rest fault_onset_timestamp; docs/descriptor/TABLE3_faults.md (no
+      tongji_rest row); fielddata/loaders/tongji_rest_SCHEMA.md (no label column documented).
+    release_value: No fault, event or health label of any kind is released. tongji_rest is a state-of-health estimation
+      benchmark built from ordinary charge and rest segments, not a labelled-fault release; fault_onset_timestamp is
+      "no" and no fault count is attributed to this release in docs/descriptor/TABLE3_faults.md.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No fault-label, fault-rate or fault-onset claim is supported for tongji_rest.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The data record title says "Real-World Electric Vehicles" and names no vehicle type. The paper is not held, so its text was not checked.
+    status: Unknown
+    source: >-
+      Zenodo record 10.5281/zenodo.16868546, title and description.
+    release_value: >-
+      Not stated. The data record title says "Real-World Electric Vehicles" and names no vehicle type. The paper is not held, so its text was not checked.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known or stated. clean=True masks nothing (fielddata/loaders/tongji_rest.py). The release's own pickles
+      were converted once to Parquet in a throwaway, network-blocked environment as a maintainer's own handling step
+      (not a publisher alteration): the conversion changes no value, and its per-file SHA-256 manifest is
+      reports/candidates/tongji_rest/pickle_conversion.csv.
+    status: Stated
+    source: >-
+      fielddata/loaders/tongji_rest_SCHEMA.md, Cleaning and Pickles and their conversion;
+      fielddata/package_facts.csv, tongji_rest sentinels_documented.
+    release_value: 'None known or stated. clean=True masks nothing (fielddata/loaders/tongji_rest.py). The release''s
+      own pickles were converted once to Parquet in a throwaway, network-blocked environment as a maintainer''s own
+      handling step (not a publisher alteration): the conversion changes no value, and its per-file SHA-256 manifest
+      is reports/candidates/tongji_rest/pickle_conversion.csv.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Raw-versus-cleaned basis for any tongji_rest statistic (there is no cleaned variant)'
+      - 'unresolved: provenance of the converted Parquet copies used by this loader.'

@@ -1,0 +1,39 @@
+release,policy,seconds,timing_source,unit,rows,status
+cao,small,0.309840,"original loader, copy_policy.py, 2026-12-08",QAS:145,33451,measured
+bilfinger2024,small,0.094728,"original loader, copy_policy.py, 2026-12-08",VW_ID3_JB_8A_C40_2023,27902,measured
+bilfinger2026,small,0.074026,"original loader, copy_policy.py, 2026-12-08",Cupra_288_C10_discharge,29317,measured
+changan,large,26.244805,"original loader, copy_policy.py, 2026-12-08",vin145,2621701,measured
+cloverleaf,small,1.048466,"original loader, copy_policy.py, 2026-12-08",SNAM HV - 2100179,520,measured
+deng,small,2.547852,"original loader, copy_policy.py, 2026-12-08",#11,809470,measured
+evbattery,large,60.587831,"original loader, copy_policy.py, 2026-12-08",battery_dataset2:318,265472,measured
+fei_bus,small,0.020823,"original loader, copy_policy.py, 2026-12-08",vin5,161,measured
+flashbattery-agv,small,0.049408,"original loader, copy_policy.py, 2026-12-08",FB-3,5946,measured
+ku_leuven_bev,large,18.739806,"original loader, copy_policy.py, 2026-12-08",BEV1,4213788,measured
+li2026,small,0.094385,"original loader, copy_policy.py, 2026-12-08",real_world_02-03/battery_16,31960,measured
+m5bat-2023-04,small,2.836474,"original loader, copy_policy.py, 2026-12-08",Batt5,2592000,measured
+m5bat-pbacid,large,37.383366,"original loader, copy_policy.py, 2026-12-08",Pb1:bsc,251662700,measured
+ppl,large,10.320338,"original loader, copy_policy.py, 2026-12-08",E_W_Brown_BESS,4339805,measured
+rwth-android,small,0.217599,"original loader, copy_policy.py, 2026-12-08",e16e53d6c8efadc51316c2a026f21f83,181216,measured
+rwth-home,large,>120,"original loader, copy_policy.py, 2026-12-08",representative selected by loader,,capped
+schaeffer,small,7.614339,"original loader, copy_policy.py, 2026-12-08",11,3353531,measured
+tsukuba,large,>120,"original loader, copy_policy.py, 2026-12-08",representative selected by loader,,capped
+tumftm,small,0.858668,"original loader, copy_policy.py, 2026-12-08",CUP4,4943471,measured
+xie,small,0.067284,"original loader, copy_policy.py, 2026-12-08",3d475e9995794521a0ae435dd70fe84c,29,measured
+zhang2023,large,104.050174,"original loader, copy_policy.py, 2026-12-08",battery_brand1:116,97536,measured
+zhou2026,large,31.242072,"original loader, copy_policy.py, 2026-12-08",LFP01,5118176,measured
+aitio,small,0.477358,"original loader, copy_policy.py, 2026-12-08",726,585286,measured
+pnnl_epri,small,1.070641,"original loader, copy_policy.py, 2026-12-08",EPRI_NMC2,11231157,measured
+beijing_ev,small,0.612119,"original loader, copy_policy.py, 2026-12-08",2018-07-14,2593,measured
+brazil_star,small,0.321598,"original loader, copy_policy.py, 2026-12-08",STAR-A,162170,measured
+birds_cubesat,small,1.116292,"original loader, copy_policy.py, 2026-12-08",UGUISU,3270,measured
+ved,large,26.133300,"original loader, copy_policy.py, 2026-12-08",11,91432,measured
+shenzhen_charging,large,>120,"original loader, copy_policy.py, 2026-12-08",representative selected by loader,,capped
+tongji_rest,large,23.427202,"original loader, copy_policy.py, 2026-12-08",NMC02,224908,measured
+rise_conbat,small,0.326511,"original loader, copy_policy.py, 2026-12-08","K50719-4, window=7. 231009-231029",483840,measured
+tum_id3_2022,large,18.640649,"original loader, copy_policy.py, 2026-12-08",ID3,2168330,measured
+cell_to_pack,large,unavailable,"Safety exception: original telemetry is executable pickle, intentionally unopened. Local copy required.",Pack_field#1,,safety_exception
+stanford_ev,large,>120,"original loader, copy_policy.py, 2026-12-08",representative selected by loader,,capped
+li2026_evfault,small,3.414,"saved original-load pilot, 2026-12-07, 3407 released windows",all released windows,170350,measured
+giu_ebike,small,0.294470,"original loader, copy_policy.py, 2026-12-08",pack,101973,measured
+cornejo_stabl,small,0.169521,"original loader, copy_policy.py, 2026-12-08",system,3558,measured
+bilfinger2025,small,0.083577,"original loader, copy_policy.py, 2026-12-08",Cupra_Born_397_JB_8A_CEE7_CS_2024,61902,measured

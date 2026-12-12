@@ -13,7 +13,8 @@ def test_ondeck_were_admitted_in_v12():
         assert name in PACKAGES and name not in CANDIDATES, name
         assert "status" not in PACKAGES[name]
     # v1.3 (2026-11-24): li2026_evfault and giu_ebike admitted; lin_agv stays a candidate until its paper is out
-    assert set(CANDIDATES) == {"rwth_commercial_fleet", "cornejo_stabl", "lin_agv"}
+    assert set(CANDIDATES) == {"rwth_commercial_fleet", "lin_agv"}
+    assert "cornejo_stabl" in PACKAGES
 
 
 def test_routes():
@@ -54,7 +55,7 @@ def test_fei_bus_uses_mendeley_route_and_bilfinger_stays_manual():
 
 
 def test_new_candidates_are_metadata_only_and_not_admitted():
-    for name in ("rwth_commercial_fleet", "cornejo_stabl"):
+    for name in ("rwth_commercial_fleet",):
         entry = CANDIDATES[name]
         assert name not in PACKAGES
         assert entry["slug"] == name and entry["status"] == "on deck"
@@ -67,7 +68,8 @@ def test_new_candidates_are_metadata_only_and_not_admitted():
     assert rwth["license"] == "not confirmed"
     assert "not independently confirmed" in rwth["catalog"]["license_note"]
     assert "do not redistribute" in rwth["derived_outputs"]
-    cornejo = CANDIDATES["cornejo_stabl"]
+    cornejo = PACKAGES["cornejo_stabl"]
+    assert "status" not in cornejo
     assert cornejo["license"] == "MIT"
     assert cornejo["catalog"]["source_files"] == [{
         "name": cornejo["data_files"][0], "bytes": 19516459,
@@ -82,7 +84,7 @@ def test_ondeck_dashboard_and_roster_include_new_candidates():
     private_path = make_dashboard.OUT / "private.html"
     private = private_path.read_text(encoding="utf-8") if private_path.exists() else None
     roster = (make_dashboard.ROOT / "SCREENING.md").read_text(encoding="utf-8")
-    for name in ("rwth_commercial_fleet", "cornejo_stabl"):
+    for name in ("rwth_commercial_fleet",):
         assert name in html and name in roster
         assert private is None or name in private
     assert html.count("not downloaded") == len(CANDIDATES)

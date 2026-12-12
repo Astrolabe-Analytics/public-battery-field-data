@@ -120,3 +120,85 @@ def standard(unit, **kwargs):
     """Common view with charge-positive current and released per-cell voltages."""
     from fielddata._standard import standard as view
     return view("schaeffer", unit, **kwargs)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "charge positive"
+STANDARD_MAPPING = {"U_Battery": ("pack_voltage", 1), "I_Battery": ("pack_current", 1),
+                    "SOC_Battery": ("soc", 1)}
+
+# from fielddata/quickstart.py
+# first chunk only
+QUICKSTART_ARGS = {"system": 1, "chunksize": 500_000}
+QUICKSTART_PLOT = ("U_Battery", "Timestamp")
+
+# from fielddata/specs.py
+SPEC = {
+"systems_word": "battery system",
+"description": (
+  "Schaeffer et al. released timestamped field telemetry from 28 portable 24 V LFP battery "
+  "systems that were returned to the manufacturer. Each system has eight series-cell voltages, "
+  "one pack-current sensor, pack SOC, four temperature sensors, and eight balancing-current "
+  "channels. The CSV records range from one month to five years."
+),
+}
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one file per system")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"U_Cell_(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    if match := re.fullmatch(r"Temperature_(\d+)", column):
+        return (f"temp_{int(match[1]):03d}", 1)
+    if match := re.fullmatch(r"I_CNV_Cell_(\d+)", column):
+        return (f"balance_current_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_time(raw, name):
+    return {"time": raw["Timestamp"]}, {"Timestamp"}, "wall clock, time zone not stated"
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    if kwargs.get("chunksize") is not None:
+        raise ValueError("use fielddata.iter_standard for streaming Schaeffer conversion")
+    return fielddata.load(package, system=int(name), **kwargs)
+
+
+def standard_stream(package, unit, *, archive, chunksize, clean, signal):
+    import fielddata
+    from fielddata._standard import canonical_unit, standardize
+    if archive is not None:
+        raise ValueError("schaeffer: specify unit, not archive")
+    name = canonical_unit(package, unit)
+    for raw in fielddata.load(package, system=int(name), chunksize=chunksize, clean=clean):
+        yield standardize(package, name, raw)
+
+
+def standard_view(package, unit, **kwargs):
+    if kwargs.get("chunksize") is not None:
+        from fielddata._standard import iter_standard
+        return iter_standard(package, unit, **kwargs)
+    return None
+
+
+def standard_systems_units(table):
+    table["unit"] = table["system"].astype(str)
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_raw_frames(package, unit, chunksize, engine):
+    import fielddata
+    from fielddata._standard import canonical_unit
+    return fielddata.load(package, system=int(canonical_unit(package, unit)), chunksize=chunksize, clean=False)
+
+
+def copy_build_frames(package, unit, chunksize):
+    import fielddata
+    return fielddata.load(package, system=int(unit), chunksize=chunksize), False

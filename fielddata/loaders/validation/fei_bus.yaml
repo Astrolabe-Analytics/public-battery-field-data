@@ -1,0 +1,287 @@
+# Validation source for the fei_bus data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md;
+# "Not logged" is used here for channels the release has no column for at all; scripts/facts/data_cards.py's
+# VALIDATION_STATUS dict does not yet list "Not logged" as a key, so validation_lines() raises on this file until
+# that dict is extended -- see reviews/newdata/final/REVIEW_VALIDATION_STAGE3D.md for the exact finding).
+# Release: Fei, Z. (2025), "Real EV dataset - Commercial Electric Buses", Mendeley Data, V3, doi:10.17632/j9ky68gnd3.3, CC BY 4.0.
+# Documentation: the Mendeley record's whole description is one sentence naming no chemistry, cell model, column,
+# unit or method; no related article is linked (fielddata/loaders/fei_bus_SCHEMA.md).
+# Schema: fielddata/loaders/fei_bus_SCHEMA.md. Facts: fielddata/package_facts.csv (fei_bus rows); scripts/facts/fei_bus.py.
+# Check outputs: scripts/checks/source_audit/changan_cloverleaf_fei_agv/fei_bus_audit_checks.py -> fei_bus_out.txt
+# (SOH/SOH(OCV) ranges, rank correlation with mileage, mileage monotonicity); scripts/checks/validation/fei_bus_stage3d.py
+# -> reports/checks/validation/fei_bus_stage3d.csv and .md (NaN/placeholder scan, new this pass). Measured on the
+# cached release, raw, no cleaning (clean=True masks nothing: no impossible value was found by either check).
+dataset: fei_bus
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Not logged. The release holds only SOH, SOH(OCV) and mileage per bus; no current channel exists in any of the
+      four files, so no sign can be measured, inferred, or even assigned a convention.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md, Columns table; fielddata/package_facts.csv (fei_bus, data_card_pack_current,
+      "no"); scripts/facts/data_cards.py SIGN_INFO ("fei_bus": "Current not logged in the released summary tables.").
+    release_value: Not logged. The release holds only SOH, SOH(OCV) and mileage per bus; no current channel exists in
+      any of the four files, so no sign can be measured, inferred, or even assigned a convention.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md fei_bus row'
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("pack current: no").'
+  - item: Current units
+    value: >-
+      Not logged, for the same reason: no current column is released.
+    status: Not logged
+    source: fielddata/loaders/fei_bus_SCHEMA.md, Columns table; fielddata/package_facts.csv (fei_bus, data_card_pack_current, "no").
+    release_value: 'Not logged, for the same reason: no current column is released.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Same as Current sign.'
+  - item: Voltage units
+    value: >-
+      Not logged. No voltage channel is released. SOH(OCV) is named for open-circuit voltage but is itself a
+      fraction (raw range 0.709 to 1.342 across the four files, measured), not a voltage; it reaches above 1, which
+      no capacity or voltage ratio can, so the schema treats it as an undocumented index rather than a measurement
+      with units.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md ("Values above 1 in both SOH columns are kept as released"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/fei_bus_out.txt.
+    release_value: Not logged. No voltage channel is released. SOH(OCV) is named for open-circuit voltage but is itself
+      a fraction (raw range 0.709 to 1.342 across the four files, measured), not a voltage; it reaches above 1, which
+      no capacity or voltage ratio can, so the schema treats it as an undocumented index rather than a measurement with
+      units.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("voltage level: none").'
+  - item: Sampling interval
+    value: >-
+      Not measurable. The release has no timestamps; rows keep release order only, with no stated or measurable
+      interval between successive SOH/SOH(OCV)/mileage estimates. Row counts per bus: vin1 101, vin5 161, vin12 329,
+      vin19 71 (measured, fei_bus_out.txt), consistent with data_card_record_length (131.0 rows median).
+    status: Stated
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md ("rows keep release order, because the release has no timestamps");
+      fielddata/package_facts.csv (fei_bus, data_card_sampling_interval_s, "not measurable"; data_card_record_length, "131.0 rows median").
+    release_value: 'Not measurable. The release has no timestamps; rows keep release order only, with no stated or measurable
+      interval between successive SOH/SOH(OCV)/mileage estimates. Row counts per bus: vin1 101, vin5 161, vin12 329,
+      vin19 71 (measured, fei_bus_out.txt), consistent with data_card_record_length (131.0 rows median).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("sampling interval: not measurable").'
+  - item: Timestamps and time zone
+    value: >-
+      Not logged. No date or time column exists in any of the four files. Release order is "mostly, not strictly,
+      rising mileage" (schema): mileage increases outnumber decreases in every bus (vin1 69 vs 8, vin5 100 vs 5,
+      vin12 270 vs 20, vin19 49 vs 5 decreases; measured, fei_bus_out.txt), but each file also has isolated rows with
+      much lower mileage between rows near the maximum, so release order cannot stand in for a timestamp.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md; scripts/checks/source_audit/changan_cloverleaf_fei_agv/fei_bus_audit_checks.py
+      and fei_bus_out.txt (mileage_decreases, mileage_increases per bus).
+    release_value: 'Not logged. No date or time column exists in any of the four files. Release order is "mostly, not
+      strictly, rising mileage" (schema): mileage increases outnumber decreases in every bus (vin1 69 vs 8, vin5 100
+      vs 5, vin12 270 vs 20, vin19 49 vs 5 decreases; measured, fei_bus_out.txt), but each file also has isolated rows
+      with much lower mileage between rows near the maximum, so release order cannot stand in for a timestamp.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("timestamps: none")'
+      - 'unresolved: any claim treating release row order as a time series.'
+  - item: Channel order and indexing
+    value: >-
+      Not applicable; there is no indexed cell or sensor channel. The three released columns (SOH, SOH(OCV), mileage)
+      are bus-level scalars, one value per row, not a channel array.
+    status: Not logged
+    source: fielddata/loaders/fei_bus_SCHEMA.md, Columns table.
+    release_value: Not applicable; there is no indexed cell or sensor channel. The three released columns (SOH, SOH(OCV),
+      mileage) are bus-level scalars, one value per row, not a channel array.
+    paper_value: ''
+    claims: []
+  - item: Temperature channels and units
+    value: Not logged. No temperature column is released.
+    status: Not logged
+    source: fielddata/loaders/fei_bus_SCHEMA.md; fielddata/package_facts.csv (fei_bus, data_card_temperature, "none").
+    release_value: Not logged. No temperature column is released.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("temperature: none").'
+  - item: SOC source
+    value: >-
+      Not logged as SOC. The release's nearest signals are two undocumented state-of-health estimates, SOH and
+      SOH(OCV); their rank correlation with mileage is weak or of mixed sign (SOH -0.74 to +0.29; SOH(OCV) -0.58 to
+      -0.04, measured, fei_bus_out.txt) and the two estimates agree only loosely with each other (Spearman 0.43 to
+      0.72), so neither can be read as a state-of-charge signal.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md; fielddata/package_facts.csv (fei_bus, data_card_soc, "no");
+      scripts/checks/source_audit/changan_cloverleaf_fei_agv/fei_bus_out.txt.
+    release_value: Not logged as SOC. The release's nearest signals are two undocumented state-of-health estimates,
+      SOH and SOH(OCV); their rank correlation with mileage is weak or of mixed sign (SOH -0.74 to +0.29; SOH(OCV) -0.58
+      to -0.04, measured, fei_bus_out.txt) and the two estimates agree only loosely with each other (Spearman 0.43 to
+      0.72), so neither can be read as a state-of-charge signal.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("SOC: no")'
+      - 'unresolved: any claim reading SOH or SOH(OCV) as a state-of-charge signal.'
+  - item: Pack-voltage meaning
+    value: Not logged. No pack-voltage column exists.
+    status: Not logged
+    source: fielddata/loaders/fei_bus_SCHEMA.md; fielddata/package_facts.csv (fei_bus, data_card_pack_voltage, "no").
+    release_value: Not logged. No pack-voltage column exists.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("pack voltage: no").'
+  - item: Missing-value placeholders
+    value: >-
+      None found. A dedicated NaN and placeholder scan (this pass) found zero NaN values and zero hits against seven
+      common sentinel magnitudes (0, -1, 9999, -9999, 65535, 99999, 1,000,000) across SOH, SOH(OCV) and mileage in all
+      four files. Both SOH columns are continuous and bounded (SOH 0.478 to 1.028; SOH(OCV) 0.709 to 1.342, both
+      measured), and mileage is continuous from 51.7 to 262,626.6; none of these bounds matches a round placeholder.
+      package_facts.csv already recorded sentinels_documented "no" (the public record states no sentinel convention);
+      this check extends that to a direct search of the released values, not found.
+    status: Agree
+    source: >-
+      reports/checks/validation/fei_bus_stage3d.csv and .md (scripts/checks/validation/fei_bus_stage3d.py);
+      fielddata/package_facts.csv (fei_bus, sentinels_documented, "no").
+    release_value: None found. A dedicated NaN and placeholder scan (this pass) found zero NaN values and zero hits
+      against seven common sentinel magnitudes (0, -1, 9999, -9999, 65535, 99999, 1,000,000) across SOH, SOH(OCV) and
+      mileage in all four files. Both SOH columns are continuous and bounded (SOH 0.478 to 1.028; SOH(OCV) 0.709 to
+      1.342, both measured), and mileage is continuous from 51.7 to 262,626.6; none of these bounds matches a round
+      placeholder. package_facts.csv already recorded sentinels_documented "no" (the public record states no sentinel
+      convention); this check extends that to a direct search of the released values, not found.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that SOH or SOH(OCV) values above 1 (up to 1.342) are sentinel codes rather than
+        genuine index values'
+      - 'unresolved: both are kept as released per the schema.'
+  - item: Chemistry
+    value: >-
+      Not stated. The Mendeley record's whole description is one sentence naming no chemistry, cell model or pack
+      configuration; no related article is linked to check against.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md ("The only author documentation is the Mendeley Data record... Its whole
+      description is..."); fielddata/package_facts.csv (fei_bus, chemistry, "", basis "not_in_release", note
+      "Released summary CSVs do not state chemistry.").
+    release_value: Not stated. The Mendeley record's whole description is one sentence naming no chemistry, cell model
+      or pack configuration; no related article is linked to check against.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md fei_bus row ("not stated").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not stated and not releasable; the release is bus-level summary data with no cell-count or topology information.
+    status: Not logged
+    source: >-
+      fielddata/package_facts.csv (fei_bus, cells_liion, "", basis "not_in_release", note "Released summary CSVs do
+      not state cell topology."); fielddata/loaders/fei_bus_SCHEMA.md.
+    release_value: Not stated and not releasable; the release is bus-level summary data with no cell-count or topology
+      information.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md fei_bus row ("not in release").'
+  - item: Nominal pack voltage
+    value: Not stated. The record and summary release do not establish chemistry, series count or nominal voltage.
+    status: Unknown
+    source: fielddata/loaders/fei_bus_SCHEMA.md, author documentation and summary columns; fielddata/package_facts.csv, fei_bus chemistry and cells_liion; doi:10.17632/j9ky68gnd3.3.
+    release_value: Not stated. The record and summary release do not establish chemistry, series count or nominal voltage.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. No pack Ah/kWh rating or cell model is supplied. SOH indices without a capacity basis do not establish pack capacity.
+    status: Unknown
+    source: fielddata/loaders/fei_bus_SCHEMA.md; fielddata/package_facts.csv, fei_bus energy_mwh (no pack rating in summary CSVs).
+    release_value: Not stated. No pack Ah/kWh rating or cell model is supplied. SOH indices without a capacity basis do not establish pack capacity.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Four files, one per bus (vin1, vin5, vin12, vin19), identified only by file name; fielddata.systems("fei_bus")
+      measures exactly these 4 rows (units_released = 4, measured). No vehicle identifier, VIN or registration is
+      released beyond the file name, so identity rests entirely on file separation. fei_bus is the only
+      commercial-bus SOH-summary release in the catalog; no cross-release overlap is recorded in docs/DECISIONS.md,
+      and no other release shares this file naming or column set, so overlap is implausible on its face. A formal
+      cross-release fingerprint test (as run for Cao) was not performed.
+    status: Agree
+    source: >-
+      fielddata/package_facts.csv (fei_bus, units_released, 4, "Rule: one file per bus."); fielddata/loaders/fei_bus.py
+      (`_files`, `systems`); docs/DECISIONS.md (no fei_bus overlap entry).
+    release_value: Four files, one per bus (vin1, vin5, vin12, vin19), identified only by file name; fielddata.systems("fei_bus")
+      measures exactly these 4 rows (units_released = 4, measured). No vehicle identifier, VIN or registration is released
+      beyond the file name, so identity rests entirely on file separation. fei_bus is the only commercial-bus SOH-summary
+      release in the catalog; no cross-release overlap is recorded in docs/DECISIONS.md, and no other release shares
+      this file naming or column set, so overlap is implausible on its face. A formal cross-release fingerprint test
+      (as run for Cao) was not performed.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (4)'
+      - 'unresolved: no record of cross-release duplication for fei_bus exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      No windows or snippets; one short summary table per bus (101, 161, 329 and 71 rows, measured). Rows are in
+      release order, mostly but not strictly in rising mileage (see Timestamps and time zone item): the largest
+      single-row fall between consecutive rows is 96,097 to 245,216 km (vin12, measured 245,215.5 km exactly), and
+      vin1 ends on a second rising run (23,344 to 39,434 km) after reaching 241,515 km.
+    status: Agree
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md; scripts/checks/source_audit/changan_cloverleaf_fei_agv/fei_bus_audit_checks.py
+      and fei_bus_out.txt (rows, mileage_decreases, largest_decrease_km, first/last/min/max mileage per bus).
+    release_value: 'No windows or snippets; one short summary table per bus (101, 161, 329 and 71 rows, measured). Rows
+      are in release order, mostly but not strictly in rising mileage (see Timestamps and time zone item): the largest
+      single-row fall between consecutive rows is 96,097 to 245,216 km (vin12, measured 245,215.5 km exactly), and vin1
+      ends on a second rising run (23,344 to 39,434 km) after reaching 241,515 km.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md fei_bus card ("131.0 rows median" record length)'
+      - 'unresolved: any claim treating file row order as a reliable degradation timeline.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. No fault, failure or anomaly label of any kind is released; the three columns are SOH, SOH(OCV) and
+      mileage only. fei_bus has no row in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: >-
+      fielddata/loaders/fei_bus_SCHEMA.md; fielddata/package_facts.csv (fei_bus, fault_onset_timestamp, "no");
+      docs/descriptor/TABLE3_faults.md (no fei_bus row).
+    release_value: Not logged. No fault, failure or anomaly label of any kind is released; the three columns are SOH,
+      SOH(OCV) and mileage only. fei_bus has no row in docs/descriptor/TABLE3_faults.md.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (fei_bus contributes 0).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: commercial electric buses. The data record says it "contains data obtained from batteries of commercial electric buses".
+    status: Stated
+    source: >-
+      Mendeley Data record 10.17632/j9ky68gnd3.3, description.
+    release_value: >-
+      Stated: commercial electric buses. The data record says it "contains data obtained from batteries of commercial electric buses".
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known. clean=True changes nothing (loader docstring), and no impossible value was found by either the
+      original source-audit check or this validation pass's dedicated scan (Missing-value placeholders item above).
+      Whether the released SOH and SOH(OCV) values are themselves raw sensor computations or already a publisher-side
+      estimate is not stated anywhere in the one-sentence Mendeley description.
+    status: Agree
+    source: >-
+      fielddata/loaders/fei_bus.py (`load` docstring, "clean has no effect because no impossible values were found");
+      reports/checks/validation/fei_bus_stage3d.csv and .md.
+    release_value: None known. clean=True changes nothing (loader docstring), and no impossible value was found by either
+      the original source-audit check or this validation pass's dedicated scan (Missing-value placeholders item above).
+      Whether the released SOH and SOH(OCV) values are themselves raw sensor computations or already a publisher-side
+      estimate is not stated anywhere in the one-sentence Mendeley description.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any data-card note that fei_bus values are cleaned or filtered (none exists; the card does
+        not claim this).'

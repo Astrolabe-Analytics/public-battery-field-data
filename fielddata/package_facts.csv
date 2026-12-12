@@ -14,7 +14,7 @@ aitio,files,16,measured,scripts/facts/aitio.py,
 aitio,fault_onset_timestamp,no,stated,"https://doi.org/10.1016/j.joule.2021.11.006, accepted manuscript p. 22, step 3; meta_data.csv","491 batteries entered repair for capacity loss, diagnosed by the operator at repair; meta_data.csv gives the repair date (IN_REPAIR_SYSTEM), not a fault onset. The authors chose the roughly balanced failed/healthy split (p. 22), so it is not a fleet failure rate."
 aitio,sentinels_documented,no,stated,https://doi.org/10.5287/bodleian:aVR4oDV4N; public data record and released documentation state no sentinel convention,
 aitio,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1027 counted units.
-beijing_ev,application,passenger EV,derived,classification mapping required by the facts audit brief,
+beijing_ev,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 beijing_ev,chemistry,,not_in_release,,Neither the release nor its paper or record states the cell chemistry.
 beijing_ev,units_released,1,measured,fielddata/counting.py over fielddata.systems('beijing_ev'),Rule: one vehicle (the twelve files are days of the same car). Released unit identifiers require package-specific inspection.
 beijing_ev,cells_liion,,not_in_release,,The release gives pack- or system-level signals and no cell topology.
@@ -29,7 +29,7 @@ beijing_ev,files,12,measured,scripts/facts/beijing_ev.py,
 beijing_ev,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 beijing_ev,sentinels_documented,no,stated,https://doi.org/10.17632/mm9rvfvmrb.3; public data record and released documentation state no sentinel convention,
 beijing_ev,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1 counted units.
-bilfinger2024,application,passenger EV,derived,classification mapping required by the facts audit brief,
+bilfinger2024,application,passenger car,derived,classification mapping required by the facts audit brief,
 bilfinger2024,chemistry,NMC and LFP,stated,"https://doi.org/10.1016/j.etran.2024.100356, vehicle descriptions",
 bilfinger2024,units_released,2,measured,fielddata/counting.py over fielddata.systems('bilfinger2024'),Rule: distinct vehicles among vehicle files. Released unit identifiers require package-specific inspection.
 bilfinger2024,cells_liion,322,derived,"https://doi.org/10.1016/j.etran.2024.100356, Sec. 3.1 and Appendix A Table 1: VW ID.3 108s2p NMC pouch (216 cells), Tesla Model 3 SR+ 106s1p LFP (106 cells); vehicles counted: Tesla Model 3 SR+, VW ID.3",
@@ -44,7 +44,7 @@ bilfinger2024,files,1,measured,scripts/facts/bilfinger2024.py,
 bilfinger2024,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 bilfinger2024,sentinels_documented,no,stated,https://mediatum.ub.tum.de/1737452; public data record and released documentation state no sentinel convention,
 bilfinger2024,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 2 counted units.
-bilfinger2025,application,passenger EV,derived,classification mapping required by the facts audit brief,
+bilfinger2025,application,passenger car,derived,classification mapping required by the facts audit brief,
 bilfinger2025,chemistry,NMC and LFP,stated,"https://doi.org/10.1038/s44406-025-00010-8 (open access; read in arXiv 2508.15517v1), p. 20, Table 1: VW ID.3 and Cupra Born NMC532, Porsche Taycan NMC622, Tesla Model 3 SR+ LFP, Tesla Model Y LR NMC811",
 bilfinger2025,units_released,5,measured,fielddata/counting.py over fielddata.systems('bilfinger2025'),"Rule: distinct vehicles among vehicle files, less the VW ID.3, the Tesla Model 3 and the five Cupra Born already counted under bilfinger2024 and bilfinger2026 (maintainer, 2026-10-15). Released unit identifiers require package-specific inspection."
 bilfinger2025,cells_liion,9840,derived,"https://doi.org/10.1038/s44406-025-00010-8 (open access; read in arXiv 2508.15517v1), p. 20, Table 1: VW ID.3 and Cupra Born 108s2p (216 cells), Porsche Taycan 198s2p (396), Tesla Model 3 SR+ 106s1p (106), Tesla Model Y LR 96s46p (4,416); vehicles counted: Porsche Taycan (AMS), Porsche Taycan (FTM), Tesla Model Y (MI), Tesla Model Y (TW), VW ID.3 (GB, defective cell)","Already counted: Cupra 204, Cupra 213, Cupra 288, Cupra 349, Cupra 397, Tesla Model 3 SR+, VW ID.3."
@@ -59,7 +59,7 @@ bilfinger2025,files,1,measured,scripts/facts/bilfinger2025.py,
 bilfinger2025,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 bilfinger2025,sentinels_documented,no,stated,https://mediatum.ub.tum.de/1765567; public data record and released documentation state no sentinel convention,
 bilfinger2025,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 5 counted units.
-bilfinger2026,application,passenger EV,derived,classification mapping required by the facts audit brief,
+bilfinger2026,application,passenger car,derived,classification mapping required by the facts audit brief,
 bilfinger2026,chemistry,NMC and LFP,stated,"https://doi.org/10.1016/j.etran.2026.100589, vehicle descriptions",
 bilfinger2026,units_released,7,measured,fielddata/counting.py over fielddata.systems('bilfinger2026'),Rule: distinct vehicles among vehicle files. Released unit identifiers require package-specific inspection.
 bilfinger2026,cells_liion,1402,derived,"https://doi.org/10.1016/j.etran.2026.100589, p. 3, Sec. 2.1 and p. 12, Table 1: CUPRA Born and VW ID.3 108s2p NMC pouch (216 cells each), Tesla Model 3 SR+ 106s1p LFP (106 cells); vehicles counted: Cupra 204, Cupra 213, Cupra 288, Cupra 349, Cupra 397, Tesla Model 3 SR+, VW ID.3",
@@ -104,7 +104,7 @@ brazil_star,files,1,measured,scripts/facts/brazil_star.py,
 brazil_star,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 brazil_star,sentinels_documented,no,stated,https://doi.org/10.5281/zenodo.3959739; public data record and released documentation state no sentinel convention,"Observed, not documented: battery times reset to 1969-12-31 20:00 and 1987, SOC outside 0 to 1000 and currents above 32,767 mA (unsigned 16-bit); clean=True masks the times and SOC values (fielddata/loaders/brazil_star_SCHEMA.md)."
 brazil_star,energy_coverage,partial,derived,units_released and the energy_mwh note in this table,1 of 4 units have energy: STAR-A only; the other three households never swing 40 percent SOC (reports/checks/v12/brazil_star_energy.csv).
-cao,application,passenger EV,derived,classification mapping required by the facts audit brief,
+cao,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 cao,chemistry,DTI: NMC-class; QAS: LFP; GIS: unknown,derived,fielddata/specs.py cao groups (cell-voltage range rule over released vin_2 cell voltages),"Inferred from measured cell-voltage ranges; the Zenodo record, released archives, and paper do not name the chemistry."
 cao,units_released,514,measured,fielddata/counting.py over fielddata.systems('cao'),Rule: one row per vehicle.
 cao,cells_liion,50030,derived,DTI vehicles x 85 plus QAS vehicles x 110; GIS excluded because its channel meaning is unresolved,
@@ -134,7 +134,7 @@ cell_to_pack,files,20,measured,scripts/facts/cell_to_pack.py,
 cell_to_pack,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 cell_to_pack,sentinels_documented,no,stated,https://doi.org/10.5281/zenodo.20132842; public data record and released documentation state no sentinel convention,
 cell_to_pack,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 16 counted units.
-changan,application,passenger EV,derived,classification mapping required by the facts audit brief,
+changan,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 changan,chemistry,NCM,stated,"https://doi.org/10.1038/s41467-025-56485-7, p. 4, Results ('300 EVs equipped with NCM lithium-ion batteries')",
 changan,units_released,300,measured,fielddata/counting.py over fielddata.systems('changan'),Rule: one RAR per vehicle. Released unit identifiers require package-specific inspection.
 changan,cells_liion,28800,derived,300 released vehicles x 96 series cells stated in the paper,96 series positions per pack as stated (paper p. 4); any parallel cells within a position are not stated.
@@ -164,7 +164,22 @@ cloverleaf,files,1,measured,scripts/facts/cloverleaf.py,
 cloverleaf,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 cloverleaf,sentinels_documented,no,stated,https://doi.org/10.5281/zenodo.6373656; public data record and released documentation state no sentinel convention,
 cloverleaf,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 3 counted units.
-deng,application,passenger EV,derived,classification mapping required by the facts audit brief,
+cornejo_stabl,application,distributed storage,derived,"Cornejo et al., arXiv:2609.04487v1, p. 3: second-life BESS research prototype",
+cornejo_stabl,chemistry,LMO/graphite,stated,"Cornejo et al., arXiv:2609.04487v1, p. 3: GS Yuasa LEV50N",
+cornejo_stabl,units_released,1,measured,fielddata/counting.py through systems(),One system. Its MMC modules and later reference measurements are not additional units.
+cornejo_stabl,cells_liion,648,derived,"scripts/facts/cornejo_stabl.py -> cell_map.csv; Cornejo et al., arXiv:2609.04487v1, p. 3",Measured logical channels times the stated two physical cells per parallel pair. No replacement cells added.
+cornejo_stabl,cells_leadacid,,not_in_release,,"LMO/graphite system, no lead-acid cells."
+cornejo_stabl,cell_channels_measured,324,measured,scripts/facts/cornejo_stabl.py -> cell_map.csv,
+cornejo_stabl,energy_mwh,,not_in_release,,Paper p. 3 states 100 Ah per logical cell/module but no nominal module voltage or system energy. LMO is not covered by the permitted 3.2 V LFP / 3.6 V NMC-class convention. MMC phases cannot be represented as one fixed series pack. No nominal energy invented.
+cornejo_stabl,energy_basis,none,derived,energy_mwh is not available,
+cornejo_stabl,span_unit_years,0.0014456105660760007,measured,"scripts/facts/cornejo_stabl.py -> recordings.csv, raw field timestamp envelope",Only cycling telemetry. No multiplication by modules or channels and no reference dates.
+cornejo_stabl,obs_hours,,not_in_release,,"Calendar span is available and counted as unit-years, not counted again as observation-hours."
+cornejo_stabl,size_gb,0.019516459,measured,scripts/facts/cornejo_stabl.py,
+cornejo_stabl,files,1,measured,"scripts/facts/cornejo_stabl.py: one publisher ZIP, nested tables are not separate downloads",
+cornejo_stabl,fault_onset_timestamp,no,stated,"Cornejo et al., arXiv:2609.04487v1, pp. 3, 14: fault identities, not onset timestamps",
+cornejo_stabl,sentinels_documented,no,stated,Publisher README and yuasa/src/model.jl,Missing numeric samples remain NaN. No publisher sentinel codes documented. clean=True masks nothing.
+cornejo_stabl,energy_coverage,,not_in_release,,No energy value for this release.
+deng,application,passenger car,derived,classification mapping required by the facts audit brief,
 deng,chemistry,NMC,stated,"https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles, README, section 'battery pack information update' (""equipped with CATL NCM batteries"")",Stated by the data record (CATL NCM). The paper does not name it.
 deng,units_released,20,measured,fielddata/counting.py over fielddata.systems('deng'),Rule: one archive per pack.
 deng,cells_liion,1800,derived,20 release packs x 90 series cells stated in the release metadata,
@@ -179,7 +194,7 @@ deng,files,20,measured,scripts/facts/deng.py,
 deng,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 deng,sentinels_documented,no,stated,https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles; public data record and released documentation state no sentinel convention,
 deng,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 20 counted units.
-evbattery,application,passenger EV,derived,classification mapping required by the facts audit brief,
+evbattery,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 evbattery,chemistry,NMC-class,derived,"scripts/facts/_extra.py chemistry rule: 99th percentile of released cell voltage (<3.70 V LFP, >3.95 V NMC-class)","Snippet maximum cell voltage, 99th percentile per archive: battery_dataset1.tar.gz 4.164 V, battery_dataset2.tar.gz 4.147 V, battery_dataset3.tar.gz 4.300 V."
 evbattery,units_released,415,measured,fielddata/counting.py over fielddata.systems('evbattery'),"Rule: labeled vehicles with at least one snippet, less the 49 dataset 3 vehicles, which are zhang2023 brand 2 vehicles and count there (home release, maintainer, 2026-10-16). Vehicles with at least one snippet; the label tables list 465 cars, and battery_dataset3.tar.gz car 545 has no snippets."
 evbattery,cells_liion,,not_in_release,,Released snippets do not provide a physical pack-topology field.
@@ -239,7 +254,7 @@ giu_ebike,files,1,measured,scripts/facts/giu_ebike.py,
 giu_ebike,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 giu_ebike,sentinels_documented,no,stated,https://doi.org/10.5281/zenodo.24138446; public data record and released documentation state no sentinel convention,
 giu_ebike,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1 counted units.
-ku_leuven_bev,application,passenger EV,derived,classification mapping required by the facts audit brief,
+ku_leuven_bev,application,passenger car,derived,classification mapping required by the facts audit brief,
 ku_leuven_bev,chemistry,"LFP, NCA",stated,"https://doi.org/10.1038/s41597-025-06148-5, Table 3 (p. 4) and p. 9","Stated: BEV1 Tesla Model Y SR LFP, BEV2 Model Y LR NCA. The voltage-ratio rule agrees but cannot tell NCA from NMC: BEV1: LFP (ratio 1.020); BEV2: NMC-class (ratio 1.143)."
 ku_leuven_bev,units_released,2,measured,fielddata/counting.py over fielddata.systems('ku_leuven_bev'),Rule: one row per vehicle.
 ku_leuven_bev,cells_liion,,not_in_release,,Released CAN signals give pack voltage only; pack topology is not stated.
@@ -269,7 +284,7 @@ li2026,files,1,measured,scripts/facts/li2026.py,
 li2026,fault_onset_timestamp,no,stated,"the release contains no labels; the paper reports ESC, SDF and ICF events in the station data (https://doi.org/10.1016/j.xcrp.2026.103210, p. 3-4)",
 li2026,sentinels_documented,no,stated,https://zenodo.org/records/18471156; public data record and released documentation state no sentinel convention,
 li2026,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1 counted units.
-li2026_evfault,application,passenger EV,derived,classification mapping required by the facts audit brief,In-service EVs (readme; paper Note S1). The vehicle type is not disclosed.
+li2026_evfault,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,In-service EVs (readme; paper Note S1). The vehicle type is not disclosed.
 li2026_evfault,chemistry,NMC (ternary),stated,"https://doi.org/10.1016/j.ensm.2026.105638 (read in arXiv 2608.10825), Supplementary Note 1 ('14 series-connected ternary cells') and Discussion ('ternary chemistries')",
 li2026_evfault,units_released,99,stated,"release readme ('real-world data from 99 in-service EVs') and https://doi.org/10.1016/j.ensm.2026.105638 (read in arXiv 2608.10825), p. 3 and Supplementary Note 1","Counted as stated (maintainer, 2026-11-20). Vehicle identifiers are not released, and snapshots cannot be linked to vehicles reliably (scripts/checks/li2026_evfault_link.py, reports/candidates/li2026_evfault/LINKING.md), so the files cannot rebuild the 99. Observation time is counted as system-hours from the snapshots."
 li2026_evfault,cells_liion,1386,stated,"release readme ('99 in-service EVs') and https://doi.org/10.1016/j.ensm.2026.105638 (read in arXiv 2608.10825), Supplementary Note 1 (each pack 14 series-connected cells)",Follows the 99 stated vehicles: 99 x 14. No parallel count is stated (ledger C1). Not measurable from the files.
@@ -404,7 +419,7 @@ schaeffer,files,3,measured,scripts/facts/schaeffer.py,
 schaeffer,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 schaeffer,sentinels_documented,no,stated,https://zenodo.org/records/13715694; public data record and released documentation state no sentinel convention,
 schaeffer,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 28 counted units.
-shenzhen_charging,application,passenger EV,derived,classification mapping required by the facts audit brief,"Charging sessions at 30 public stations in Shenzhen; vehicle types are not stated. The release is a separate charging-sessions group: no systems are counted (maintainer, 2026-10-13)."
+shenzhen_charging,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,"Charging sessions at 30 public stations in Shenzhen; vehicle types are not stated. The release is a separate charging-sessions group: no systems are counted (maintainer, 2026-10-13)."
 shenzhen_charging,chemistry,LFP; NMC; LMO; LCO; LP,stated,"https://doi.org/10.17632/c7gg94tmvz.3, Readme.txt (types 03 LFP, 06 NMC, 04 LMO, 05 LCO, 07 LP); https://doi.org/10.1038/s41467-025-67703-7 (Yang et al. 2025, the five types including Li polymer, LiPo)","LP is lithium polymer (maintainer, 2026-10-13): the source paper names the five types LFP, NMC, LMO, LCO and Li polymer (LiPo), 0.07 percent of the data. Lithium polymer is a cell format, not a chemistry, so the chemistry of code 07 is not stated. Its charging-voltage shape is steep like LCO and NMC, not flat like LFP (34 sessions, no vehicle identifier, so the number of batteries is unknown; scripts/checks/shenzhen_lp_chemistry.py). The type codes match the Chinese charging protocol GB/T 27930, which the paper does not cite. Maintainer's view (2026-10-16): codes 05 and 07 are swapped relative to the Readme. The paper's battery-type shares (LCO 0.19 percent, LiPo 0.07 percent; Yang et al. 2025, Fig. 1a) match the data's code 07 and code 05 shares by rows (0.20 and 0.05 percent, over-30-minutes workbook), so code 05 is taken to be lithium polymer and code 07 LCO. The release's Readme says 05 LCO, 07 LP. The set of chemistry labels does not change."
 shenzhen_charging,units_released,0,measured,fielddata/counting.py over fielddata.systems('shenzhen_charging'),"Rule: no systems: its 31,449 charging sessions (no vehicle identifier) form a separate charging-sessions group (maintainer, 2026-10-13). Released unit identifiers require package-specific inspection."
 shenzhen_charging,cells_liion,,not_in_release,,The release gives pack- or system-level signals and no cell topology.
@@ -419,7 +434,7 @@ shenzhen_charging,files,3,measured,scripts/facts/shenzhen_charging.py,
 shenzhen_charging,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 shenzhen_charging,sentinels_documented,no,stated,https://doi.org/10.17632/c7gg94tmvz.3; public data record and released documentation state no sentinel convention,
 shenzhen_charging,energy_coverage,,not_in_release,,No energy value for this release.
-stanford_ev,application,passenger EV,derived,classification mapping required by the facts audit brief,
+stanford_ev,application,passenger car,derived,classification mapping required by the facts audit brief,
 stanford_ev,chemistry,,not_in_release,,Neither the release nor its paper or record states the cell chemistry.
 stanford_ev,units_released,1,measured,fielddata/counting.py over fielddata.systems('stanford_ev'),Rule: one vehicle. Released unit identifiers require package-specific inspection.
 stanford_ev,cells_liion,108,measured,"the 108 columns of V_cell_bms, through fielddata.loaders.stanford_ev","The release's 108 cell-voltage channels, counted as released. The record does not name the vehicle, and it is not taken to be the Audi e-tron of the group's companion paper (doi:10.1109/OJPEL.2026.3691252, 4P108S, 432 cells): the paper says that car's pack was taken apart after January 2024, but this release shows one pack in use, with the same cell-voltage pattern and a rising odometer, from September 2021 to April 2025 (scripts/checks/stanford_ev_timeline.py). Maintainer, 2026-10-16: the match cannot be shown, so the data's count is used."
@@ -434,7 +449,7 @@ stanford_ev,files,5516,measured,scripts/facts/stanford_ev.py,
 stanford_ev,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 stanford_ev,sentinels_documented,no,stated,https://doi.org/10.25740/yx490wc6642; public data record and released documentation state no sentinel convention,
 stanford_ev,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1 counted units.
-tongji_rest,application,passenger EV,derived,classification mapping required by the facts audit brief,
+tongji_rest,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 tongji_rest,chemistry,LFP; NMC,stated,"https://doi.org/10.5281/zenodo.16868546, vehicle names LFP01, NMC01 and NMC02 in the release",
 tongji_rest,units_released,4,measured,fielddata/counting.py over fielddata.systems('tongji_rest'),Rule: the field vehicles with raw segments; feature-only vehicles and laboratory cells are not units. Released unit identifiers require package-specific inspection.
 tongji_rest,cells_liion,432,measured,"cell-voltage columns of the four field vehicles' converted segments (LFP01 123, NMC01_Car01 107, NMC01_Car02 108, NMC02 94), through fielddata.loaders.tongji_rest",Counted from the released channels (DESCRIPTOR.md 3.4).
@@ -464,7 +479,7 @@ tsukuba,files,1,measured,scripts/facts/tsukuba.py,
 tsukuba,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 tsukuba,sentinels_documented,yes,stated,"https://doi.org/10.1038/sdata.2019.20, p. 6-7, Known issues","Error code -999,999 on and before the maintenance days (14 Nov 2015, 19 Nov 2016, 18 Nov 2017) and on other days; battery DC voltage 0 on maintenance days; DC current between -680 and -450 A out of range; all blanked in the cleaned files (paper p. 6-7). Raw files hold 1,243,210 values of -999,999 and no +999,999 (scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tsukuba_audit.py)."
 tsukuba,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 1 counted units.
-tum_id3_2022,application,passenger EV,derived,classification mapping required by the facts audit brief,
+tum_id3_2022,application,passenger car,derived,classification mapping required by the facts audit brief,
 tum_id3_2022,chemistry,,not_in_release,,Neither the release nor its paper or record states the cell chemistry.
 tum_id3_2022,units_released,0,measured,fielddata/counting.py over fielddata.systems('tum_id3_2022'),"Rule: the same vehicle as tumftm ID1, already counted there: its extra signals belong to that unit. Released unit identifiers require package-specific inspection."
 tum_id3_2022,cells_liion,216,derived,"https://doi.org/10.1016/j.etran.2022.100167 (paper/Wassiliadis_2022_eTransportation.pdf): nine modules (p. 9), each 12s2p with cells ""joined in parallel pairs"" (p. 4), 216 cells in the battery system (p. 5); 108s2p","The release's 108 cell-voltage channels are the 108 series pairs. The vehicle is tumftm's ID1, whose 216 cells tumftm already counts, so totals subtract them once (overlap_cells_liion)."
@@ -479,7 +494,7 @@ tum_id3_2022,files,298,measured,scripts/facts/tum_id3_2022.py,
 tum_id3_2022,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 tum_id3_2022,sentinels_documented,no,stated,https://doi.org/10.14459/2022mp1656313; public data record and released documentation state no sentinel convention,
 tum_id3_2022,energy_coverage,,not_in_release,,No energy value for this release.
-tumftm,application,passenger EV,derived,classification mapping required by the facts audit brief,
+tumftm,application,passenger car,derived,classification mapping required by the facts audit brief,
 tumftm,chemistry,NMC,stated,"https://doi.org/10.1016/j.etran.2025.100518, p. 3, Section 2.2 (seven vehicles, 108s2p NMC pouch cells, 58 kWh net)",
 tumftm,units_released,7,measured,fielddata/counting.py over fielddata.systems('tumftm'),Rule: one file per vehicle. Released unit identifiers require package-specific inspection.
 tumftm,cells_liion,1512,derived,"https://doi.org/10.1016/j.etran.2025.100518, p. 3, Section 2.2 (seven vehicles, 108s2p NMC pouch cells, 58 kWh net); 7 vehicles x 216 cells",
@@ -494,7 +509,7 @@ tumftm,files,328,measured,scripts/facts/tumftm.py,
 tumftm,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 tumftm,sentinels_documented,no,stated,https://github.com/tumftm/electric-vehicle-uds-dataset; public data record and released documentation state no sentinel convention,
 tumftm,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 7 counted units.
-ved,application,passenger EV,derived,classification mapping required by the facts audit brief,
+ved,application,passenger car,derived,classification mapping required by the facts audit brief,
 ved,chemistry,,not_in_release,,Neither the release nor its paper or record states the cell chemistry.
 ved,units_released,28,measured,fielddata/counting.py over fielddata.systems('ved'),"Rule: the 28 vehicles with battery signals: the 27 of the PHEV and EV workbook and vehicle 439, listed as an HEV but carrying battery signals (maintainer, 2026-10-13); the other 356 are held but not units. Released unit identifiers require package-specific inspection."
 ved,cells_liion,,not_in_release,,The release gives pack- or system-level signals and no cell topology.
@@ -524,7 +539,7 @@ xie,files,3,measured,scripts/facts/xie.py,
 xie,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 xie,sentinels_documented,no,stated,https://zenodo.org/records/18328701; public data record and released documentation state no sentinel convention,
 xie,energy_coverage,,not_in_release,,No energy value for this release.
-zhang2023,application,passenger EV,derived,classification mapping required by the facts audit brief,
+zhang2023,application,EV (type not disclosed),derived,classification mapping required by the facts audit brief,
 zhang2023,chemistry,NMC-class,derived,"scripts/facts/_extra.py chemistry rule: 99th percentile of released cell voltage (<3.70 V LFP, >3.95 V NMC-class)","Snippet maximum cell voltage, 99th percentile per archive: battery_brand1.tar.gz 4.121 V, battery_brand2.tar.gz 4.301 V, battery_brand3.tar.gz 4.224 V."
 zhang2023,units_released,347,measured,fielddata/counting.py over fielddata.systems('zhang2023'),"Rule: labeled vehicles with at least one snippet. Vehicles with at least one snippet; the label tables list 348 cars, and battery_brand2.tar.gz car 230 has no snippets."
 zhang2023,cells_liion,,not_in_release,,Released snippets do not provide a physical pack-topology field.
@@ -539,7 +554,7 @@ zhang2023,files,3,measured,scripts/facts/zhang2023.py,
 zhang2023,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 zhang2023,sentinels_documented,no,stated,https://doi.org/10.6084/m9.figshare.23659323; public data record and released documentation state no sentinel convention,
 zhang2023,energy_coverage,,not_in_release,,No energy value for this release.
-zhou2026,application,"passenger EV, bus",derived,classification mapping required by the facts audit brief,"The release holds two NMC passenger cars (vehicle45, vehicle69) and one LFP bus (LFP01): https://doi.org/10.1038/s41560-026-02131-5, SI Supplementary Table 1 p. 16, and TotalCells 95 / 156 (measured)."
+zhou2026,application,"passenger car, bus",derived,classification mapping required by the facts audit brief,"The release holds two NMC passenger cars (vehicle45, vehicle69) and one LFP bus (LFP01): https://doi.org/10.1038/s41560-026-02131-5, SI Supplementary Table 1 p. 16, and TotalCells 95 / 156 (measured)."
 zhou2026,chemistry,NMC and LFP,stated,"https://doi.org/10.1038/s41560-026-02131-5, Methods",
 zhou2026,units_released,3,measured,fielddata/counting.py over fielddata.systems('zhou2026'),Rule: one row per vin. Measured in scripts/facts/_extra.py.
 zhou2026,cells_liion,346,derived,one cell per released cell-voltage channel (TotalCells per vin),
@@ -554,3 +569,345 @@ zhou2026,files,1,measured,scripts/facts/zhou2026.py,
 zhou2026,fault_onset_timestamp,no,stated,docs/descriptor/TABLE3_faults.md; released labels and metadata contain no explicit fault-onset timestamp field,
 zhou2026,sentinels_documented,no,stated,https://1drv.ms/u/c/909aeacce295a32a/IQCsGxZgHovYTqJEXhfqRIIZAWASy12k6Urytil7VPa0LJY?e=ISLuvO; public data record and released documentation state no sentinel convention,
 zhou2026,energy_coverage,full,derived,units_released and the energy_mwh note in this table,Energy covers all 3 counted units.
+cao,data_card_voltage_level,DTI: every series element; QAS: every series element,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_cell_voltage_channels,DTI: 85.0; QAS: 110.0,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_pack_current,"DTI: yes, 100.0% filled, 92.1% nonzero; QAS: yes, 100.0% filled, 92.4% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_soc,DTI: yes; QAS: yes,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_pack_voltage,DTI: no; QAS: no,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_temperature,DTI: 1 probe; QAS: 1 probe,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_timestamps,DTI: frame index; QAS: frame index,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_sampling_interval_s,DTI: not measurable; QAS: not measurable,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cao,data_card_record_length,DTI: 48137.0 rows median; QAS: 32649.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 473 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_cell_voltage_channels,108.0,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_pack_current,"yes, 100.0% filled, 100.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_sampling_interval_s,5.01,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2024,data_card_record_length,27902.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_cell_voltage_channels,108.0,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_pack_current,"yes, 100.0% filled, 66.1% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_temperature,19 probes,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_sampling_interval_s,2.413,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2026,data_card_record_length,28791.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 22 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_voltage_level,highest and lowest only,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_pack_current,"yes, 100.0% filled, 100.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_sampling_interval_s,20000.0,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cloverleaf,data_card_record_length,520.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_voltage_level,highest and lowest only,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_pack_current,"yes, 100.0% filled, 98.7% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_temperature,highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_sampling_interval_s,8.0,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+deng,data_card_record_length,809120.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 20 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_voltage_level,battery_dataset1: highest and lowest only; battery_dataset2: highest and lowest only; battery_dataset3: highest and lowest only,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_cell_voltage_channels,battery_dataset1: 0.0; battery_dataset2: 0.0; battery_dataset3: 0.0,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_pack_current,"battery_dataset1: yes, 100.0% filled, 100.0% nonzero; battery_dataset2: yes, 100.0% filled, 100.0% nonzero; battery_dataset3: yes, 100.0% filled, 57.1% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_soc,battery_dataset1: yes; battery_dataset2: yes; battery_dataset3: yes,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_pack_voltage,battery_dataset1: no; battery_dataset2: no; battery_dataset3: no,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_temperature,battery_dataset1: highest and lowest; battery_dataset2: highest and lowest; battery_dataset3: highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_timestamps,battery_dataset1: relative; battery_dataset2: relative; battery_dataset3: relative,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_sampling_interval_s,battery_dataset1: 10.0; battery_dataset2: 10.0; battery_dataset3: 10.0,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+evbattery,data_card_record_length,battery_dataset1: 8256.0 rows median; battery_dataset2: 12288.0 rows median; battery_dataset3: 26496.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 459 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_voltage_level,none,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_temperature,highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_sampling_interval_s,86400.0,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+flashbattery-agv,data_card_record_length,5903.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_pack_current,"yes, 99.9% filled, 99.8% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_temperature,highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ku_leuven_bev,data_card_record_length,3361458.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_cell_voltage_channels,8.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_pack_current,"yes, 100.0% filled, 99.1% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_temperature,8 probes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026,data_card_record_length,31960.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_pack_current,"yes, 100.0% filled, 33.2% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-2023-04,data_card_record_length,2592000.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 10 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_pack_current,"yes, 100.0% filled, 96.3% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_sampling_interval_s,10.032,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-android,data_card_record_length,217393.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_cell_voltage_channels,8.0,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_pack_current,"yes, 100.0% filled, 97.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_temperature,4 probes,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_sampling_interval_s,5.0,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+schaeffer,data_card_record_length,3341195.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 28 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_pack_current,"yes, 100.0% filled, 100.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tsukuba,data_card_record_length,103507200.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_cell_voltage_channels,20.0,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_pack_current,"yes, 100.0% filled, 8.9% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_temperature,5 probes,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_sampling_interval_s,25198.831,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+xie,data_card_record_length,29.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 271 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_voltage_level,battery_brand1: highest and lowest only; battery_brand2: highest and lowest only; battery_brand3: highest and lowest only,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_cell_voltage_channels,battery_brand1: 0.0; battery_brand2: 0.0; battery_brand3: 0.0,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_pack_current,"battery_brand1: yes, 100.0% filled, 100.0% nonzero; battery_brand2: yes, 100.0% filled, 59.0% nonzero; battery_brand3: yes, 100.0% filled, 100.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_soc,battery_brand1: yes; battery_brand2: yes; battery_brand3: yes,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_pack_voltage,battery_brand1: no; battery_brand2: no; battery_brand3: no,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_temperature,battery_brand1: highest and lowest; battery_brand2: highest and lowest; battery_brand3: highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_timestamps,battery_brand1: relative; battery_brand2: relative; battery_brand3: relative,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_sampling_interval_s,battery_brand1: 10.0; battery_brand2: 10.0; battery_brand3: 10.0,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhang2023,data_card_record_length,battery_brand1: 37632.0 rows median; battery_brand2: 41984.0 rows median; battery_brand3: 19264.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 150 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_pack_current,"yes, 100.0% filled, 99.5% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_sampling_interval_s,60.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+aitio,data_card_record_length,586516.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_voltage_level,none,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_temperature,highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_timestamps,relative,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_sampling_interval_s,60.0,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+pnnl_epri,data_card_record_length,10187884.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+brazil_star,data_card_record_length,120877.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_timestamps,relative,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_sampling_interval_s,5.0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+birds_cubesat,data_card_record_length,3155.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_cell_voltage_channels,0.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ved,data_card_record_length,92803.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_cell_voltage_channels,107.0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_pack_current,"yes, 99.1% filled, 96.8% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_sampling_interval_s,10.0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tongji_rest,data_card_record_length,192719.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_cell_voltage_channels,14.0,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+li2026_evfault,data_card_record_length,50.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 3407 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_voltage_level,Cupra_Born: every series element; Porsche_Taycan: every series element; Tesla_Model_3: every series element; Tesla_Model_Y: every series element; VW_ID3: every series element,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_cell_voltage_channels,Cupra_Born: 108.0; Porsche_Taycan: 96.0; Tesla_Model_3: 108.0; Tesla_Model_Y: 111.0; VW_ID3: 108.0,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_pack_current,"Cupra_Born: yes, 100.0% filled, 100.0% nonzero; Porsche_Taycan: yes, 100.0% filled, 100.0% nonzero; Tesla_Model_3: yes, 100.0% filled, 100.0% nonzero; Tesla_Model_Y: yes, 100.0% filled, 100.0% nonzero; VW_ID3: yes, 100.0% filled, 86.7% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_soc,Cupra_Born: yes; Porsche_Taycan: yes; Tesla_Model_3: yes; Tesla_Model_Y: yes; VW_ID3: yes,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_pack_voltage,Cupra_Born: yes; Porsche_Taycan: yes; Tesla_Model_3: yes; Tesla_Model_Y: yes; VW_ID3: yes,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_temperature,Cupra_Born: 19 probes; Porsche_Taycan: 2 probes; Tesla_Model_3: 1 probe; Tesla_Model_Y: 1 probe; VW_ID3: 19 probes,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_timestamps,Cupra_Born: absolute; Porsche_Taycan: absolute; Tesla_Model_3: relative; Tesla_Model_Y: relative; VW_ID3: absolute,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_sampling_interval_s,Cupra_Born: 2.02; Porsche_Taycan: 0.63; Tesla_Model_3: 10.0; Tesla_Model_Y: 10.0; VW_ID3: 2.64,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+bilfinger2025,data_card_record_length,Cupra_Born: 72425.0 rows median; Porsche_Taycan: 581488.0 rows median; Tesla_Model_3: 18961.0 rows median; Tesla_Model_Y: 14774.0 rows median; VW_ID3: 57958.0 rows median,measured,scripts/facts/data_cards.py,"Raw values, 17 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_cell_voltage_channels,96,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_pack_current,"yes, 100.0% filled, 99.2% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_temperature,33 probes plus highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_timestamps,relative,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_sampling_interval_s,10.0,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+changan,data_card_record_length,2619339 rows median,measured,scripts/facts/data_cards.py,"Raw values, 300 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_pack_current,"yes, 100.0% filled, 55.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rwth-home,data_card_record_length,135715570 rows median,measured,scripts/facts/data_cards.py,"Raw values, 21 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_sampling_interval_s,0.01,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+stanford_ev,data_card_record_length,1320549781 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_voltage_level,none,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+fei_bus,data_card_record_length,131 rows median,measured,scripts/facts/data_cards.py,"Raw values, 4 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_cell_voltage_channels,95,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_pack_current,"yes, 100.0% filled, 93.6% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_temperature,36 probes plus highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_sampling_interval_s,10.0,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+zhou2026,data_card_record_length,5118176 rows median,measured,scripts/facts/data_cards.py,"Raw values, 3 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_pack_current,"yes, 100.0% filled, 97.9% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_sampling_interval_s,10.0,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+beijing_ev,data_card_record_length,2588 rows median,measured,scripts/facts/data_cards.py,"Raw values, 12 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_pack_current,"yes, 96.5% filled, 22.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+m5bat-pbacid,data_card_record_length,250542984 rows median,measured,scripts/facts/data_cards.py,"Raw values, 2 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_voltage_level,highest and lowest only,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_pack_current,"yes, 48.7% filled, 26.2% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_temperature,2 probes plus highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_sampling_interval_s,60.0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+ppl,data_card_record_length,4339805 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_temperature,highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_sampling_interval_s,0.06,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tumftm,data_card_record_length,4943471 rows median,measured,scripts/facts/data_cards.py,"Raw values, 7 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_pack_current,"yes, 100.0% filled, 99.6% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_temperature,2 probes,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_sampling_interval_s,60.0,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+shenzhen_charging,data_card_record_length,46 rows median,measured,scripts/facts/data_cards.py,"Raw values, 25 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_voltage_level,pack only,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_cell_voltage_channels,0,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_temperature,2 probes,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_sampling_interval_s,60.0,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+rise_conbat,data_card_record_length,374400 rows median,measured,scripts/facts/data_cards.py,"Raw values, 19 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_cell_voltage_channels,108,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_pack_current,"yes, 68.2% filled, 68.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_temperature,35 probes plus highest and lowest,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+tum_id3_2022,data_card_record_length,2168330 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_cell_voltage_channels,416,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_pack_current,"yes, 100.0% filled, 100.0% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_temperature,none,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cell_to_pack,data_card_record_length,684820 rows median,measured,scripts/facts/data_cards.py,"Raw values, 5 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_cell_voltage_channels,13,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_pack_current,"yes, 100.0% filled, 51.6% nonzero",measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_soc,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_pack_voltage,yes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_temperature,6 probes,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_timestamps,absolute,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_sampling_interval_s,1.0,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+giu_ebike,data_card_record_length,101973 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_voltage_level,every series element,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_cell_voltage_channels,12,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_pack_current,no,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_soc,no,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_pack_voltage,no,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_temperature,1 probe,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_timestamps,none,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_sampling_interval_s,not measurable,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."
+cornejo_stabl,data_card_record_length,21009 rows median,measured,scripts/facts/data_cards.py,"Raw values, 1 units measured; data/data_cards.csv and docs/DATA_CARDS.md."

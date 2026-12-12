@@ -186,3 +186,106 @@ def standard(unit, **kwargs):
     """Common view for '<brand>:<vehicle>'; GIS fails explicitly pending a verified mapping."""
     from fielddata._standard import standard as view
     return view("cao", unit, **kwargs)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "discharge positive (DTI/QAS only)"
+STANDARD_MAPPING = {"current_A": ("pack_current", -1), "soc_pct": ("soc", 1),
+                    "temperature_degC": ("temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"brand": "QAS", "vehicle": "0", "names": "inferred", "clean": True}
+QUICKSTART_PLOT = ("cell_v_001", None)
+
+# from fielddata/specs.py
+SPEC = {
+    "systems_word": "vehicle",
+    "description": (
+        "Cao et al. published telemetry from electric vehicles belonging to three anonymised "
+        "manufacturers, coded DTI, QAS and GIS. The paper states 515 vehicles, whereas the release "
+        "contains 514. Each vehicle has a folder holding three data files, saved with PyTorch. The files "
+        "carry no column names, no units and no timestamps. Faulty-or-healthy labels are given for all "
+        "80 DTI vehicles and for 82 of the 393 QAS vehicles. GIS has no labels. The data are seven zip "
+        "archives, 38 GB, on Zenodo under CC BY 4.0. The public release carries only a binary label, not "
+        "the fault type the paper discusses."
+    ),
+    "groups": {
+        "label": "Manufacturer",
+        "notes": {
+            "DTI": "80 vehicles, 85 cell channels each, cell voltages in millivolts (NMC range). "
+                   "Labels for all 80: 77 healthy, 3 faulty. Deviation block is a constant 0.1 in most "
+                   "vehicles and carries no information.",
+            "QAS": "393 vehicles, 110 cell channels each, cell voltages in volts (LFP range). Labels "
+                   "for 82 vehicles: 24 healthy, 58 faulty. The other 311 are unlabeled, not healthy. "
+                   "Deviation columns equal cell voltage minus the row mean.",
+            "GIS": "41 vehicles, 90 columns, no labels. A pack-level voltage, temperature, state of "
+                   "charge, an odometer-like counter, and 85 small columns (0 to 0.07) whose meaning is "
+                   "not established.",
+        },
+    },
+    "files": {
+        "label": "File",
+        "notes": {
+            "vin_2": "The measurements table, in physical units. Two pack-level values, N cell "
+                     "voltages, N per-cell deviations, then temperature, state of charge and current. "
+                     "N is 85 for DTI and 110 for QAS. This is the file to look at.",
+            "vin_3": "The same table rescaled to roughly 0 to 1, with one extra placeholder column "
+                     "(a constant 65535). The input to the authors' second model.",
+            "vin_1": "Seven normalized features per row, all between 0 and 1, one always zero. The "
+                     "input to the authors' sequence model, most likely voltage, temperature, current, "
+                     "state of charge, speed and mileage plus one unused slot. Not raw telemetry.",
+        },
+    },
+}
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one row per vehicle")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_check_unit(name):
+    from fielddata._standard import UnsupportedStandard
+    parts = name.split(":")
+    if len(parts) != 2 or parts[0] not in {"DTI", "QAS", "GIS"} or not parts[1].isdigit():
+        raise ValueError("cao unit must be '<brand>:<vehicle>', for example 'QAS:0'")
+    if parts[0] == "GIS":
+        raise UnsupportedStandard(f"cao {name}: column meanings not established for GIS")
+
+
+def standard_column(column, unit):
+    import re
+    if re.fullmatch(r"cell_v_\d+", column):
+        return (column, 0.001 if unit.startswith("DTI:") else 1)
+    return None
+
+
+def standard_time(raw, name):
+    frame_index = np.arange(len(raw), dtype=np.int64)
+    return ({"frame_index": frame_index, "elapsed_time_s": frame_index * 30}, set(),
+            "relative frames, assumed 30 s spacing from paper, not measured time")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    if kwargs.get("which", "vin_2") != "vin_2":
+        raise ValueError("cao standard view maps vin_2 telemetry only, not vin_1 or vin_3 model outputs")
+    brand, vehicle = name.split(":")
+    return fielddata.load(package, brand=brand, vehicle=vehicle, names="inferred", **kwargs)
+
+
+def standard_systems_units(table):
+    table["unit"] = table["brand"] + ":" + table["vehicle"].astype(str)
+
+
+def standard_systems_status(table):
+    blocked = table["brand"] == "GIS"
+    table.loc[blocked, "standard_status"] = "blocked"
+    table.loc[blocked, "data_tier"] = pd.NA
+    table.loc[blocked, "standard_reason"] = "column meanings not established for GIS, tier unverified"
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_source_names(package, directory):
+    from fielddata.registry import metadata
+    return metadata(package)["archives"]

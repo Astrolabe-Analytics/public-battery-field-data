@@ -1,0 +1,310 @@
+# Validation source for the bilfinger2024 data card (no sub-releases). Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al. (2024), eTransportation, doi:10.1016/j.etran.2024.100356, journal section/table numbers.
+# Data: mediaTUM, doi:10.14459/2024mp1737452, data.zip (pandas pickles and feather files). Not used by the fault
+# paper's PAPER list (scripts/facts/data_cards.py); it is a benchmark/comparison release with no fault label.
+# Related releases (same two vehicles, re-released or extended): bilfinger2025 (VW_ID3, Tesla_Model_3 cards),
+# bilfinger2026 (fielddata/loaders/bilfinger2025_SCHEMA.md, bilfinger2026_SCHEMA.md).
+# Check outputs: reports/checks/validation/bilfinger_stage3a.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger_stage3a.py: the cross-release vehicle table and the Tesla duplicate checks
+# against bilfinger2025/2026) plus fielddata/package_facts.csv data_card_* and non-data_card rows (scripts/facts/data_cards.py
+# and scripts/facts/bilfinger2024.py, 5 of 17 units measured: the 5 vehicle recordings, not the 3 vehicle raw logs
+# or the 9 laboratory files) and reports/facts/_cache/data_cards_units.csv (per-file figures).
+dataset: bilfinger2024
+subset: null
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is positive on every row of all 5 vehicle files, all of which are charges (paper
+      Sec. 3.2, "one full low-power AC charge from 0% BMS SOC"). The committed card measured 100% of 73,469
+      ten-minute steps agreeing with charge positive against the SOC change. The paper states no sign convention.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle files", I: "Positive while charging ... The
+      paper states no sign convention."); fielddata/package_facts.csv (bilfinger2024,data_card_pack_current);
+      scripts/facts/data_cards.py SIGN_INFO["bilfinger2024"].
+    release_value: 'Native: charge positive. `I` is positive on every row of all 5 vehicle files, all of which are charges
+      (paper Sec. 3.2, "one full low-power AC charge from 0% BMS SOC"). The committed card measured 100% of 73,469 ten-minute
+      steps agreeing with charge positive against the SOC change. The paper states no sign convention.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any charge/discharge split for the VW ID.3 or Tesla Model 3 vehicle in this release (all 5
+        files are charges only).'
+  - item: Current units
+    value: Amperes, stated (column `I`). Estimated resolution 0.01 A for the VW (UDS logging).
+    status: Stated
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("How the authors acquired and processed the vehicle files"; "Columns of the vehicle files" table).
+    release_value: Amperes, stated (column `I`). Estimated resolution 0.01 A for the VW (UDS logging).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on a bilfinger2024 file.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel). Estimated resolution 0.25 V (VW pack voltage).
+    status: Stated
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("How the authors acquired and processed the vehicle files"; "Columns of the vehicle files" table).
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel). Estimated resolution 0.25 V (VW pack
+      voltage).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell- or pack-voltage threshold or spread statistic for bilfinger2024.'
+  - item: Sampling interval
+    value: >-
+      The paper states one vehicle sample rate: 10 s (Sec. 4.2). The release does not match this uniformly. This
+      stage's query of the per-file cache (reports/facts/_cache/data_cards_units.csv) confirms: both Tesla files
+      sit on an exact 10 s grid (computed/interpolated, since values fall off the stated 0.01 A / 0.25 V resolution
+      grids); the three VW files instead sit on three different logged grids, matching their resolution exactly: 2021
+      an exact 2 s grid, 2023 about 5.01 s (p10 5.005, p90 5.02), 2024 a median 3.26 s but ranging 2.435 to 4.06 s.
+      The card's single combined "median 5.01 s (p10 5.005, p90 5.02)" figure is the median over these 5 very
+      different per-file values, not a measurement of a single release-wide cadence.
+    status: Conflict
+    source: >-
+      Paper Sec. 4.2 ("the paper fixes the vehicle sample rate at 10 s"); fielddata/loaders/bilfinger2024_SCHEMA.md
+      ("What the released rows show", raw-grid findings per file); fielddata/package_facts.csv
+      (bilfinger2024,data_card_sampling_interval_s); reports/facts/_cache/data_cards_units.csv (bilfinger2024 rows,
+      this stage: dt_median_s 2.0/5.01/3.26 for the three VW files, 10.0/10.0 for the two Tesla files).
+    release_value: 'The paper states one vehicle sample rate: 10 s (Sec. 4.2). The release does not match this uniformly.
+      This stage''s query of the per-file cache (reports/facts/_cache/data_cards_units.csv) confirms: both Tesla files
+      sit on an exact 10 s grid (computed/interpolated, since values fall off the stated 0.01 A / 0.25 V resolution
+      grids); the three VW files instead sit on three different logged grids, matching their resolution exactly: 2021
+      an exact 2 s grid, 2023 about 5.01 s (p10 5.005, p90 5.02), 2024 a median 3.26 s but ranging 2.435 to 4.06 s.
+      The card''s single combined "median 5.01 s (p10 5.005, p90 5.02)" figure is the median over these 5 very different
+      per-file values, not a measurement of a single release-wide cadence.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any single-number "10 s sampling" statement applied to every bilfinger2024 file (true only
+        for the two Tesla files; the three VW files are each on a different, slower or uneven grid).'
+  - item: Timestamps and time zone
+    value: >-
+      Mixed, not uniformly "absolute" as the card's single combined field suggests. This stage's cache query
+      confirms all 3 VW files carry an absolute calendar `date` column, while both Tesla files carry elapsed time
+      only (time_kind "relative"), consistent with the schema's own statement that "Tesla files carry elapsed time
+      only." Time zone is not stated by the authors for the VW dates; in the 2023 file `date` equals Unix time
+      rendered as UTC exactly, and likewise for the 2024 file against its raw log.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle files", date row); fielddata/package_facts.csv
+      (bilfinger2024,data_card_timestamps, "absolute"); reports/facts/_cache/data_cards_units.csv (bilfinger2024 rows,
+      this stage: time_kind "absolute" for the 3 VW files, "relative" for the 2 Tesla files).
+    release_value: Mixed, not uniformly "absolute" as the card's single combined field suggests. This stage's cache
+      query confirms all 3 VW files carry an absolute calendar `date` column, while both Tesla files carry elapsed time
+      only (time_kind "relative"), consistent with the schema's own statement that "Tesla files carry elapsed time only."
+      Time zone is not stated by the authors for the VW dates; in the 2023 file `date` equals Unix time rendered as
+      UTC exactly, and likewise for the 2024 file against its raw log.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that assigns a calendar date to a Tesla row in this release, or that treats "absolute"
+        as applying to every bilfinger2024 file.'
+  - item: Channel order and indexing
+    value: >-
+      108 cell_voltage_N columns (numbered from 1) in the 3 VW ID.3 files, one per parallel pair (108s2p, 216
+      physical cells); 106 cell_voltage_N columns (numbered from 0) in the 2 Tesla files, one per single cell
+      (106s1p). This stage's cross-release channel checks (scripts/checks/validation/bilfinger_stage3a.py,
+      distinct_cell_voltage_value_groups) confirm all 106 Tesla channels in both bilfinger2024 files are genuinely
+      distinct (bit-identical duplicates were found only in some newer bilfinger2025 Tesla files, never in bilfinger2024's).
+    status: Agree
+    source: >-
+      Paper Sec. 3.1 and Appendix A Table 1; fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle
+      files", cell_voltage_N row); fielddata/package_facts.csv (bilfinger2024,cell_channels_measured, "Tesla Model 3
+      SR+ 106, VW ID.3 108"); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, both bilfinger2024
+      Tesla files 106 of 106 distinct channels).
+    release_value: 108 cell_voltage_N columns (numbered from 1) in the 3 VW ID.3 files, one per parallel pair (108s2p,
+      216 physical cells); 106 cell_voltage_N columns (numbered from 0) in the 2 Tesla files, one per single cell (106s1p).
+      This stage's cross-release channel checks (scripts/checks/validation/bilfinger_stage3a.py, distinct_cell_voltage_value_groups)
+      confirm all 106 Tesla channels in both bilfinger2024 files are genuinely distinct (bit-identical duplicates were
+      found only in some newer bilfinger2025 Tesla files, never in bilfinger2024's).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-channel VW ID.3 or Tesla Model 3 finding in this release.'
+  - item: Temperature channels and units
+    value: >-
+      None in the 2021 and 2023 VW files or either Tesla file; only the 2024 VW file (VW_ID3_JB_8A_C40_2024) carries
+      `pack_temp_N` and `ambient_air_temp` columns, not described by the 2024 paper. data_card_temperature reports
+      "none" at the card level because that is the modal (majority) value across the 5 measured files, not because
+      no file has temperature.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle files", pack_temp_N row: "in
+      VW_ID3_JB_8A_C40_2024 only. The 2024 paper does not describe them"); fielddata/package_facts.csv
+      (bilfinger2024,data_card_temperature, "none").
+    release_value: None in the 2021 and 2023 VW files or either Tesla file; only the 2024 VW file (VW_ID3_JB_8A_C40_2024)
+      carries `pack_temp_N` and `ambient_air_temp` columns, not described by the 2024 paper. data_card_temperature reports
+      "none" at the card level because that is the modal (majority) value across the 5 measured files, not because no
+      file has temperature.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that no bilfinger2024 file has temperature data (one does, the 2024 VW ID.3 file)'
+      - 'unresolved: any temperature-based threshold applied uniformly across all 5 files.'
+  - item: SOC source
+    value: >-
+      BMS-estimated SOC in percent, stated to differ from the dashboard value (VW dashboard 0% is about 4% BMS SOC;
+      Tesla offset 0.2%, paper Sec. 3.2). Tesla files add pack_soc_min, pack_soc_max and pack_soc_ui (the dashboard
+      SOC by its column name, not described in the paper). data_card_soc is "yes" (present) at 100% fill.
+    status: Agree
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle files", SOC row); fielddata/package_facts.csv (bilfinger2024,data_card_soc).
+    release_value: BMS-estimated SOC in percent, stated to differ from the dashboard value (VW dashboard 0% is about
+      4% BMS SOC; Tesla offset 0.2%, paper Sec. 3.2). Tesla files add pack_soc_min, pack_soc_max and pack_soc_ui (the
+      dashboard SOC by its column name, not described in the paper). data_card_soc is "yes" (present) at 100% fill.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that bilfinger2024 BMS SOC equals the vehicle''s dashboard SOC display (it does not,
+        by the stated offsets).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across all 5 measured files.
+    status: Stated
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("Columns of the vehicle files", U row); fielddata/package_facts.csv (bilfinger2024,data_card_pack_voltage).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across all 5 measured files.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any bilfinger2024 pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      None found: "clean=True changes nothing: no out-of-range or code values were found in this release" (schema).
+      This is a genuine difference from bilfinger2026, whose separate VW_ID3_FTM_8A_CEE7_Balancing file (not present
+      in bilfinger2024) does carry documented out-of-range codes.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("`clean=True` changes nothing: no out-of-range or code values were
+      found in this release"); fielddata/loaders/bilfinger2026_SCHEMA.md ("Out-of-range values in VW_ID3_FTM_8A_CEE7_Balancing",
+      for contrast, a bilfinger2026-only file).
+    release_value: 'None found: "clean=True changes nothing: no out-of-range or code values were found in this release"
+      (schema). This is a genuine difference from bilfinger2026, whose separate VW_ID3_FTM_8A_CEE7_Balancing file (not
+      present in bilfinger2024) does carry documented out-of-range codes.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether any bilfinger2024 value needs masking before a fault-coding rule is applied (none do,
+        in this release).'
+  - item: Chemistry
+    value: >-
+      NMC and LFP, stated (VW ID.3: 108s2p NMC pouch cells; Tesla Model 3 SR+: 106s1p LFP prismatic cells).
+    status: Stated
+    source: "Paper Sec. 3.1 and Appendix A Table 1; fielddata/package_facts.csv (bilfinger2024,chemistry)."
+    release_value: 'NMC and LFP, stated (VW ID.3: 108s2p NMC pouch cells; Tesla Model 3 SR+: 106s1p LFP prismatic cells).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to bilfinger2024 cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: VW ID.3 108s2p (216 NMC pouch cells); Tesla Model 3 SR+ 106s1p (106 LFP prismatic cells), both stated.
+    status: Stated
+    source: "Paper Sec. 3.1 and Appendix A Table 1; fielddata/package_facts.csv (bilfinger2024,cells_liion)."
+    release_value: VW ID.3 108s2p (216 NMC pouch cells); Tesla Model 3 SR+ 106s1p (106 LFP prismatic cells), both stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Physical-cell counts for the two bilfinger2024 vehicles (322 combined, fielddata/package_facts.csv
+        cells_liion).'
+  - item: Nominal pack voltage
+    value: 'Computed: VW ID.3 108 x 3.6 V = 388.8 V (NMC); Tesla Model 3 SR+ 106 x 3.2 V = 339.2 V (LFP). The author table states operating voltage ranges, not nominal pack voltages.'
+    status: Computed
+    source: doi:10.1016/j.etran.2024.100356, Appendix A Table 1, p. 12; fielddata/loaders/bilfinger2024_SCHEMA.md. Chemistry-based nominal-voltage convention.
+    release_value: 'Computed: VW ID.3 108 x 3.6 V = 388.8 V (NMC); Tesla Model 3 SR+ 106 x 3.2 V = 339.2 V (LFP). The author table states operating voltage ranges, not nominal pack voltages.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: VW ID.3 62 kWh gross and 58 kWh net; Tesla Model 3 SR+ 55 kWh gross and 52.5 kWh net, stated. Cell Ah values in the table are not substituted for pack ratings.
+    status: Stated
+    source: doi:10.1016/j.etran.2024.100356, Appendix A Table 1, p. 12 (gross/net energy); fielddata/package_facts.csv, bilfinger2024 energy_mwh.
+    release_value: VW ID.3 62 kWh gross and 58 kWh net; Tesla Model 3 SR+ 55 kWh gross and 52.5 kWh net, stated. Cell Ah values in the table are not substituted for pack ratings.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      2 vehicles (one VW ID.3, one Tesla Model 3 SR+), both reappearing in bilfinger2025 and bilfinger2026. This
+      stage's full cross-release vehicle table and row-aligned duplicate checks confirm: bilfinger2025's
+      Tesla_Model_3 2021 file and bilfinger2026's Tesla_JB_6A_CEE7_C57_2022_w_cv file each agree exactly with this
+      release's 2021 and 2022 Tesla files respectively on all 118 shared columns (including all 106 cell-voltage
+      channels); bilfinger2025's VW_ID3 card states the same identity for its 2021/2023/2024 files (schema text,
+      not re-verified by number in this stage). docs/DECISIONS.md O2 (bilfinger2024 home, bilfinger2026 shares 2
+      units) and O3 (bilfinger2024 and bilfinger2026 home, bilfinger2025 shares 7 units including these 2) already
+      record bilfinger2024 as the home release for both vehicles; totals elsewhere subtract the shared units, cells
+      (322), energy (0.1105 MWh) and faults (0) per O2.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md (Vehicles table); fielddata/loaders/bilfinger2026_SCHEMA.md
+      ("The VW ID.3 and the Tesla are the bilfinger2024 vehicles"); docs/DECISIONS.md (O2, O3);
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, full vehicle_overlap table and the two
+      Tesla duplicate_check results, 118 of 118 shared columns and 106 of 106 cell-voltage columns agreeing exactly
+      in both comparisons).
+    release_value: '2 vehicles (one VW ID.3, one Tesla Model 3 SR+), both reappearing in bilfinger2025 and bilfinger2026.
+      This stage''s full cross-release vehicle table and row-aligned duplicate checks confirm: bilfinger2025''s Tesla_Model_3
+      2021 file and bilfinger2026''s Tesla_JB_6A_CEE7_C57_2022_w_cv file each agree exactly with this release''s 2021
+      and 2022 Tesla files respectively on all 118 shared columns (including all 106 cell-voltage channels); bilfinger2025''s
+      VW_ID3 card states the same identity for its 2021/2023/2024 files (schema text, not re-verified by number in this
+      stage). docs/DECISIONS.md O2 (bilfinger2024 home, bilfinger2026 shares 2 units) and O3 (bilfinger2024 and bilfinger2026
+      home, bilfinger2025 shares 7 units including these 2) already record bilfinger2024 as the home release for both
+      vehicles; totals elsewhere subtract the shared units, cells (322), energy (0.1105 MWh) and faults (0) per O2.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The bilfinger2024 unit count (2, home release) in any table'
+      - 'unresolved: any total that would double-count these 2 vehicles'' cells, energy or service time against
+        bilfinger2025 or bilfinger2026.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, 5 vehicle files for 2 vehicles (3 VW ID.3 charges: 2021, 2023,
+      2024; 2 Tesla charges: 2021, 2022). Rows per file: 20,214 (Tesla 2022) to 69,339 (VW 2021), median 27,902
+      (fielddata/package_facts.csv data_card_record_length). "The release holds discrete charging tests, not
+      continuous telemetry" (schema).
+    status: Measured
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md (first paragraph); fielddata/package_facts.csv (bilfinger2024,data_card_record_length).
+    release_value: 'One continuous recording per file, no windows, 5 vehicle files for 2 vehicles (3 VW ID.3 charges:
+      2021, 2023, 2024; 2 Tesla charges: 2021, 2022). Rows per file: 20,214 (Tesla 2022) to 69,339 (VW 2021), median
+      27,902 (fielddata/package_facts.csv data_card_record_length). "The release holds discrete charging tests, not
+      continuous telemetry" (schema).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any bilfinger2024 row-count or service-time figure, and any claim that treats these 5 files
+        as continuous fleet telemetry rather than 5 discrete charge tests.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for either vehicle in this release (docs/descriptor/TABLE3_faults.md has no bilfinger2024 row).
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md (no bilfinger2024 entry); docs/DECISIONS.md (O2, "Faults: none").
+    release_value: No label column and no reported fault for either vehicle in this release (docs/descriptor/TABLE3_faults.md
+      has no bilfinger2024 row).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: bilfinger2024 contributes 0 to Table 3 or any fault/healthy count'
+      - 'unresolved: this is why the fault paper''s PAPER list does not include bilfinger2024 (scripts/facts/data_cards.py).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: "the battery electric vehicles Volkswagen ID.3 and Tesla Model 3" (p. 1). A vehicle class such as passenger car is Not stated for these vehicles.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2024), https://doi.org/10.1016/j.etran.2024.100356, p. 1.
+    release_value: >-
+      Stated: "the battery electric vehicles Volkswagen ID.3 and Tesla Model 3" (p. 1). A vehicle class such as passenger car is Not stated for these vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None documented beyond the authors' own processing, stated but not applied in the released files: a 1%
+      moving-mean filter is applied only in the authors' analysis code when a file is read, not in the released
+      files; the three VW charges ran under different BMS software versions (2.0, 2.4, 3.2), and the 2023 charge's
+      BMS-capped upper voltage lowers its charged capacity relative to the others (paper Sec. 4.4 and 4.5). The
+      paper's Table 2 measurement dates (2021-02-08, 2023-06-16, 2024-05-22) disagree with the released `date`
+      columns for the 2021 and 2024 files (2021-02-05 to 02-07; 2024-04-22 to 04-24).
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("How the authors acquired and processed the vehicle files", the 1%
+      filter and BMS-software bullets; "Paper Table 2 dates the measurements ... the file dates and the paper table
+      disagree for 2021 and 2024").
+    release_value: 'None documented beyond the authors'' own processing, stated but not applied in the released files:
+      a 1% moving-mean filter is applied only in the authors'' analysis code when a file is read, not in the released
+      files; the three VW charges ran under different BMS software versions (2.0, 2.4, 3.2), and the 2023 charge''s
+      BMS-capped upper voltage lowers its charged capacity relative to the others (paper Sec. 4.4 and 4.5). The paper''s
+      Table 2 measurement dates (2021-02-08, 2023-06-16, 2024-05-22) disagree with the released `date` columns for the
+      2021 and 2024 files (2021-02-05 to 02-07; 2024-04-22 to 04-24).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that a bilfinger2024 charge date matches the paper''s Table 2 date exactly (it does
+        not, for the 2021 and 2024 VW files)'
+      - 'unresolved: any claim that the released files are already 1%-moving-mean filtered (they are not).'

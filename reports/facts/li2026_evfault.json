@@ -2,7 +2,7 @@
   "package": "li2026_evfault",
   "facts": {
     "application": {
-      "value": "passenger EV",
+      "value": "EV (type not disclosed)",
       "basis": "derived",
       "source": "classification mapping required by the facts audit brief",
       "note": "In-service EVs (readme; paper Note S1). The vehicle type is not disclosed."

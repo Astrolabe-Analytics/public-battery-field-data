@@ -1,0 +1,220 @@
+{
+ "unit": "m5bat-pbacid Pb1:bsc",
+ "basis": "raw values from the Parquet copy, publisher sign (discharge positive)",
+ "copy_rows": 251662700,
+ "rows_with_a_nonfinite_value": 17603697,
+ "battery_level_V": 400.0,
+ "rows_both_voltages_above_level": 207289332,
+ "rows_bat_above_inv_at_or_below_level": 26674407,
+ "of_which_at_rest": 26576671,
+ "median_inv_V_when_low": 0.0,
+ "rows_other": 95264,
+ "d_definition": "voltage_bat_V_bsc - voltage_inv_V_bsc (V), rows with both voltages above the level",
+ "ols_all_currents": {
+  "slope_mOhm": 2.349,
+  "intercept_V": -5.331
+ },
+ "ols_abs_current_ge_10A": {
+  "slope_mOhm": 2.339,
+  "intercept_V": -5.503
+ },
+ "bin_median_fit_abs_current_ge_10A": {
+  "slope_mOhm": 3.556,
+  "intercept_V": -5.541
+ },
+ "per_year_ols_abs_current_ge_10A": {
+  "2017": {
+   "slope_mOhm": 2.706,
+   "intercept_V": -5.572,
+   "rows": 3209383
+  },
+  "2018": {
+   "slope_mOhm": 2.695,
+   "intercept_V": -5.754,
+   "rows": 7310232
+  },
+  "2019": {
+   "slope_mOhm": 2.426,
+   "intercept_V": -5.528,
+   "rows": 8401316
+  },
+  "2020": {
+   "slope_mOhm": 2.382,
+   "intercept_V": -5.552,
+   "rows": 7015737
+  },
+  "2021": {
+   "slope_mOhm": 1.849,
+   "intercept_V": -5.402,
+   "rows": 4982699
+  },
+  "2022": {
+   "slope_mOhm": 1.884,
+   "intercept_V": -5.315,
+   "rows": 4537051
+  },
+  "2023": {
+   "slope_mOhm": 2.438,
+   "intercept_V": -5.334,
+   "rows": 2456268
+  },
+  "2024": {
+   "slope_mOhm": 2.402,
+   "intercept_V": -5.236,
+   "rows": 1897774
+  },
+  "2025": {
+   "slope_mOhm": 3.438,
+   "intercept_V": -5.156,
+   "rows": 1033010
+  }
+ },
+ "bins": [
+  {
+   "current_bin_A": "[-inf, -400)",
+   "rows": 1259982,
+   "mean_current_A": -502.57,
+   "mean_d_V": -6.259,
+   "median_d_V": -7.298,
+   "share_beyond_20V": 0.008441
+  },
+  {
+   "current_bin_A": "[-400, -200)",
+   "rows": 8467942,
+   "mean_current_A": -289.46,
+   "mean_d_V": -6.25,
+   "median_d_V": -6.598,
+   "share_beyond_20V": 0.007213
+  },
+  {
+   "current_bin_A": "[-200, -100)",
+   "rows": 6176643,
+   "mean_current_A": -154.37,
+   "mean_d_V": -5.955,
+   "median_d_V": -6.098,
+   "share_beyond_20V": 0.007271
+  },
+  {
+   "current_bin_A": "[-100, -50)",
+   "rows": 3104880,
+   "mean_current_A": -79.43,
+   "mean_d_V": -5.858,
+   "median_d_V": -5.998,
+   "share_beyond_20V": 0.006541
+  },
+  {
+   "current_bin_A": "[-50, -10)",
+   "rows": 2907279,
+   "mean_current_A": -25.83,
+   "mean_d_V": -5.667,
+   "median_d_V": -5.798,
+   "share_beyond_20V": 0.004432
+  },
+  {
+   "current_bin_A": "[-10, -1)",
+   "rows": 3633162,
+   "mean_current_A": -3.53,
+   "mean_d_V": -5.551,
+   "median_d_V": -5.548,
+   "share_beyond_20V": 0.001244
+  },
+  {
+   "current_bin_A": "[-1, 1)",
+   "rows": 155306290,
+   "mean_current_A": 0.0,
+   "mean_d_V": -5.273,
+   "median_d_V": -5.298,
+   "share_beyond_20V": 0.000184
+  },
+  {
+   "current_bin_A": "[1, 10)",
+   "rows": 7517532,
+   "mean_current_A": 4.51,
+   "mean_d_V": -5.476,
+   "median_d_V": -5.453,
+   "share_beyond_20V": 0.012899
+  },
+  {
+   "current_bin_A": "[10, 50)",
+   "rows": 5501296,
+   "mean_current_A": 21.86,
+   "mean_d_V": -5.147,
+   "median_d_V": -5.303,
+   "share_beyond_20V": 0.006106
+  },
+  {
+   "current_bin_A": "[50, 100)",
+   "rows": 1027398,
+   "mean_current_A": 69.61,
+   "mean_d_V": -5.143,
+   "median_d_V": -5.203,
+   "share_beyond_20V": 0.01656
+  },
+  {
+   "current_bin_A": "[100, 200)",
+   "rows": 2387120,
+   "mean_current_A": 156.34,
+   "mean_d_V": -5.096,
+   "median_d_V": -4.798,
+   "share_beyond_20V": 0.008235
+  },
+  {
+   "current_bin_A": "[200, 400)",
+   "rows": 7008503,
+   "mean_current_A": 289.13,
+   "mean_d_V": -4.873,
+   "median_d_V": -4.498,
+   "share_beyond_20V": 0.01337
+  },
+  {
+   "current_bin_A": "[400, inf)",
+   "rows": 2991305,
+   "mean_current_A": 533.44,
+   "mean_d_V": -4.316,
+   "median_d_V": -3.748,
+   "share_beyond_20V": 0.010211
+  }
+ ],
+ "spot_check_2025": {
+  "voltage_bat_V_bsc": {
+   "copy": [
+    14445851,
+    9122248381.103912,
+    5771597097813.72
+   ],
+   "original": [
+    14445851,
+    9122248381.103912,
+    5771597097813.717
+   ],
+   "equal": true
+  },
+  "voltage_inv_V_bsc": {
+   "copy": [
+    14445851,
+    7337465154.051697,
+    4694405641214.719
+   ],
+   "original": [
+    14445851,
+    7337465154.051697,
+    4694405641214.72
+   ],
+   "equal": true
+  },
+  "current_A_bsc": {
+   "copy": [
+    14445851,
+    -9144312.263802499,
+    26902142862.465473
+   ],
+   "original": [
+    14445851,
+    -9144312.263802499,
+    26902142862.465466
+   ],
+   "equal": true
+  }
+ },
+ "copy_marker_note": "Copy fully verified against the original on 2026-12-05; loader fingerprint changed since, so 2025 was re-compared."
+}

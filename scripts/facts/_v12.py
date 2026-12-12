@@ -23,8 +23,8 @@ ENERGY = "scripts/checks/v12_energy.py -> reports/checks/v12/{}_energy.csv"
 APPLICATION = {
     "pnnl_epri": "grid-scale storage", "rise_conbat": "grid-scale storage", "cell_to_pack": "grid-scale storage",
     "brazil_star": "distributed storage", "birds_cubesat": "satellite",
-    "beijing_ev": "passenger EV", "ved": "passenger EV", "tongji_rest": "passenger EV", "tum_id3_2022": "passenger EV",
-    "stanford_ev": "passenger EV", "shenzhen_charging": "passenger EV",
+    "beijing_ev": "EV (type not disclosed)", "ved": "passenger car", "tongji_rest": "EV (type not disclosed)",
+    "tum_id3_2022": "passenger car", "stanford_ev": "passenger car", "shenzhen_charging": "EV (type not disclosed)",
 }
 APPLICATION_NOTE = {
     "brazil_star": "Off-grid household solar and battery systems, classed with aitio's off-grid systems (maintainer, 2026-10-13).",

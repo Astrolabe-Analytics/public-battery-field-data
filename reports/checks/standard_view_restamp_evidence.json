@@ -1,0 +1,31 @@
+{
+  "package": "evbattery",
+  "before_revision": "3fd9e8d42d61b55afa78319b5ea46ce5af7ad6cb",
+  "fingerprint_with_old_registry": "6a5250ce2ce7073c1a00a983de92b1778e0d7f37ecb447ce85a20a1b83bd266c",
+  "fingerprint_now": "8ff9414ba6916bb55d872972239533a43574b3c9c2bdc012d5245573c83d93fe",
+  "registry_fields_changed": [
+    "derived_outputs",
+    "license",
+    "license_note",
+    "license_source",
+    "urls"
+  ],
+  "url_keys_changed": [
+    "data_mendeley"
+  ],
+  "old": {
+    "derived_outputs": "may publish non-commercially, under the release's license",
+    "license": "CC BY-NC-SA 4.0",
+    "license_note": null,
+    "license_source": "https://doi.org/10.6084/m9.figshare.23301881"
+  },
+  "new": {
+    "derived_outputs": "may publish",
+    "license": "CC BY 4.0",
+    "license_note": "CC BY 4.0 from the Mendeley deposit doi:10.17632/mcsh4hnb8b.1; the figshare deposit doi:10.6084/m9.figshare.23301881 holds identical archives under CC BY-NC-SA 4.0 (hashes: reports/checks/evbattery_deposit_hashes.json)",
+    "license_source": "https://doi.org/10.17632/mcsh4hnb8b.1"
+  },
+  "results": {
+    "restamped": 464
+  }
+}

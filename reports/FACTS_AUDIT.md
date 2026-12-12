@@ -15,6 +15,7 @@ Each cell gives the status of the corresponding value in `fielddata/package_fact
 | cell_to_pack | derived | stated | measured | measured | not_in_release | measured | measured | derived | not_in_release | measured | measured | measured | stated | stated |
 | changan | derived | stated | measured | derived | not_in_release | measured | derived | derived | derived | not_in_release | measured | measured | stated | stated |
 | cloverleaf | derived | derived | measured | not_in_release | not_in_release | not_in_release | derived | derived | measured | not_in_release | measured | measured | stated | stated |
+| cornejo_stabl | derived | stated | measured | derived | not_in_release | measured | not_in_release | derived | measured | not_in_release | measured | measured | stated | stated |
 | deng | derived | stated | measured | derived | not_in_release | not_in_release | derived | derived | measured | not_in_release | measured | measured | stated | stated |
 | evbattery | derived | derived | measured | not_in_release | not_in_release | not_in_release | not_in_release | derived | not_in_release | measured | measured | measured | stated | stated |
 | fei_bus | derived | not_in_release | measured | not_in_release | not_in_release | not_in_release | not_in_release | derived | not_in_release | not_in_release | measured | measured | stated | stated |

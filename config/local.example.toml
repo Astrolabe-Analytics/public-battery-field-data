@@ -1,1 +1,5 @@
 data_root = "PATH_TO_PUBLIC_BATTERY_DATA_HOLDINGS"
+
+# Optional local guard for processed.preferred_frames. Public default is false.
+# Large releases without a usable verified copy then stop instead of reading originals.
+require_verified_copy_for_large = false

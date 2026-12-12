@@ -1,0 +1,151 @@
+dataset: cornejo_stabl
+subset: ""
+read: "2026-12-07. Publisher v0.1.0 README, measurement-loading and reference code, Zenodo record, complete arXiv:2609.04487v1 PDF including supplementary material, and all released measurement tables through the loader."
+items:
+  - item: Current sign
+    value: "Native signed average module current is discharge positive. Raw load preserves it. standard() negates it to charge positive. RMS current is unsigned."
+    status: Agree
+    source: "yuasa/src/model.jl: cell_dataset, module_dataset and cell_dataset_osci negate native current; paper pp. 15-16, equations 4 and 6."
+    release_value: "Native discharge positive, standard module current charge positive."
+    paper_value: "Model cumulative charge increases with positive current."
+    claims: []
+  - item: Current units
+    value: "A for module average, RMS and derating-current channels. MEAS1 is the independent P1M9 reference current. MEAS3 meaning is not established."
+    status: Agree
+    source: "Paper p. 3 and Figure 1 p. 4; yuasa/src/model.jl: _assemble_uy and cell_dataset_osci."
+    release_value: "Module current in A, reference current in MEAS1."
+    paper_value: "Module and probe current, amperes."
+    claims: []
+  - item: Voltage units
+    value: "V for logical-cell and module voltages, without numeric scaling."
+    status: Agree
+    source: "Paper Figure 1 p. 4; yuasa/src/model.jl: fit_zscore, cell_dataset and module_dataset."
+    release_value: "Cell and module voltage in V."
+    paper_value: "Cell and module voltage axes in V."
+    claims: []
+  - item: Sampling interval
+    value: "Raw table median steps: cell voltage 10 s, cell SOC 30 s, module voltage/average current/RMS current 2 s, temperature 15 s, derating 10 s. Cadence is irregular, not a resampled grid."
+    status: Agree
+    source: "scripts/facts/cornejo_stabl.py -> recordings.csv and channels.csv; paper p. 3 and Figure S3 p. 28."
+    release_value: "Measured raw medians 10 s voltage, 2 s module V/I and 15 s temperature."
+    paper_value: "Nominal 10 s cell voltage, 1 s module V/I, 15 s temperature. Figure S3 observed medians 10/2/15 s and missing telemetry."
+    claims: []
+  - item: Timestamps and time zone
+    value: "Cycling _time has explicit UTC offsets. Reference timestamp_utc has naive publisher datetime values, interpreted as UTC by its name. No local-zone conversion."
+    status: Measured
+    source: "Released cycling _time and reference timestamp_utc columns; scripts/facts/cornejo_stabl.py -> recordings.csv."
+    release_value: "Raw cycling envelope 2025-12-10 13:57:00 to 2025-12-11 02:37:20 UTC. Reference logs 2026-01-31 to 2026-02-02."
+    paper_value: ""
+    claims: []
+  - item: Channel order and indexing
+    value: "cell_voltage_<phase>_<module>_1_<cell>: phase 1-3, module 1-9, fixed board 1, cell 1-12. Publisher columns are lexicographic. cells() supplies a numeric map."
+    status: Agree
+    source: "yuasa/src/model.jl: cell_dataset; yuasa/scripts/main.jl: cell_ids; scripts/facts/cornejo_stabl.py -> cell_map.csv."
+    release_value: "324 logical-cell voltage channels across 27 modules."
+    paper_value: "Paper p. 3: 27 modules with 12 logical cells each."
+    claims: []
+  - item: Temperature channels and units
+    value: "27 module sensor channels battery_sensor_temperature_<phase>_<module>_1, degrees C. Not individual cell temperatures."
+    status: Agree
+    source: "yuasa/src/model.jl: _temperature and cell_dataset; paper p. 3, Figure S2 p. 27; channels.csv."
+    release_value: "One sensor temperature per module, degrees C."
+    paper_value: "Module temperature in degrees C."
+    claims: []
+  - item: SOC source
+    value: "324 onboard cell_state_of_charge channels. These are BMS telemetry estimates, not direct SOC measurements or the fitted SOC trajectories of the paper. Exact onboard estimator not specified."
+    status: Stated
+    source: "Paper p. 3 describes onboard BMS SOC; yuasa/src/model.jl: load_dataset maps cell_soc.csv but cell_dataset fits from voltage/current/temperature."
+    release_value: "Onboard cell_state_of_charge telemetry, 324 channels, profiled as raw values in channels.csv."
+    paper_value: "Onboard BMS SOC controls module load sharing. Fitted SOC is a separate model estimate."
+    claims: []
+  - item: Pack-voltage meaning
+    value: "27 measured module terminal voltages, not a fixed DC pack voltage. The MMC switches modules independently in three phases. No whole-system pack-voltage channel is constructed."
+    status: Agree
+    source: "Paper p. 3 MMC description; yuasa/src/model.jl: module_dataset."
+    release_value: "module_voltage_<phase>_<module>."
+    paper_value: "Module terminal voltage, independently switched modules."
+    claims: []
+  - item: Missing-value placeholders
+    value: "No numeric sentinel convention documented. Raw blanks become NaN. Derating and reference tables contain missing samples. clean=True masks nothing and drops no rows."
+    status: Measured
+    source: "Publisher README and yuasa/src/model.jl; scripts/facts/cornejo_stabl.py -> channels.csv, recordings.csv."
+    release_value: "Per-channel raw missing and zero counts are saved. Unusual measurements remain unchanged."
+    paper_value: "Paper p. 16 interpolates missing current/temperature for modeling and skips voltage corrections when missing."
+    claims: []
+  - item: Chemistry
+    value: "LMO/graphite, GS Yuasa LEV50N. Stated, not inferred from voltage."
+    status: Stated
+    source: "Paper p. 3, Battery system and dataset."
+    release_value: "LEV50N case study identified by yuasa workspace and README."
+    paper_value: "Prismatic LMO/graphite LEV50N cells."
+    claims: []
+  - item: Pack configuration (series x parallel)
+    value: "One MMC system, three phases of nine modules. Each module is 12S2P physical cells. Total 324 logical channels and 648 physical cells. Not one fixed 324S pack."
+    status: Agree
+    source: "Paper p. 3; scripts/facts/cornejo_stabl.py -> cell_map.csv, facts.json; ledger C1."
+    release_value: "Measured 27 modules x 12 logical channels, with stated 2P multiplicity."
+    paper_value: "27 modules, 12 logical series cells per module, two physical cells per logical cell."
+    claims: []
+  - item: Nominal pack voltage
+    value: "Not stated. No fixed whole-system series pack. No nominal module voltage calculated because the permitted LFP/NMC-class convention does not apply to stated LMO."
+    status: Unknown
+    source: "Reviewed paper p. 3 and pp. 14-20, publisher README and yuasa/src/model.jl; reports/pack_specs_all.md convention."
+    release_value: "Module terminal-voltage time series, not a nominal rating."
+    paper_value: "No nominal system or module voltage rating stated."
+    claims: []
+  - item: Capacity
+    value: "Stated nominal 100 Ah per logical cell/module, made from two rated 50 Ah physical cells in parallel. No whole-system Ah or kWh rating stated. Fitted degraded capacities are not nominal ratings."
+    status: Stated
+    source: "Paper p. 3 and p. 19, Qnom = 100 Ah per logical cell."
+    release_value: "Reference/model capacity estimates are not substituted for nominal ratings."
+    paper_value: "50 Ah per LEV50N physical cell and 100 Ah per logical cell/module."
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: "One STABL research BESS. Modules and later phase-P3 reference recordings are not additional systems. No identified overlap with an admitted release. Replacement/repair does not add a unit or extra cells."
+    status: Stated
+    source: "Paper pp. 3, 9 and 14; yuasa/scripts/reference.jl; fielddata/counting.py and docs/DECISIONS.md."
+    release_value: "One system, phase/module/cell identifiers mapped by cell_map.csv."
+    paper_value: "One prototype, later reference experiment covers phase P3."
+    claims: []
+  - item: Window and snippet structure
+    value: "12.672222222 raw system-hours in the cycling telemetry envelope, including gaps. Paper fits a narrower 12.5 h window. Oscilloscope spans 16.494505556 h but is reference only. Two later reference logs span 19.551108056 and 20.056659444 h and are excluded from field counts."
+    status: Agree
+    source: "scripts/facts/cornejo_stabl.py -> recordings.csv; yuasa/scripts/main.jl selects 2025-12-10 14:00:20 to 2025-12-11 02:30:20; paper pp. 3, 9."
+    release_value: "Full raw telemetry envelope and independent auxiliary recordings."
+    paper_value: "12.5 h model-fit window and a later dedicated low-power reference measurement."
+    claims: []
+  - item: Label definitions and provenance
+    value: "Two paper-reported faults in one system: P1M6C1 and P3M5C12, traced to busbar contacts. Count once per faulty logical-cell contact under F1, not once per constituent physical cell. No machine-readable fault labels or onset times. Synthetic Figure S7 sensor faults excluded."
+    status: Stated
+    source: "Paper pp. 1, 3, 9 and 14 Discussion, Figure S7 p. 30; scripts/facts/cornejo_stabl.py -> faults.csv."
+    release_value: "No fault-label column. Fault identities are sourced to the paper."
+    paper_value: "Two faulty cells, both faults traced to busbar contacts and subsequently fixed."
+    claims: []
+  - item: Labels
+    value: >-
+      Code to meaning: no label codes in the release. Unit: none released. Basis (Stated, paper pp. 3 and 14): two faults in one system, at logical cells P1M6C1 and P3M5C12, traced to busbar contacts. How they were found is Not stated.
+    status: Stated
+    source: >-
+      Paper pp. 3 and 14 (Discussion); scripts/facts/cornejo_stabl.py -> faults.csv; Label definitions and provenance item of this card.
+    release_value: >-
+      Code to meaning: no label codes in the release. Unit: none released.
+    paper_value: >-
+      Basis (Stated, paper pp. 3 and 14): two faults in one system, at logical cells P1M6C1 and P3M5C12, traced to busbar contacts. How they were found is Not stated.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: "Raw loader does not apply the author's interpolation, model fits, rest selection or OCV averaging. Dedicated reference OCV and exported JSONs are derived products. Paper says P3M5 busbar contact was fixed, while reference.jl and validation.jl say its cell was replaced."
+    status: Conflict
+    source: "Paper pp. 9, 14 and 16; yuasa/src/model.jl, yuasa/src/ocv.jl, yuasa/scripts/reference.jl and validation.jl."
+    release_value: "Author code describes P3M5C12 replacement between experiments. Original telemetry and auxiliary products retained separately."
+    paper_value: "Busbar contacts were fixed. Model preprocessing interpolates current and temperature, not voltage."
+    claims: []

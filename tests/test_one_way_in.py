@@ -6,6 +6,10 @@ only exceptions. If this test fails, move the reading into the package loader an
 """
 import json
 import re
+import io
+import tokenize
+import pandas as pd
+import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +30,11 @@ ALLOWED = {
     # the data root only to locate converted Tongji inputs for checksum verification.
     "scripts/checks/layer2_changan_7zip.py": {"libarchive"},
     "scripts/checks/layer2_failed_releases.py": {"data_root("},
+    "scripts/checks/parquet_five_releases.py": {"data_root("},  # verified sort-cache location; released rows come through loaders
+    "scripts/checks/recertify_stale_copies.py": {"data_root("},
+    # Row 38 maintainer script (2026-12-09): repacks EVBattery and Zhang verified copies and checks the repacked Parquet
+    # files against the old parts; it reads verified copies, and every released value still comes through the loaders
+    "scripts/checks/row38_recheck.py": {"pyarrow.parquet"},  # quarantine/cache locations and integrity checks, not independent parsing
 }
 
 
@@ -37,10 +46,74 @@ def _sources():
         yield path.relative_to(ROOT).as_posix(), "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
 
 
+def code_without_prose(text):
+    """Blank comments and standalone string expressions, preserving executable strings and line numbers."""
+    lines = [list(line) for line in text.splitlines()]
+    tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    for i, token in enumerate(tokens):
+        prose = token.type == tokenize.COMMENT
+        if token.type == tokenize.STRING:
+            before = tokens[i - 1].type if i else tokenize.NEWLINE
+            after = tokens[i + 1].type
+            prose = before in (tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT) and after in (
+                tokenize.NEWLINE, tokenize.NL, tokenize.ENDMARKER)
+        if prose:
+            (r0, c0), (r1, c1) = token.start, token.end
+            for row in range(r0, r1 + 1):
+                start = c0 if row == r0 else 0
+                end = c1 if row == r1 else len(lines[row - 1])
+                lines[row - 1][start:end] = " " * (end - start)
+    return "\n".join("".join(line) for line in lines)
+
+
+def test_scan_ignores_docstrings_and_comments_but_not_reads():
+    text = ('"""libarchive documentation.\npyarrow.parquet is described here."""\n'
+            'def example():\n    """data_root() prose."""\n'
+            '    # read_pickle("file") is mentioned, not called.\n'
+            '    import pyarrow.parquet as pq\n'
+            '    reader = "libarchive"\n'
+            '    return pq.ParquetFile("copy.parquet").read()\n')
+    code = code_without_prose(text)
+    assert code.splitlines()[5].strip() == "import pyarrow.parquet as pq"
+    assert [m.group() for m in DIRECT.finditer(code)] == ["pyarrow.parquet", "libarchive"]
+
+
+def test_cao_validation_uses_verified_reader_without_changing_measurements(monkeypatch):
+    from scripts.checks.validation import cao_validation as validation
+    frame = pd.DataFrame({"pack_current": [3.] * 60, "soc": list(range(60)),
+                          "temperature": [20.] * 60, "cell_v_001": [3.2] * 60})
+    manifest = {"parts": [{"columns": list(frame)}]}
+    calls = []
+    monkeypatch.setattr(validation.processed, "ready_manifest",
+                        lambda package, unit: calls.append((package, unit)) or manifest)
+    def read(package, unit, **kwargs):
+        assert kwargs["manifest"] is manifest
+        assert kwargs["columns"] == list(frame)
+        yield frame.iloc[:31]
+        yield frame.iloc[31:]
+    monkeypatch.setattr(validation.processed, "iter_load", read)
+    result = validation.unit_row("QAS:1")
+    assert calls == [("cao", "QAS:1")]
+    assert result == validation.measure("QAS:1", frame, ["cell_v_001"])
+    assert (result["rows"], result["blocks_agree"], result["blocks_disagree"]) == (60, 1, 0)
+    assert (result["chg_sumI_A_rows"], result["chg_dsoc_pct"]) == (177, 59)
+    assert (result["v_min"], result["v_max"], result["cur_ge900"]) == (3.2, 3.2, 0)
+
+
+def test_cao_validation_rejects_unverified_copy(monkeypatch):
+    from fielddata.processed import StaleProcessed
+    from scripts.checks.validation import cao_validation as validation
+    def reject(package, unit):
+        raise StaleProcessed("copy lacks full column-stat verification")
+    monkeypatch.setattr(validation.processed, "ready_manifest", reject)
+    with pytest.raises(StaleProcessed, match="verification"):
+        validation.unit_row("QAS:1")
+
+
 def test_released_files_are_read_only_through_loaders():
     problems = []
     for name, text in _sources():
-        for number, line in enumerate(text.splitlines(), 1):
+        for number, line in enumerate(code_without_prose(text).splitlines(), 1):
             for match in DIRECT.finditer(line):
                 if match.group(0) not in ALLOWED.get(name, set()):
                     problems.append(f"{name}:{number}: {line.strip()[:100]}")

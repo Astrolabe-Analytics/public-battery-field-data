@@ -69,3 +69,33 @@ def load(unit=None, track=None, columns=None, clean=False):
         frame = pd.concat([pd.Series(number, index=frame.index, name="track"), frame], axis=1)
         frames.append(finish(frame, _PACKAGE, clean, 0, track=number))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"track": 0}
+QUICKSTART_PLOT = ("hv_battery_voltage", "time")
+
+# from fielddata/counting.py
+UNIT_GROSS_RULE = (lambda s: len(s), "its one vehicle, tumftm's ID1")
+UNIT_SHARED_NOTE = "Its vehicle is tumftm's ID1."
+UNIT_RULE = (lambda s: 0, "the same vehicle as tumftm ID1, already counted there: its extra signals belong to that unit")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view mapping (v1.4, 2026-12-10). Units from Data/value_definitions.csv; sign and voltage point
+# measured by scripts/checks/standard_view_evidence.py (reports/checks/standard_view_evidence/tum_id3_2022.json).
+NATIVE_CURRENT_SIGN = "charge positive (measured: positive current raises SOC in 87 of 87 drives)"
+STANDARD_MAPPING = {"hv_battery_current": ("pack_current", 1), "hv_battery_voltage": ("pack_voltage", 1),
+                    "hv_soc": ("soc", 1), "hv_temp_min": ("temp_min", 1), "hv_temp_max": ("temp_max", 1),
+                    "pack_temp_0": ("temperature", 1)}
+
+
+def standard_column(column, unit):
+    """Released cell voltages and the 18 BMS pack temperature sensors."""
+    import re
+    if match := re.fullmatch(r"cell_voltage_(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    if (match := re.fullmatch(r"pack_temp_(\d+)", column)) and int(match[1]) > 0:
+        return (f"temp_{int(match[1]):03d}", 1)
+    return None

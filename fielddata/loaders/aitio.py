@@ -115,3 +115,32 @@ def standard(unit, **kwargs):
     """Common view with charge-positive current; no SOC or cell voltage is invented."""
     from fielddata._standard import standard as view
     return view(_PACKAGE, unit, **kwargs)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "pack-only"
+NATIVE_CURRENT_SIGN = "charge negative"
+STANDARD_MAPPING = {"current_A": ("pack_current", -1), "voltage_V": ("pack_voltage", 1),
+                    "temperature_degC": ("temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "0", "clean": True}
+QUICKSTART_PLOT = ("voltage_V", None)
+
+# from fielddata/fetch.py
+FETCH_NOTE = "2.9 GB, slow host (Oxford ORA), allow ~15 min. Each file prints when it is done."
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one battery per .npz file")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_time(raw, name):
+    if not isinstance(raw.index, pd.DatetimeIndex):
+        return None
+    return {"time": raw.index}, {"time_s"}, "raw loader DatetimeIndex"
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_source_names(package, directory):
+    return [*ZIPS, "meta_data.csv"]

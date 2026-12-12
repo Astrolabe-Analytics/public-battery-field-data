@@ -1,0 +1,244 @@
+﻿# Validation source for the bilfinger2025 (Cupra_Born) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0. Related release (same group, same 5 vehicles):
+# bilfinger2026 (fielddata/loaders/bilfinger2026_SCHEMA.md). Code: https://github.com/TUMFTM/nature_soh.
+# Check outputs: reports/checks/validation/bilfinger2025_stage2c.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger2025_stage2c.py; fresh read of every Cupra_Born vehicle file and a fresh
+# comparison against each vehicle's bilfinger2026 file) plus the existing committed screen in
+# reports/checks/v12/bilfinger2025_screen.md/.csv and reports/candidates/bilfinger2025/NOTES.md, docs/DECISIONS.md
+# (O3), and fielddata/package_facts.csv data_card_* rows (scripts/facts/data_cards.py, 17 units measured, 5 of them
+# Cupra_Born).
+dataset: bilfinger2025
+subset: Cupra_Born
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is never negative in any of the 5 Cupra_Born files (all are full AC charges). The
+      committed card measured 100% of 1,200 ten-minute steps agreeing with charge positive against the SOC change.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", I); fielddata/package_facts.csv
+      (bilfinger2025,data_card_pack_current, Cupra_Born row); scripts/facts/data_cards.py SIGN_INFO["bilfinger2025"].
+    release_value: 'Native: charge positive. `I` is never negative in any of the 5 Cupra_Born files (all are full AC
+      charges). The committed card measured 100% of 1,200 ten-minute steps agreeing with charge positive against the
+      SOC change.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any charge/discharge split for the Cupra Born vehicles (all 5 files are charges only).'
+  - item: Current units
+    value: Amperes, stated (column `I`).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Amperes, stated (column `I`).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on Cupra_Born files.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell-voltage threshold or spread statistic for the Cupra Born vehicles.'
+  - item: Sampling interval
+    value: >-
+      Not stated by the paper for this release. Measured (committed card): median 2.02 s, p10 2.006 s, p90 2.05 s
+      across the 5 Cupra_Born files, a tighter spread than the VW_ID3 card (2.22 to 3.055 s), consistent with all 5
+      Cupra files being the same acquisition setup and charge protocol.
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_sampling_interval_s, Cupra_Born row).
+    release_value: 'Not stated by the paper for this release. Measured (committed card): median 2.02 s, p10 2.006 s,
+      p90 2.05 s across the 5 Cupra_Born files, a tighter spread than the VW_ID3 card (2.22 to 3.055 s), consistent
+      with all 5 Cupra files being the same acquisition setup and charge protocol.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any duration-based statistic computed per row rather than per elapsed time for a Cupra_Born
+        file.'
+  - item: Timestamps and time zone
+    value: >-
+      Calendar `date` column in every Cupra_Born file (data_card_timestamps "absolute"). Time zone is not stated by
+      the authors. This stage's fresh comparison against each vehicle's bilfinger2026 file used these dates only to
+      confirm the two releases' charges are about 17 months apart (bilfinger2026 November to December 2022;
+      bilfinger2025 April 2024); the comparison does not depend on which time zone the dates are in.
+    status: Unknown
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", date, "Time zone not stated.");
+      reports/checks/validation/bilfinger2025_stage2c.csv and .md (this stage).
+    release_value: Calendar `date` column in every Cupra_Born file (data_card_timestamps "absolute"). Time zone is not
+      stated by the authors. This stage's fresh comparison against each vehicle's bilfinger2026 file used these dates
+      only to confirm the two releases' charges are about 17 months apart (bilfinger2026 November to December 2022;
+      bilfinger2025 April 2024); the comparison does not depend on which time zone the dates are in.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that compares Cupra Born calendar dates against another release''s local time.'
+  - item: Channel order and indexing
+    value: >-
+      108 cell-voltage channels per file, numbered cell_voltage_1 through cell_voltage_108, one column per parallel
+      pair (108s2p). Confirmed by this stage's fresh read of all 5 released Cupra_Born files (108 channels in every
+      one).
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", cell_voltage_N); arXiv 2508.15517v1
+      p. 20, Table 1 (Cupra Born "108s2p (216 cells)"); reports/checks/validation/bilfinger2025_stage2c.csv (this
+      stage, cell_voltage_channels = 108 for every Cupra_Born unit).
+    release_value: 108 cell-voltage channels per file, numbered cell_voltage_1 through cell_voltage_108, one column
+      per parallel pair (108s2p). Confirmed by this stage's fresh read of all 5 released Cupra_Born files (108 channels
+      in every one).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-channel Cupra Born finding (one channel is one parallel pair, not one physical cell).'
+  - item: Temperature channels and units
+    value: 19 probes (data_card_temperature), 100% filled, degrees Celsius by column naming convention.
+    status: Agree
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", temperatures row); fielddata/package_facts.csv (bilfinger2025,data_card_temperature, Cupra_Born row).
+    release_value: 19 probes (data_card_temperature), 100% filled, degrees Celsius by column naming convention.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Cupra Born temperature-based threshold.'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, present in every Cupra_Born file (data_card_soc 100% filled, 0% out of range).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", SOC); fielddata/package_facts.csv (bilfinger2025,data_card_soc, Cupra_Born row).
+    release_value: BMS-estimated SOC in percent, present in every Cupra_Born file (data_card_soc 100% filled, 0% out
+      of range).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any SOC-based rest/charge/discharge segmentation (data_card_pack_current rest/charge/discharge
+        shares 0/100/0% for Cupra_Born, i.e. every measured row is a charge).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Cupra_Born card.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", U); fielddata/package_facts.csv (bilfinger2025,data_card_pack_current, Cupra_Born row).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Cupra_Born card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Cupra Born pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented for
+      this release" (loader docstring). This stage's fresh read of all 5 Cupra_Born files found no column-count or
+      channel-count irregularity (108 cell-voltage channels in every file, 139 total columns in 4 of 5 files).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; reports/checks/validation/bilfinger2025_stage2c.csv (this stage).
+    release_value: 'None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented
+      for this release" (loader docstring). This stage''s fresh read of all 5 Cupra_Born files found no column-count
+      or channel-count irregularity (108 cell-voltage channels in every file, 139 total columns in 4 of 5 files).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether any Cupra_Born value should be masked before a fault-coding rule is applied (none are,
+        in this release).'
+  - item: Chemistry
+    value: NMC532, stated.
+    status: Stated
+    source: "arXiv 2508.15517v1, p. 20, Table 1 (Cupra Born NMC532); fielddata/package_facts.csv (bilfinger2025,chemistry)."
+    release_value: NMC532, stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to Cupra Born cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: 108 series positions x 2 parallel (108s2p), 216 physical cells per vehicle, stated.
+    status: Agree
+    source: "arXiv 2508.15517v1, p. 20, Table 1; fielddata/loaders/bilfinger2025_SCHEMA.md; reports/checks/validation/bilfinger2025_stage2c.csv (this stage, 108 channels confirmed on every Cupra_Born file)."
+    release_value: 108 series positions x 2 parallel (108s2p), 216 physical cells per vehicle, stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Physical-cell counts for the 5 Cupra Born vehicles (all already counted once each under bilfinger2026;
+        fielddata/package_facts.csv cells_liion note).'
+  - item: Nominal pack voltage
+    value: 'Computed: 108 x 3.6 V = 388.8 V, using stated NMC532 chemistry and 108S2P topology. The operating voltage range is not a nominal rating.'
+    status: Computed
+    source: https://arxiv.org/html/2508.15517v1, Table 1 p. 20 and footnote e (Cupra shares VW specifications), Methods, Vehicles under test.
+    release_value: 'Computed: 108 x 3.6 V = 388.8 V, using stated NMC532 chemistry and 108S2P topology. The operating voltage range is not a nominal rating.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 62 kWh gross and 58 kWh net, stated for each Cupra Born. The table's 145 Ah is based on measurement data, not a maker Ah rating.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Table 1 p. 20, gross/net energy and footnotes d and e; fielddata/loaders/bilfinger2026_SCHEMA.md, shared pack.
+    release_value: 62 kWh gross and 58 kWh net, stated for each Cupra Born. The table's 145 Ah is based on measurement data, not a maker Ah rating.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      5 vehicles (licence-plate numbers 204, 213, 288, 349, 397), all already counted under bilfinger2026 by the
+      same plate numbers; bilfinger2025 adds 0 new units for this card. This stage freshly confirmed, for all 5
+      plates, that the bilfinger2025 and bilfinger2026 charges are distinct, non-duplicated recordings: non-
+      overlapping dates about 17 months apart (bilfinger2026 2022-11 to 2022-12; bilfinger2025 2024-04) and no
+      shared 200-sample voltage run between the two files for any of the 5 vehicles. A fault-paper control count
+      that uses these vehicles must count once per vehicle identity (the rule already applied to MEB controls,
+      reviews/newdata/final/CONTROL_VEHICLES_REVIEW.md), not once per release file, or the 5 Cupra Born controls
+      would be double-counted across bilfinger2025 and bilfinger2026.
+    status: Agree
+    source: >-
+      fielddata/loaders/_bilfinger.py (vehicle() naming, licence-plate matching); fielddata/counting.py
+      (BILFINGER_HELD, bilfinger2025 RULES row); docs/DECISIONS.md (O3); reports/checks/v12/bilfinger2025_screen.md
+      ("Are the vehicles the ones we already hold?" table); reports/checks/validation/bilfinger2025_stage2c.csv and
+      .md (this stage, per-plate date ranges and the 200-sample voltage comparison).
+    release_value: '5 vehicles (licence-plate numbers 204, 213, 288, 349, 397), all already counted under bilfinger2026
+      by the same plate numbers; bilfinger2025 adds 0 new units for this card. This stage freshly confirmed, for all
+      5 plates, that the bilfinger2025 and bilfinger2026 charges are distinct, non-duplicated recordings: non- overlapping
+      dates about 17 months apart (bilfinger2026 2022-11 to 2022-12; bilfinger2025 2024-04) and no shared 200-sample
+      voltage run between the two files for any of the 5 vehicles. A fault-paper control count that uses these vehicles
+      must count once per vehicle identity (the rule already applied to MEB controls, reviews/newdata/final/CONTROL_VEHICLES_REVIEW.md),
+      not once per release file, or the 5 Cupra Born controls would be double-counted across bilfinger2025 and bilfinger2026.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The Cupra_Born unit count (0 new, 5 held) in any table'
+      - 'unresolved: any fault-paper control tally that counts bilfinger2025 and bilfinger2026 Cupra Born files
+        as separate vehicles.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, one file per vehicle (5 files, 5 vehicles). Rows per file: 61,902
+      (Cupra 397) to 80,921 (Cupra 204), median 72,425 (fielddata/package_facts.csv data_card_record_length). Dates
+      run 2024-04-09 to 2024-04-25 across the 5 files, each vehicle charged on its own 2-day window.
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_record_length, Cupra_Born row); reports/checks/v12/bilfinger2025_vehicles.csv; reports/checks/validation/bilfinger2025_stage2c.csv (this stage).
+    release_value: 'One continuous recording per file, no windows, one file per vehicle (5 files, 5 vehicles). Rows
+      per file: 61,902 (Cupra 397) to 80,921 (Cupra 204), median 72,425 (fielddata/package_facts.csv data_card_record_length).
+      Dates run 2024-04-09 to 2024-04-25 across the 5 files, each vehicle charged on its own 2-day window.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Cupra Born row-count or service-time figure.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for any of the 5 Cupra Born vehicles in this release.
+    status: Stated
+    source: >-
+      reports/candidates/bilfinger2025/NOTES.md ("Faults, 1, in 1 battery", the GB VW ID.3 only);
+      docs/descriptor/TABLE3_faults.md.
+    release_value: No label column and no reported fault for any of the 5 Cupra Born vehicles in this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 3''s bilfinger2025 fault count (1, not attributable to any Cupra_Born file).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an electric vehicle of model Cupra Born (five vehicles) (arXiv 2508.15517v1 p. 10 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2025), arXiv 2508.15517v1, p. 10 and p. 13 and p. 13.
+    release_value: >-
+      Stated: an electric vehicle of model Cupra Born (five vehicles) (arXiv 2508.15517v1 p. 10 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: None documented. "clean=True changes nothing" for every Cupra_Born file.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; fielddata/loaders/bilfinger2025_SCHEMA.md.
+    release_value: None documented. "clean=True changes nothing" for every Cupra_Born file.
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether Cupra_Born values should be described as raw or publisher-cleaned (raw, apart from
+        no documented cleaning being available at all).'

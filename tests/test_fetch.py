@@ -1,10 +1,12 @@
 import io
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fielddata.fetch import _checksum_for, plan_package, print_manual, resolve_files
+from fielddata import fetch as fetch_module
+from fielddata.fetch import _checksum_for, main, plan_package, print_manual, resolve_files
 from fielddata.registry import PACKAGES
 
 
@@ -79,6 +81,39 @@ class FetchPlanTests(unittest.TestCase):
     def test_reference_checksum_lookup_uses_recorded_data_path(self) -> None:
         self.assertEqual(_checksum_for("flashbattery-agv", "dataset.csv"), ("md5", "2faa82bd0c27763d4b12d4c58510a1f5"))
         self.assertIsNone(_checksum_for("flashbattery-agv", "README.adoc"))
+
+    def test_plan_without_to_stops_instead_of_falling_back_when_data_root_is_unset(self) -> None:
+        """No --to and no configured data_root must raise, never silently write under the current folder."""
+        missing = ValueError("set FIELDDATA_DATA_ROOT or define data_root in config/local.toml")
+        with patch.object(fetch_module, "data_root", side_effect=missing):
+            with self.assertRaises(ValueError):
+                plan_package("cloverleaf")
+
+    def test_main_stops_with_a_clear_error_and_writes_nothing_when_data_root_is_unset(self) -> None:
+        missing = ValueError("set FIELDDATA_DATA_ROOT or define data_root in config/local.toml")
+        with tempfile.TemporaryDirectory() as folder:
+            cwd = os.getcwd()
+            os.chdir(folder)
+            try:
+                with patch.object(fetch_module, "data_root", side_effect=missing):
+                    stderr = io.StringIO()
+                    with patch("sys.stderr", stderr):
+                        exit_code = main(["cloverleaf"])
+                self.assertEqual(exit_code, 1)
+                self.assertIn("Download failed", stderr.getvalue())
+                self.assertIn("data_root", stderr.getvalue())
+                # never a silent fallback folder (e.g. ./data) in the current working directory
+                self.assertEqual(os.listdir(folder), [])
+            finally:
+                os.chdir(cwd)
+
+    def test_listing_packages_does_not_require_a_configured_data_root(self) -> None:
+        missing = ValueError("set FIELDDATA_DATA_ROOT or define data_root in config/local.toml")
+        with patch.object(fetch_module, "data_root", side_effect=missing):
+            output = io.StringIO()
+            with patch("sys.stdout", output):
+                fetch_module.list_packages()
+        self.assertIn("cloverleaf", output.getvalue())
 
     def test_manual_plan_prints_numbered_steps_filename_and_size(self) -> None:
         output = io.StringIO()

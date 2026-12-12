@@ -1,0 +1,90 @@
+{
+  "cao": {
+    "standard": {
+      "reason": "DTI and QAS are mapped. GIS stays blocked: its 85 columns in the cell-voltage position lie between 0 and 0.075, no column has a current-like range, and the author code describes no width-90 layout (measured 2026-12-10).",
+      "evidence": "fielddata/loaders/cao_SCHEMA.md"
+    }
+  },
+  "changan": {
+    "copy": {
+      "reason": "The existing 300 full markers have unmatched older producer hashes. Recover provenance or recertify before accepting them.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "rwth-home": {
+    "copy": {
+      "reason": "The existing 21 full markers have unmatched older producer hashes. Recover provenance or recertify before accepting them.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "zhou2026": {
+    "copy": {
+      "reason": "The existing three full markers have unmatched older producer hashes. Recover provenance or recertify before accepting them.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "stanford_ev": {
+    "copy": {
+      "reason": "The existing full marker has an unmatched older producer hash. Recover provenance or recertify before accepting it.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "ku_leuven_bev": {
+    "copy": {
+      "reason": "Both existing copies lack full verification markers. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "tsukuba": {
+    "copy": {
+      "reason": "The existing copy lacks a full verification marker. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "ved": {
+    "copy": {
+      "reason": "The existing 28 copies lack full verification markers. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "shenzhen_charging": {
+    "copy": {
+      "reason": "The existing session copies lack full verification markers. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "tongji_rest": {
+    "copy": {
+      "reason": "The existing four copies lack full verification markers. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "tum_id3_2022": {
+    "copy": {
+      "reason": "The existing copy lacks a full verification marker. Full certification is still required.",
+      "evidence": "reports/checks/design_rules_state.json"
+    }
+  },
+  "cell_to_pack": {
+    "standard": {
+      "reason": "The 16 field packs are mapped. Laboratory cells and packs stay blocked because they are held but are not field units (maintainer decision 2026-10-13).",
+      "evidence": "fielddata/loaders/cell_to_pack_SCHEMA.md"
+    },
+    "copy": {
+      "reason": "No verified standard copy exists yet. The field-pack mapping is established (2026-12-10); building the copies is a separate step. Large policy is the approved original-pickle safety exception.",
+      "evidence": "fielddata/loaders/cell_to_pack_SCHEMA.md"
+    }
+  },
+  "rise_conbat": {
+    "standard": {
+      "reason": "The 29 modules with module_uuid rows (windows 8 to 11 and BESS) are mapped. The other 59 modules have telemetry only in windows 1 to 7, whose rows carry no module_uuid while positions rotate; selecting them by position and installation dates is not established.",
+      "evidence": "fielddata/loaders/rise_conbat_SCHEMA.md"
+    }
+  },
+  "li2026_evfault": {
+    "standard": {
+      "reason": "The public standard view is explicitly blocked for voltage snapshots without time, current or vehicle identifiers. Native snapshot and label loaders remain available.",
+      "evidence": "fielddata/loaders/li2026_evfault_SCHEMA.md"
+    }
+  }
+}

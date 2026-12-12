@@ -2,7 +2,7 @@
   "package": "tumftm",
   "facts": {
     "application": {
-      "value": "passenger EV",
+      "value": "passenger car",
       "basis": "derived",
       "source": "classification mapping required by the facts audit brief",
       "note": ""

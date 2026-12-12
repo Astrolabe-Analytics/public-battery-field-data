@@ -1,0 +1,333 @@
+# Validation source for the ppl data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Kyeremeh et al. (2026), IEEE Access, doi:10.1109/ACCESS.2026.3693606, cited "paper"; the released
+# BESS-Analysis annual ESS CSVs and cell-level RARD logs. ppl is not part of the Cao fault-detection paper
+# reproduced elsewhere in reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims affected" are the
+# catalog's own descriptor tables (docs/descriptor/TABLE2_packages.md, TABLE3_faults.md) and the data card text
+# (docs/DATA_CARDS.md).
+# Check outputs: scripts/checks/source_audit/tsukuba_tumftm_ppl/check_ppl_audit.py and its output; a prior candidate
+# study, reports/candidates/pnnl_epri/NOTES.md, directly concerns ppl's clock and its identity inside pnnl_epri.
+dataset: ppl
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: DC current charge positive (2022-2025 only). Not stated by the publisher. Measured (raw, 2022-2025):
+      `DCCurrent` correlates with the next-minute change of `AvgSOC` at +0.69 and with `PowerReal` at -1.00. No
+      current is released before 2022 (see Not logged items), so no sign is established for those years.
+    status: Inferred
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, "Sign convention" section; fielddata/package_facts.csv data_card_pack_current
+      note ("charge positive (100% of 846703 steps agree with charge positive, against SOC)").
+    release_value: 'Native: DC current charge positive (2022-2025 only). Not stated by the publisher. Measured (raw,
+      2022-2025): `DCCurrent` correlates with the next-minute change of `AvgSOC` at +0.69 and with `PowerReal` at -1.00.
+      No current is released before 2022 (see Not logged items), so no sign is established for those years.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ppl row (no sign-dependent figure).'
+  - item: Current units
+    value: >-
+      Amperes, assumed from the column name (`DCCurrent`) and typical BESS DC magnitudes; the publisher's CSV header
+      carries no units row (unlike cloverleaf or m5bat), and no paper passage states the unit explicitly.
+    status: Inferred
+    source: fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table.
+    release_value: Amperes, assumed from the column name (`DCCurrent`) and typical BESS DC magnitudes; the publisher's
+      CSV header carries no units row (unlike cloverleaf or m5bat), and no paper passage states the unit explicitly.
+    paper_value: unsplit
+    claims: []
+  - item: Voltage units
+    value: >-
+      Volts, assumed from the column names (`DCVoltage`, `CellVoltAvg`, `CellVoltMax`, `CellVoltMin`); the paper's
+      Section III reread distinguishes DC from cell voltage conceptually but does not restate the unit, and the CSV
+      header carries no units row.
+    status: Inferred
+    source: fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table and Standard view mapping table.
+    release_value: Volts, assumed from the column names (`DCVoltage`, `CellVoltAvg`, `CellVoltMax`, `CellVoltMin`);
+      the paper's Section III reread distinguishes DC from cell voltage conceptually but does not restate the unit,
+      and the CSV header carries no units row.
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Measured: every one of the 9 annual files (2017-2025) has a 60 s median cadence with 0 steps different from
+      60 s (raw). The paper does not state a logging interval explicitly in the held text.
+    status: Measured
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, Files table; scripts/checks/source_audit/tsukuba_tumftm_ppl/check_ppl_audit.py
+      output (check_ppl_audit_output.txt, "[1 grid] per annual file", steps != 60 s: 0 for every year);
+      fielddata/package_facts.csv data_card_sampling_interval_s (60.0).
+    release_value: 'Measured: every one of the 9 annual files (2017-2025) has a 60 s median cadence with 0 steps different
+      from 60 s (raw).'
+    paper_value: The paper does not state a logging interval explicitly in the held text.
+    claims:
+      - 'unresolved: fielddata/package_facts.csv ppl span_unit_years.'
+  - item: Timestamps and time zone
+    value: >-
+      No source states the time zone of `Timestamp`: not the paper, not the repository README, not the publisher's
+      live-feed snapshot. The previous loader tagged wall-clock values UTC without conversion. load() now localizes
+      the released clock to fixed UTC-5 (US Eastern Standard Time, no daylight saving), then converts it to UTC. Measured
+      evidence instead points to US Eastern time: every file keeps a complete one-minute grid through the spring and
+      fall DST transition hours with no duplicate or missing stamp (consistent with a fixed-offset clock, not an
+      offset that jumps, or with resampling); PV-smoothing operating hours centre near 12.6 h, close to Eastern
+      local solar noon and far from UTC solar noon. The strongest confirmation comes from a separate candidate study:
+      aligning pnnl_epri's EPRI_NMC2 system (which is this same ppl installation under another release, see Unit
+      identity) against ppl's clock places EPRI_NMC2's hour 0 at 2016-12-31 19:00 on ppl's clock, which is 2017-01-01
+      00:00 UTC only if ppl's clock is UTC-5 (US Eastern Standard Time, fixed, no daylight saving). This means the
+      previous loader's UTC tag on unshifted wall-clock values was incorrect. The corrected standard view preserves
+      the UTC-aware output, and all other released fields remain unchanged. The source clock is still inferred,
+      not author-stated, so this release-versus-paper Conflict row is retained.
+    status: Conflict
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, "Time stamps" section; check_ppl_audit_output.txt ("[1 grid]" DST-day row
+      counts, "[2b]" PV-smoothing hour-of-day); reports/candidates/pnnl_epri/NOTES.md, "Overlap with ppl and m5bat"
+      ("its clock is consistent with US Eastern Standard Time, as ppl_SCHEMA.md suspected").
+    release_value: 'No source states the time zone of `Timestamp`: not the paper, not the repository README, not the
+      publisher''s live-feed snapshot. The previous loader tagged wall-clock values UTC without conversion. load()
+      now localizes the released clock to fixed UTC-5 with no daylight saving, then converts it to UTC. Measured
+      evidence instead points to US Eastern time: every file keeps a complete one-minute grid through the spring and
+      fall DST transition hours with no duplicate or missing stamp (consistent with a fixed-offset clock, not an offset
+      that jumps, or with resampling); PV-smoothing operating hours centre near 12.6 h, close to Eastern local solar
+      noon and far from UTC solar noon. The strongest confirmation comes from a separate candidate study: aligning pnnl_epri''s
+      EPRI_NMC2 system (which is this same ppl installation under another release, see Unit identity) against ppl''s
+      clock places EPRI_NMC2''s hour 0 at 2016-12-31 19:00 on ppl''s clock, which is 2017-01-01 00:00 UTC only if ppl''s
+      clock is UTC-5 (US Eastern Standard Time, fixed, no daylight saving). The previous unshifted UTC tag was
+      incorrect. The corrected standard view preserves UTC-aware output. Other released fields are unchanged,
+      and the source clock remains inferred rather than author-stated.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every ppl time-of-day statement (the paper''s own description of reference tests discharging
+        "after sunset", Section VII) and docs/DATA_CARDS.md''s ppl card, which should not present the loader''s
+        UTC tag as established.'
+  - item: Channel order and indexing
+    value: >-
+      No per-cell voltage channel in the annual ESS files: `CellVoltAvg`, `CellVoltMax`, `CellVoltMin` (2017-2021
+      only) are pack-level statistics across the 4,760 cells, not individual channels. The separate, unread-by-default
+      cell-level RARD logs (`cell_level_preview`) do carry all 4,760 individual cell voltages (238 per rack row,
+      20 racks), confirmed on two checked days (15 Jul 2018, 15 Jan 2025); `load()` does not read them.
+    status: Stated
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table and "Cell-level share (not read by load())" section;
+      fielddata/package_facts.csv ppl cell_channels_measured (4,760, from the RARD logs, not the annual CSVs).
+    release_value: 'No per-cell voltage channel in the annual ESS files: `CellVoltAvg`, `CellVoltMax`, `CellVoltMin`
+      (2017-2021 only) are pack-level statistics across the 4,760 cells, not individual channels. The separate, unread-by-default
+      cell-level RARD logs (`cell_level_preview`) do carry all 4,760 individual cell voltages (238 per rack row, 20
+      racks), confirmed on two checked days (15 Jul 2018, 15 Jan 2025); `load()` does not read them.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ppl cell column (4,760 Li-ion, sourced from the cell-level
+        share, not the annual telemetry `load()` returns).'
+  - item: Temperature channels and units
+    value: >-
+      Two container temperatures throughout (`Container1.Temp`, `Container2.Temp`, degC assumed from name) plus
+      module-level highest and lowest (`ModuleTempMax`, `ModuleTempMin`) in 2017-2021 only (older schema). No unit
+      is stated by the publisher.
+    status: Stated
+    source: fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table; fielddata/package_facts.csv data_card_temperature ("2 probes plus highest and lowest").
+    release_value: Two container temperatures throughout (`Container1.Temp`, `Container2.Temp`, degC assumed from name)
+      plus module-level highest and lowest (`ModuleTempMax`, `ModuleTempMin`) in 2017-2021 only (older schema). No unit
+      is stated by the publisher.
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: >-
+      `AvgSOC`, stated as "BMS-reported state-of-charge" (paper Fig. 3). `SOH` is likewise BMS-estimated (paper
+      Section III, Fig. 2), falling to about 84% by 2023 on the BMS estimate, while paper Section VI's reference
+      performance tests (not released) give about 13% capacity loss by end of 2025: the BMS estimate and the
+      reference test diverge, a known limitation of the released SOH channel, not of the SOC item itself.
+    status: Stated
+    source: fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table (AvgSOC and SOH rows).
+    release_value: '`AvgSOC`, stated as "BMS-reported state-of-charge" (paper Fig. 3). `SOH` is likewise BMS-estimated
+      (paper Section III, Fig. 2), falling to about 84% by 2023 on the BMS estimate, while paper Section VI''s reference
+      performance tests (not released) give about 13% capacity loss by end of 2025: the BMS estimate and the reference
+      test diverge, a known limitation of the released SOH channel, not of the SOC item itself.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any ppl SOH-trend claim that treats the released BMS SOH as equal to a reference-test capacity.'
+  - item: Pack-voltage meaning
+    value: >-
+      `DCVoltage` (2022-2025 only, absent before): presumably the DC bus voltage at or near the inverter, inferred
+      from the paper's Section III distinction between DC and cell voltage; the exact measurement point (inverter DC
+      bus vs. battery terminals) is not stated. Entirely absent in the older (2017-2021) schema, which has only
+      cell-voltage statistics and no separate pack voltage.
+    status: Inferred
+    source: fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table (DCVoltage row) and Standard view mapping table.
+    release_value: '`DCVoltage` (2022-2025 only, absent before): presumably the DC bus voltage at or near the inverter,
+      inferred from the paper''s Section III distinction between DC and cell voltage; the exact measurement point (inverter
+      DC bus vs. battery terminals) is not stated. Entirely absent in the older (2017-2021) schema, which has only cell-voltage
+      statistics and no separate pack voltage.'
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      Not documented by the publisher (package_facts.csv sentinels_documented: no). Extensively measured: while the
+      system is offline, `SOH`, `CellVoltAvg` (and up to 2021 `CellVoltMax`, `CellVoltMin`, `ModuleTempMax`,
+      `ModuleTempMin`) read exactly 0, mostly together with `AvgSOC` 0 and `Running` 0; `SOH` is 0 in 13,114 to
+      313,533 rows a year. The longest runs line up exactly with outages the paper names (Section IV): the 2019
+      Arizona-fire safety outage, the December 2019 firmware upgrade, the 2021 and 2022 power-conversion outages, the
+      2024 January shutdown and the 2024 tracker-installation outage. `clean=True` masks these; zeros in `PowerReal`,
+      `DCVoltage`, `DCCurrent` and container temperatures are kept, since they can be real while idle.
+    status: Agree
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, "Outages and zero placeholders" section (outage-date cross-reference against
+      paper Section IV); fielddata/loaders/ppl.py `_ZERO_ALWAYS`, `_ZERO_WITH_CELLS`; fielddata/package_facts.csv ppl
+      sentinels_documented note.
+    release_value: 'Not documented by the publisher (package_facts.csv sentinels_documented: no). Extensively measured:
+      while the system is offline, `SOH`, `CellVoltAvg` (and up to 2021 `CellVoltMax`, `CellVoltMin`, `ModuleTempMax`,
+      `ModuleTempMin`) read exactly 0, mostly together with `AvgSOC` 0 and `Running` 0; `SOH` is 0 in 13,114 to 313,533
+      rows a year. The longest runs line up exactly with outages the paper names (Section IV): the 2019 Arizona-fire
+      safety outage, the December 2019 firmware upgrade, the 2021 and 2022 power-conversion outages, the 2024 January
+      shutdown and the 2024 tracker-installation outage. `clean=True` masks these; zeros in `PowerReal`, `DCVoltage`,
+      `DCCurrent` and container temperatures are kept, since they can be real while idle.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any ppl SOH or cell-voltage statistic computed on raw (unclean) data across an outage period.'
+  - item: Chemistry
+    value: >-
+      "Lithium-ion", stated directly (paper Section II); the cathode chemistry itself (for example NMC vs. LFP) is
+      not stated anywhere in the paper or repository.
+    status: Stated
+    source: fielddata/loaders/ppl_SCHEMA.md ("The cathode chemistry is not stated."); fielddata/package_facts.csv ppl chemistry.
+    release_value: '"Lithium-ion", stated directly (paper Section II); the cathode chemistry itself (for example NMC
+      vs. LFP) is not stated anywhere in the paper or repository.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ppl chemistry column (Li-ion, without a cathode family).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      20 racks of 17 modules of 14 cells (51.8 V, 126 Ah per module), 4,760 cells total, stated directly (paper
+      Section II, Fig. 1, Section IV). Confirmed exactly by the cell-level RARD logs: 238 cell-voltage columns per
+      rack row (17 modules x 14 cells) across 20 racks, 4,760 in total, on both checked days.
+    status: Agree
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, system description paragraph and "Cell-level share" section;
+      fielddata/package_facts.csv ppl cells_liion (4,760).
+    release_value: '20 racks of 17 modules of 14 cells (51.8 V, 126 Ah per module), 4,760 cells total, stated directly
+      (paper Section II, Fig. 1, Section IV). Confirmed exactly by the cell-level RARD logs: 238 cell-voltage columns
+      per rack row (17 modules x 14 cells) across 20 racks, 4,760 in total, on both checked days.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ppl cell column (4,760 Li-ion).'
+  - item: Nominal pack voltage
+    value: Not stated for the complete BESS or rack in the checked source notes. The stated 51.8 V is per module, not per pack/system. Cathode chemistry is not established by this release, so no generic lithium-ion per-cell nominal is introduced.
+    status: Unknown
+    source: fielddata/loaders/ppl_SCHEMA.md, system description (20 racks, 17 modules per rack, 51.8 V and 126 Ah per module); doi:10.1109/ACCESS.2026.3693606, Sections II and IV.
+    release_value: Not stated for the complete BESS or rack in the checked source notes. The stated 51.8 V is per module, not per pack/system. Cathode chemistry is not established by this release, so no generic lithium-ion per-cell nominal is introduced.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 2000 kWh (2 MWh) rated BESS energy, stated. The stated 126 Ah is per module, not assigned as the Ah rating of the whole system.
+    status: Stated
+    source: doi:10.1109/ACCESS.2026.3693606, Section II; fielddata/loaders/ppl_SCHEMA.md, system description; fielddata/package_facts.csv, ppl energy_mwh.
+    release_value: 2000 kWh (2 MWh) rated BESS energy, stated. The stated 126 Ah is per module, not assigned as the Ah rating of the whole system.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      ppl's one system (E.W. Brown BESS) is the same physical installation as pnnl_epri's `EPRI_NMC2` system.
+      Confirmed by a dedicated overlap study, not by name alone: sliding EPRI_NMC2's hourly SOC against ppl's SOC
+      finds a best alignment where, over 339,628 five-minute rows, the median absolute SOC difference is 0.0050
+      (half a percentage point) and, over 206,687 rows, the median absolute cell-voltage difference is 6.0 mV (r =
+      0.779 and 0.858, held down by outage periods where one side is blank or zero); size, chemistry, 20 racks and
+      shared authorship on the EPRI E.W. Brown work agree, and no other pnnl_epri system matches ppl nearly as well
+      (next best EPRI_LFP3, median SOC difference 0.25 at hourly r = 0.68). Decided (docs/DECISIONS.md O5): this
+      shared system is counted once, under ppl, not under pnnl_epri; pnnl_epri's totals (11 of 12 units, energy,
+      unit-years) leave EPRI_NMC2 out except for the roughly 304 days (0.832 unit-years) that predate ppl's first
+      held file, which are credited to pnnl_epri's span. pnnl_epri is marked (dagger) in
+      docs/descriptor/TABLE2_packages.md for this shared unit; ppl itself carries no dagger (it is the "home" release
+      for this system, the same convention as m5bat-pbacid for the m5bat-2023-04 Pb1 string).
+    status: Agree
+    source: >-
+      docs/DECISIONS.md O5; reports/candidates/pnnl_epri/NOTES.md, "Overlap with ppl and m5bat" section;
+      fielddata/package_facts.csv ppl units_released (1) and pnnl_epri units_released (11, "EPRI_NMC2 left out ...
+      counted once, under ppl"); docs/descriptor/TABLE2_packages.md footnote on pnnl_epri's EPRI_NMC2.
+    release_value: 'ppl''s one system (E.W. Brown BESS) is the same physical installation as pnnl_epri''s `EPRI_NMC2`
+      system. Confirmed by a dedicated overlap study, not by name alone: sliding EPRI_NMC2''s hourly SOC against ppl''s
+      SOC finds a best alignment where, over 339,628 five-minute rows, the median absolute SOC difference is 0.0050
+      (half a percentage point) and, over 206,687 rows, the median absolute cell-voltage difference is 6.0 mV (r = 0.779
+      and 0.858, held down by outage periods where one side is blank or zero); size, chemistry, 20 racks and shared
+      authorship on the EPRI E.W. Brown work agree, and no other pnnl_epri system matches ppl nearly as well (next best
+      EPRI_LFP3, median SOC difference 0.25 at hourly r = 0.68). Decided (docs/DECISIONS.md O5): this shared system
+      is counted once, under ppl, not under pnnl_epri; pnnl_epri''s totals (11 of 12 units, energy, unit-years) leave
+      EPRI_NMC2 out except for the roughly 304 days (0.832 unit-years) that predate ppl''s first held file, which are
+      credited to pnnl_epri''s span. pnnl_epri is marked (dagger) in docs/descriptor/TABLE2_packages.md for this shared
+      unit; ppl itself carries no dagger (it is the "home" release for this system, the same convention as m5bat-pbacid
+      for the m5bat-2023-04 Pb1 string).'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s totals (ppl''s one unit is not double-counted inside
+        pnnl_epri''s 12)'
+      - 'unresolved: any figure that would otherwise add ppl''s span, cells or energy on top of pnnl_epri''s EPRI_NMC2
+        numbers.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous system, not windows or snippets: 9 annual CSVs (2017-2025, one per calendar year with 2025
+      extending into February 2026), 4,339,805 rows in all, first 2017-11-01 01:00 (commissioning), last 2026-02-01
+      00:00. A separate cell-level share (110 monthly zips, 66.6 GB, December 2016 to February 2026, "sub-second cell
+      level data" per the paper's Section III) is held but is a distinct, much finer-grained dataset not read by
+      `load()`; it is not folded into the annual telemetry's row count.
+    status: Stated
+    source: >-
+      fielddata/loaders/ppl_SCHEMA.md, "Files and measured coverage" table and "Cell-level share" section;
+      fielddata/package_facts.csv ppl data_card_record_length (4,339,805.0 rows median) and files (126, which counts
+      both the 9 annual CSVs and the cell-level zips together).
+    release_value: 'One continuous system, not windows or snippets: 9 annual CSVs (2017-2025, one per calendar year
+      with 2025 extending into February 2026), 4,339,805 rows in all, first 2017-11-01 01:00 (commissioning), last 2026-02-01
+      00:00. A separate cell-level share (110 monthly zips, 66.6 GB, December 2016 to February 2026, "sub-second cell
+      level data" per the paper''s Section III) is held but is a distinct, much finer-grained dataset not read by `load()`;
+      it is not folded into the annual telemetry''s row count.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv ppl span_unit_years (8.252).'
+  - item: Label definitions and provenance
+    value: >-
+      No per-row fault or event label is released; `Fault` and `Mode` columns exist but their codes are not published
+      by the publisher. Two outage classes are described only in the paper's prose (Section VIII, not a released
+      field): planned precautionary outages, and unplanned outages from thermal management, power conversion and BMS
+      failure modes.
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md (two ppl rows, both "Reported in paper; not released as an event label");
+      fielddata/loaders/ppl_SCHEMA.md, Annual ESS columns table (Fault, Mode rows, "code meanings are not published").
+    release_value: 'No per-row fault or event label is released; `Fault` and `Mode` columns exist but their codes are
+      not published by the publisher. Two outage classes are described only in the paper''s prose (Section VIII, not
+      a released field): planned precautionary outages, and unplanned outages from thermal management, power conversion
+      and BMS failure modes.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md ppl rows (fault_onset_timestamp is no).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None stated by the publisher (sentinels_documented: no). The loader's own `clean=True` masks magnitudes above
+      1,000,000 and the outage-linked zeros described under Missing-value placeholders; this cleaning rule is our own
+      inference from the data and the paper's outage dates, not a documented publisher procedure.
+    status: Inferred
+    source: >-
+      fielddata/loaders/ppl.py `_clean_impossible_values`; fielddata/package_facts.csv ppl sentinels_documented note
+      ("not documented by the publisher").
+    release_value: 'None stated by the publisher (sentinels_documented: no). The loader''s own `clean=True` masks magnitudes
+      above 1,000,000 and the outage-linked zeros described under Missing-value placeholders; this cleaning rule is
+      our own inference from the data and the paper''s outage dates, not a documented publisher procedure.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any ppl figure computed with clean=True should note the masking is an inferred, not a publisher-stated,
+        rule.'

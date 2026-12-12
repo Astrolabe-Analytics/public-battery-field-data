@@ -101,6 +101,17 @@ def load(session=None, signal: str = "V_pack_bms", clean=False):
     return concat(frames, _PACKAGE, clean, signal=signal)
 
 
+def iter_load(session=None, signal="V_pack_bms", clean=False, chunksize=100_000):
+    """Read one selected MATLAB signal per session, yielding bounded slices for conversion."""
+    if chunksize < 1:
+        raise ValueError("chunksize must be positive")
+    names = list(_field_files()) if session is None else ([session] if isinstance(session, str) else list(session))
+    for name in names:
+        frame = load(session=name, signal=signal, clean=clean)
+        for start in range(0, len(frame), chunksize):
+            yield frame.iloc[start:start + chunksize]
+
+
 def mileage(session: str) -> int:
     """The session's Mileage_bms value as released (units not stated, likely km)."""
     value = float(_loadmat(_field_files()[session], ["Mileage_bms"])["Mileage_bms"])
@@ -122,3 +133,66 @@ def load_lab(path: str) -> pd.DataFrame:
         else:
             columns[key] = value.ravel()
     return finish(pd.DataFrame(columns), _PACKAGE, False, 0, path=path)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "session"
+STANDARD_MAPPING = {"V_pack_bms": ("pack_voltage", 1), "SOC_pack_bms": ("soc", 1),
+                    "T_pack_bms": ("temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"session": "20210921_234539", "signal": "V_pack_bms"}
+QUICKSTART_PLOT = ("V_pack_bms", "t")
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: 1, "one vehicle")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"V_cell_bms_(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    if match := re.fullmatch(r"T_module_bms_(\d+)", column):
+        return (f"temp_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_time(raw, name):
+    if "session" not in raw:
+        raise ValueError("stanford_ev: standard time needs the released session identifier")
+    start = pd.to_datetime(raw["session"].astype(str), format="%Y%m%d_%H%M%S")
+    return ({"time": start + pd.to_timedelta(raw["t"], unit="s"), "elapsed_time_s": raw["t"]}, {"t"},
+            "session filename start plus released seconds from session start; timezone not stated")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    signal = kwargs.pop("signal", "V_pack_bms")
+    return fielddata.load(package, session=sessions()["session"].tolist(), signal=signal, **kwargs)
+
+
+def standard_stream(package, unit, *, archive, chunksize, clean, signal):
+    import fielddata
+    from fielddata._standard import canonical_unit, standardize
+    if archive is not None:
+        raise ValueError("stanford_ev: specify unit, not archive")
+    name = canonical_unit(package, unit)
+    for session in sessions()["session"]:
+        raw = fielddata.load(package, session=session, signal=signal, clean=clean)
+        yield standardize(package, name, raw)
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_raw_frames(package, unit, chunksize, engine):
+    return iter_load(session=sessions()["session"].tolist(), signal="V_pack_bms", chunksize=chunksize)
+
+
+def copy_build_frames(package, unit, chunksize):
+    from fielddata.processed import raw_frames
+    return raw_frames(package, unit, chunksize=chunksize), True
+
+
+def copy_source_paths():
+    return sorted(_field_files().values())

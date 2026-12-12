@@ -1,0 +1,177 @@
+[
+  {
+    "release": "cao",
+    "result": "migrated without re-verification",
+    "copies": 473
+  },
+  {
+    "release": "bilfinger2024",
+    "result": "not previously fully verified",
+    "copies": 5
+  },
+  {
+    "release": "bilfinger2026",
+    "result": "not previously fully verified",
+    "copies": 22
+  },
+  {
+    "release": "changan",
+    "result": "not migrated",
+    "copies": 300
+  },
+  {
+    "release": "cloverleaf",
+    "result": "not previously fully verified",
+    "copies": 3
+  },
+  {
+    "release": "deng",
+    "result": "not previously fully verified",
+    "copies": 20
+  },
+  {
+    "release": "evbattery",
+    "result": "migrated without re-verification",
+    "copies": 464
+  },
+  {
+    "release": "fei_bus",
+    "result": "not migrated",
+    "copies": 4
+  },
+  {
+    "release": "flashbattery-agv",
+    "result": "not previously fully verified",
+    "copies": 10
+  },
+  {
+    "release": "ku_leuven_bev",
+    "result": "not previously fully verified",
+    "copies": 2
+  },
+  {
+    "release": "li2026",
+    "result": "not previously fully verified",
+    "copies": 90
+  },
+  {
+    "release": "m5bat-2023-04",
+    "result": "not previously fully verified",
+    "copies": 10
+  },
+  {
+    "release": "m5bat-pbacid",
+    "result": "not migrated",
+    "copies": 2
+  },
+  {
+    "release": "ppl",
+    "result": "not previously fully verified",
+    "copies": 1
+  },
+  {
+    "release": "rwth-android",
+    "result": "not previously fully verified",
+    "copies": 33
+  },
+  {
+    "release": "rwth-home",
+    "result": "not migrated",
+    "copies": 21
+  },
+  {
+    "release": "schaeffer",
+    "result": "migrated without re-verification",
+    "copies": 28
+  },
+  {
+    "release": "tsukuba",
+    "result": "not previously fully verified",
+    "copies": 1
+  },
+  {
+    "release": "tumftm",
+    "result": "not previously fully verified",
+    "copies": 7
+  },
+  {
+    "release": "xie",
+    "result": "migrated without re-verification",
+    "copies": 271
+  },
+  {
+    "release": "zhang2023",
+    "result": "migrated without re-verification",
+    "copies": 347
+  },
+  {
+    "release": "zhou2026",
+    "result": "not migrated",
+    "copies": 3
+  },
+  {
+    "release": "aitio",
+    "result": "not previously fully verified",
+    "copies": 1027
+  },
+  {
+    "release": "pnnl_epri",
+    "result": "not previously fully verified",
+    "copies": 12
+  },
+  {
+    "release": "beijing_ev",
+    "result": "not migrated",
+    "copies": 12
+  },
+  {
+    "release": "brazil_star",
+    "result": "not previously fully verified",
+    "copies": 4
+  },
+  {
+    "release": "birds_cubesat",
+    "result": "not previously fully verified",
+    "copies": 4
+  },
+  {
+    "release": "ved",
+    "result": "not previously fully verified",
+    "copies": 28
+  },
+  {
+    "release": "shenzhen_charging",
+    "result": "not previously fully verified",
+    "copies": 31449
+  },
+  {
+    "release": "tongji_rest",
+    "result": "not previously fully verified",
+    "copies": 4
+  },
+  {
+    "release": "tum_id3_2022",
+    "result": "not previously fully verified",
+    "copies": 1
+  },
+  {
+    "release": "stanford_ev",
+    "result": "not migrated",
+    "copies": 1
+  },
+  {
+    "release": "li2026_evfault",
+    "result": "migrated without re-verification",
+    "copies": 2
+  },
+  {
+    "release": "bilfinger2025",
+    "result": "migrated without re-verification",
+    "copies": 11
+  },
+  {
+    "release": "bilfinger2025",
+    "result": "not previously fully verified",
+    "copies": 6
+  }
+]

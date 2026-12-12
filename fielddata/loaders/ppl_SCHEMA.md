@@ -10,7 +10,7 @@ Native current sign: DC current is positive while charging; real AC power is pos
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
 |---|---|---|---|
-| `Timestamp` index | `time` | Keep wall-clock values, remove the raw loader's unsupported UTC label without shifting | Existing schema, Time stamps; [audit](../../reports/source_audit_2026-10-04/ppl.md), timezone checks. |
+| `Timestamp` index | `time` | Preserve UTC-aware loader index, already converted from fixed UTC-5 | Time stamps below and cross-release clock alignment in the PNNL/EPRI candidate notes. |
 | `DCVoltage` | `pack_voltage` | V unchanged, only where released | Targeted paper Section III reread distinguishes DC from cell voltage; existing annual-column table; held [round trip](../../reports/checks/standard_layers/roundtrip.csv). |
 | `DCCurrent` | `pack_current` | A unchanged, native positive charge, measured rather than author-stated | Existing schema, Sign convention; audit SOC/current check; fixed [charge period](../../reports/checks/standard_layers/charge_periods.csv). |
 | `PowerReal` | `ac_power` | kW multiplied by -1, native positive discharge becomes positive charge, not called DC power | Existing schema, Sign convention; [PPL audit check](../../scripts/checks/source_audit/tsukuba_tumftm_ppl/check_ppl_audit.py). **AUDIT-ONLY MEANING** for the AC-side designation, not independently established by the polarity check. |
@@ -22,7 +22,7 @@ Native current sign: DC current is positive while charging; real AC power is pos
 
 **AUDIT-ONLY MEANING** identifies inherited semantics not independently corroborated by a data check. Value preservation does not establish instrument location or provenance.
 
-The current sign evidence is the raw SOC/current/power cross-check described below. Earlier years have power but no DC current, so no current is reconstructed from power. Missing channels stay absent in their annual partition. No timezone or reference-test capacity is invented. The raw loader is unchanged.
+The current sign evidence is the raw SOC/current/power cross-check described below. Earlier years have power but no DC current, so no current is reconstructed from power. Missing channels stay absent in their annual partition. The clock correction below is applied by the raw loader, with no other value changes. No reference-test capacity is invented.
 
 Source files: `BESS-Analysis/ESS_2017.csv` through `BESS-Analysis/ESS_2025.csv` inside the package data directory. The loader reads these annual CSV files directly from the held data directory and does not resample or convert units.
 
@@ -31,6 +31,9 @@ The system is one 1 MW / 2 MWh LG Chem lithium-ion battery at the PPL Renewable 
 Not read by `load()`: `BESS-Analysis/Weather_2017-2025.csv` and the cell-level share in `cell_level/` (see the last section).
 
 ## Files and measured coverage
+
+These are raw CSV wall-clock spans, fixed UTC-5, before loader conversion. The
+UTC-aware spans returned by `load()` are five hours later. Counts are unchanged.
 
 | file | rows | first timestamp | last timestamp | median cadence |
 |---|---:|---|---|---:|
@@ -51,7 +54,7 @@ The PPL release changes schema after 2021. `ESS_2017.csv` through `ESS_2021.csv`
 
 | column | unit | dtype as loaded | years present | notes |
 |---|---|---|---|---|
-| Timestamp | timestamp | datetime64[ns, UTC] index in `load()` | 2017-2025 | Released as a CSV column and set as the index by `load()`. Time zone not stated; the UTC tag is the loader's label, not a source fact (see Time stamps). |
+| Timestamp | timestamp | datetime64[ns, UTC] index in `load()` | 2017-2025 | Fixed UTC-5 wall clock, localized without daylight saving and converted to UTC. The basis is inferred from clock alignment, not an author-stated zone (see Time stamps). |
 | Year | year | integer | 2017-2025 | Calendar year field from the release. |
 | Month | month number | integer | 2017-2025 | Calendar month field from the release. |
 | Day | day number | integer | 2017-2025 | Calendar day field from the release. |
@@ -88,7 +91,25 @@ Rows from November and December 2017 cover commissioning and acceptance testing;
 
 ## Time stamps
 
-No source states the time zone: not the paper, not the repository README and not the publisher's live-feed snapshot (`ESS_snapshot_20260825.json`). `load()` parses the released wall-clock values and tags them UTC; that tag has no source. The data, read through the loader (raw), point to a local clock but do not settle it. PV smoothing mode (`Mode` PSmoothing) in June and July runs from about 07:00 to 16:59 with its centre at 12.6 h, close to solar noon at the site in local standard time (12.65 h) and far from it in UTC (17.65 h); this rests on 366 minutes only. `ESS_2021.csv` ends at 2021-12-31 19:00, which is 2022-01-01 00:00 UTC if the clock is US Eastern Standard Time. Every file is a complete one-minute grid with no missing or repeated hour at the daylight-saving changes, so either the clock does not observe daylight saving or the files were resampled onto a regular grid. Long stretches change linearly from minute to minute (for example 100 % of changing `CellVoltAvg` minutes in 2017 and 85 % in 2023 lie on the straight line between their neighbours), which points to interpolation onto the grid. The paper says reference tests discharge after sunset (Section VII), but of the 30 full-power discharges from at least 85 % to at most 15 % SOC found in 2018-2025, one starts after sunset if the clock is local and none if it is UTC, so that test does not decide it.
+`load()` now interprets every annual `Timestamp` as fixed US Eastern Standard
+Time (UTC-5, `Etc/GMT+5`), with no daylight saving, and converts it to UTC. For
+example, released `2021-12-31 19:00` becomes `2022-01-01 00:00 UTC`. The standard
+view retains that UTC index as `time`, without stripping its timezone or shifting
+it a second time. Released calendar fields such as `Year`, `Hour` and `Minute`
+remain unchanged and still describe the source wall clock.
+
+This correction follows the measured cross-release alignment documented in
+`reports/candidates/pnnl_epri/NOTES.md`, "Overlap with ppl and m5bat". PNNL/EPRI's
+`EPRI_NMC2` is the same installation, and its hour zero aligns with
+`2016-12-31 19:00` in PPL, corresponding to `2017-01-01 00:00 UTC`. It is an
+inferred clock basis, not a newly found author statement. The release-versus-paper
+Conflict row remains in the validation YAML. Reproduce the full before/after
+value and timestamp check with `scripts/checks/ppl_clock_copy.py`.
+
+Historical audit evidence, using the released wall clock rather than the
+corrected UTC output:
+
+No source states the time zone: not the paper, not the repository README and not the publisher's live-feed snapshot (`ESS_snapshot_20260825.json`). The previous loader tagged wall-clock values UTC without converting them. PV smoothing mode (`Mode` PSmoothing) in June and July runs from about 07:00 to 16:59 with its centre at 12.6 h, close to solar noon at the site in local standard time (12.65 h) and far from it in UTC (17.65 h); this rests on 366 minutes only. `ESS_2021.csv` ends at 2021-12-31 19:00, which is 2022-01-01 00:00 UTC if the clock is US Eastern Standard Time. Every file is a complete one-minute grid with no missing or repeated hour at the daylight-saving changes, so either the clock does not observe daylight saving or the files were resampled onto a regular grid. Long stretches change linearly from minute to minute (for example 100 % of changing `CellVoltAvg` minutes in 2017 and 85 % in 2023 lie on the straight line between their neighbours), which points to interpolation onto the grid. The paper says reference tests discharge after sunset (Section VII), but of the 30 full-power discharges from at least 85 % to at most 15 % SOC found in 2018-2025, one starts after sunset if the clock is local and none if it is UTC, so that test does not decide it.
 
 ## Sign convention
 

@@ -1,0 +1,306 @@
+# Validation source for the cao (GIS) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Cao et al., Nature Communications 16, 1651 (2025), journal page numbers. SI: its Supplementary Information, PDF page numbers.
+# Peer review file: supplementary/Peer Review File.pdf. Code: the held author-code archive MCDL-Online-Fault-Diagnosis v1.0.0 (Function_.py, Test_.py).
+# GIS does not follow the author code's 2/N/N/3 (x/y/z/q) split used for DTI and QAS: its vin_2 width is 90, which
+# does not fit that formula for any N, so names="inferred" is undefined for GIS (fielddata/loaders/cao.py
+# _inferred_columns) and the loader always returns generic col_00.. names for it. Column identities below come from
+# notebooks/cao_in_depth.ipynb (one example vehicle plus a 41-vehicle profile), app/pages/1_Explorer.py (the
+# position split used by the explorer app), fielddata/specs.py (the plain-language description), and this stage's
+# full-fleet scan (scripts/checks/validation/cao_stage3a_gis.py; reports/checks/validation/cao_stage3a_gis.csv/.md).
+dataset: cao
+subset: GIS
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      No column is established as current for GIS. Column 89 (the only unidentified candidate besides column 0) was
+      tested as a possible accumulating signal (see Unit identity and overlaps) and found not to behave like one, so
+      it is not treated as current either; its values (8,345 to 13,513 across all 41 vehicles) are far above any
+      plausible current magnitude on a GIS-style measurement in amperes. DTI and QAS both carry current as the last
+      vin_2 column under the author code's split, but that split does not fit GIS's width.
+    status: Unknown
+    source: >-
+      fielddata/loaders/cao.py _inferred_columns (raises for widths outside 2+N+N+3, so GIS has no inferred
+      current_A column); scripts/facts/data_cards.py SIGN_INFO["cao"] and sign_convention() (the data card's
+      existing "Current channel and sign are not established for GIS" line); reports/checks/validation/cao_stage3a_gis.csv/.md (this stage).
+    release_value: No column is established as current for GIS. Column 89 (the only unidentified candidate besides column
+      0) was tested as a possible accumulating signal (see Unit identity and overlaps) and found not to behave like
+      one, so it is not treated as current either; its values (8,345 to 13,513 across all 41 vehicles) are far above
+      any plausible current magnitude on a GIS-style measurement in amperes. DTI and QAS both carry current as the last
+      vin_2 column under the author code's split, but that split does not fit GIS's width.
+    paper_value: unsplit
+    claims: []
+  - item: Current units
+    value: No column is confirmed as current, so no unit can be assigned.
+    status: Unknown
+    source: fielddata/loaders/cao.py _inferred_columns; fielddata/specs.py cao groups, GIS note ("85 small columns ... whose meaning is not established").
+    release_value: No column is confirmed as current, so no unit can be assigned.
+    paper_value: ''
+    claims: []
+  - item: Voltage units
+    value: >-
+      Column 1 sits in a cell-sized voltage range (3.345 to 4.435 V across all 41 vehicles), inferred from its range
+      only, not confirmed by the author code or the paper. The 85 columns at positions 2 to 86, which the Explorer
+      app labels "85 small columns" by analogy with DTI/QAS's cell-voltage block, are not a voltage signal at all:
+      this stage's full-fleet scan confirms every one of the 41 vehicles holds one repeated scalar across all 85
+      positions in every row (0 to 0.07496 across the fleet), so no cell-level voltage exists in GIS. No GIS column
+      is confirmed to carry a pack voltage either.
+    status: Conflict
+    source: >-
+      app/pages/1_Explorer.py (brand == "GIS" column split); notebooks/cao_in_depth.ipynb (column_map rows for GIS,
+      "85 small columns", "column 1"); reports/checks/validation/cao_stage3a_gis.csv/.md (this stage, fleet-wide
+      small_cols_identical_within_every_row = 41 of 41, small_cols_constant_across_whole_vehicle = 0 of 41); SI p. 24
+      Note S5 states a [0,5] voltage range for "the standard" generally, not specifically for GIS.
+    release_value: 'Column 1 sits in a cell-sized voltage range (3.345 to 4.435 V across all 41 vehicles), inferred
+      from its range only, not confirmed by the author code or the paper. The 85 columns at positions 2 to 86, which
+      the Explorer app labels "85 small columns" by analogy with DTI/QAS''s cell-voltage block, are not a voltage signal
+      at all: this stage''s full-fleet scan confirms every one of the 41 vehicles holds one repeated scalar across all
+      85 positions in every row (0 to 0.07496 across the fleet), so no cell-level voltage exists in GIS. No GIS column
+      is confirmed to carry a pack voltage either.'
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: >-
+      The paper's "30 s" sampling-interval statement (SI p. 24 Note S5; Peer Review File p. 6) is made for the
+      authors' released standard generally and is not broken out by brand, so it is inherited as a paper statement
+      for GIS. It cannot be measured for GIS (or for DTI/QAS) because the release has no timestamps.
+    status: Stated
+    source: Peer Review File p. 6; Paper p. 2 and Fig. 2d caption p. 4; SI p. 24 Note S5 (same sources already cited in the DTI and QAS cards; GIS is not called out separately).
+    release_value: The paper's "30 s" sampling-interval statement (SI p. 24 Note S5; Peer Review File p. 6) is made
+      for the authors' released standard generally and is not broken out by brand, so it is inherited as a paper statement
+      for GIS. It cannot be measured for GIS (or for DTI/QAS) because the release has no timestamps.
+    paper_value: unsplit
+    claims: []
+  - item: Timestamps and time zone
+    value: >-
+      None. GIS vin_1/vin_2/vin_3 are plain tensors with no time field, the same structure as DTI and QAS (row
+      position is the only ordering). No calendar date or time zone is released for any cao vehicle.
+    status: Measured
+    source: >-
+      fielddata/loaders/cao.py load_raw() (returns the released tensor unchanged, no time column, for every brand);
+      fielddata/specs.py cao description ("The files carry no column names, no units and no timestamps");
+      fielddata/loaders/cao_SCHEMA.md ("Time is relative because the released tensors contain no timestamps").
+    release_value: None. GIS vin_1/vin_2/vin_3 are plain tensors with no time field, the same structure as DTI and QAS
+      (row position is the only ordering). No calendar date or time zone is released for any cao vehicle.
+    paper_value: ''
+    claims: []
+  - item: Channel order and indexing
+    value: >-
+      vin_2 has 90 columns for every one of the 41 vehicles (confirmed in this stage's full-fleet scan and in
+      reports/cao_vehicle_profile.csv). This does not fit the author code's 2/N/N/3 split used to justify DTI's and
+      QAS's layouts (that split needs width 2 + 2N + 3, which is 175 for N = 85 and 225 for N = 110; GIS's 90 fits
+      no N). The Explorer app instead uses a positional guess: columns 0 (unidentified), 1 (cell-sized value,
+      inferred), 2 to 86 (85 columns, measured to repeat one scalar per row), 87 (temperature, inferred), 88 (SOC,
+      inferred), 89 (unidentified; vin_3 adds one more trailing column for a width-91 file). No author document
+      describes this layout.
+    status: Conflict
+    source: >-
+      Code Test_.py lines 66 to 75 (the 2/110/110/3 split, defined only for QAS's N = 110, already noted as
+      not fitting DTI in the DTI card; GIS fits neither); app/pages/1_Explorer.py (brand == "GIS" branch);
+      reports/checks/validation/cao_stage3a_gis.csv/.md and reports/cao_vehicle_profile.csv (width 90 in all 41
+      GIS vehicles, this stage and the earlier per-vehicle profile).
+    release_value: 'vin_2 has 90 columns for every one of the 41 vehicles (confirmed in this stage''s full-fleet scan
+      and in reports/cao_vehicle_profile.csv). This does not fit the author code''s 2/N/N/3 split used to justify DTI''s
+      and QAS''s layouts (that split needs width 2 + 2N + 3, which is 175 for N = 85 and 225 for N = 110; GIS''s 90
+      fits no N). The Explorer app instead uses a positional guess: columns 0 (unidentified), 1 (cell-sized value, inferred),
+      2 to 86 (85 columns, measured to repeat one scalar per row), 87 (temperature, inferred), 88 (SOC, inferred), 89
+      (unidentified; vin_3 adds one more trailing column for a width-91 file). No author document describes this layout.'
+    paper_value: unsplit
+    claims: []
+  - item: Temperature channels and units
+    value: >-
+      Column 87 sits in a plausible degrees-Celsius range (16.62 to 39.72 across all 41 vehicles), inferred from its
+      range only and its position by analogy with the DTI/QAS trailing block. Not confirmed by the author code or
+      the paper, and not independently checked against any other signal in this stage.
+    status: Inferred
+    source: >-
+      notebooks/cao_in_depth.ipynb (column_map row "column 87", GIS, "temperature, degC", "inferred from the range
+      only"); app/pages/1_Explorer.py (temperature (87) label); fielddata/specs.py cao groups, GIS note.
+    release_value: Column 87 sits in a plausible degrees-Celsius range (16.62 to 39.72 across all 41 vehicles), inferred
+      from its range only and its position by analogy with the DTI/QAS trailing block. Not confirmed by the author code
+      or the paper, and not independently checked against any other signal in this stage.
+    paper_value: unsplit
+    claims: []
+  - item: SOC source
+    value: >-
+      Column 88 sits in a 0-to-100 percent range (4 to 100 across all 41 vehicles), inferred from its range only and
+      its position by analogy with the DTI/QAS trailing block. Not confirmed by the author code or the paper.
+    status: Inferred
+    source: >-
+      notebooks/cao_in_depth.ipynb (column_map row "column 88", GIS, "state of charge, percent", "inferred from the
+      range only"); app/pages/1_Explorer.py (SOC (88) label); fielddata/specs.py cao groups, GIS note.
+    release_value: Column 88 sits in a 0-to-100 percent range (4 to 100 across all 41 vehicles), inferred from its range
+      only and its position by analogy with the DTI/QAS trailing block. Not confirmed by the author code or the paper.
+    paper_value: unsplit
+    claims: []
+  - item: Pack-voltage meaning
+    value: >-
+      Not established, and the one existing plain-language description conflicts with the one existing numeric
+      characterization of the same column. fielddata/specs.py calls column 1 (together with column 0) "a pack-level
+      voltage," while notebooks/cao_in_depth.ipynb's column-by-column measurement calls column 1 "a cell-sized
+      voltage, V" from its measured range (3.345 to 4.435 V across all 41 vehicles) -- a range on the scale of one
+      cell, not a multi-hundred-volt EV pack. Neither source confirms the column's identity; they only disagree
+      about which physical quantity it might be.
+    status: Conflict
+    source: >-
+      fielddata/specs.py cao groups, GIS note ("A pack-level voltage, temperature, state of charge, an odometer-like
+      counter, and 85 small columns ... whose meaning is not established"); notebooks/cao_in_depth.ipynb (column_map
+      row "column 1", GIS: "a cell-sized voltage, V", "inferred from the range only").
+    release_value: Not established, and the one existing plain-language description conflicts with the one existing
+      numeric characterization of the same column. fielddata/specs.py calls column 1 (together with column 0) "a pack-level
+      voltage," while notebooks/cao_in_depth.ipynb's column-by-column measurement calls column 1 "a cell-sized voltage,
+      V" from its measured range (3.345 to 4.435 V across all 41 vehicles) -- a range on the scale of one cell, not
+      a multi-hundred-volt EV pack. Neither source confirms the column's identity; they only disagree about which physical
+      quantity it might be.
+    paper_value: ''
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      None found. This stage's full-fleet scan of all 41 GIS vehicles (571,685 rows) found zero occurrences of the
+      DTI/QAS sentinel codes (-1004.8, -1000, -999, 65535), zero values with magnitude above 1e6, and zero null
+      values. clean=True on GIS (names="generic") only applies these two release-wide rules; the named per-column
+      rules (current_A, cell_v_*, temperature_degC) that catch more placeholders in DTI/QAS do not run on GIS,
+      because GIS has no named columns, so a narrower placeholder convention could still exist unrecognized.
+    status: Measured
+    source: >-
+      fielddata/loaders/cao.py _clean_mask() (shows which rules do and do not apply under names="generic");
+      reports/checks/validation/cao_stage3a_gis.csv/.md (this stage, full 41-vehicle, 571,685-row scan).
+    release_value: None found. This stage's full-fleet scan of all 41 GIS vehicles (571,685 rows) found zero occurrences
+      of the DTI/QAS sentinel codes (-1004.8, -1000, -999, 65535), zero values with magnitude above 1e6, and zero null
+      values. clean=True on GIS (names="generic") only applies these two release-wide rules; the named per-column rules
+      (current_A, cell_v_*, temperature_degC) that catch more placeholders in DTI/QAS do not run on GIS, because GIS
+      has no named columns, so a narrower placeholder convention could still exist unrecognized.
+    paper_value: ''
+    claims: []
+  - item: Chemistry
+    value: >-
+      Not established. The cell-voltage chemistry rule applied to DTI and QAS (fielddata/specs.py cell-voltage range
+      rule) cannot be applied to GIS, because no column is confirmed to be a cell voltage (see Voltage units): the 85
+      candidate columns were measured to repeat a single scalar per row, not independent cell readings.
+    status: Unknown
+    source: >-
+      scripts/facts/_common.py (cells_liion and cell_channels_measured notes: "GIS excluded because its channel
+      meaning is unresolved"); fielddata/specs.py cao description ("DTI: NMC-class; QAS: LFP; GIS: unknown");
+      reports/checks/validation/cao_stage3a_gis.csv/.md (this stage).
+    release_value: 'Not established. The cell-voltage chemistry rule applied to DTI and QAS (fielddata/specs.py cell-voltage
+      range rule) cannot be applied to GIS, because no column is confirmed to be a cell voltage (see Voltage units):
+      the 85 candidate columns were measured to repeat a single scalar per row, not independent cell readings.'
+    paper_value: ''
+    claims: []
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not established. No column is confirmed to carry independent per-cell data, so no series-position count can be
+      read from the release; the 85 "cell-sized" columns measured in this stage hold one repeated value per row, not
+      85 physical channels. No parallel count is stated.
+    status: Unknown
+    source: >-
+      reports/checks/validation/cao_stage3a_gis.csv/.md (this stage); scripts/facts/_common.py ("the 41 GIS vehicles
+      are excluded because their channel layout is unresolved").
+    release_value: Not established. No column is confirmed to carry independent per-cell data, so no series-position
+      count can be read from the release; the 85 "cell-sized" columns measured in this stage hold one repeated value
+      per row, not 85 physical channels. No parallel count is stated.
+    paper_value: unsplit
+    claims: []
+  - item: Nominal pack voltage
+    value: Not stated. GIS chemistry, series count and channel meaning are unresolved, so no nominal-voltage convention is applied.
+    status: Unknown
+    source: fielddata/loaders/cao_SCHEMA.md; fielddata/specs.py, GIS description; doi:10.1038/s41467-025-56832-8; existing Chemistry and Pack configuration items.
+    release_value: Not stated. GIS chemistry, series count and channel meaning are unresolved, so no nominal-voltage convention is applied.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. No pack rating, identified cell datasheet and parallel count, or established GIS capacity estimate is available. DTI and QAS estimates are not transferred to GIS.
+    status: Unknown
+    source: fielddata/loaders/cao_SCHEMA.md; existing Chemistry and Pack configuration items; reports/checks/validation/cao_validation_summary.csv, DTI/QAS estimate scope.
+    release_value: Not stated. No pack rating, identified cell datasheet and parallel count, or established GIS capacity estimate is available. DTI and QAS estimates are not transferred to GIS.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      41 GIS vehicles with anonymous folder-name identifiers (0, 1, 2, ...), part of the 514 vehicles the cao
+      archives hold against the paper's and README's stated 515 (the same one-vehicle gap already flagged in the
+      DTI and QAS cards; it is not located to a brand). Column 89, labeled "counter" in the Explorer app and
+      described as "an odometer-like counter" in fielddata/specs.py, was tested in this stage as a possible
+      accumulating identifier or mileage signal and does not behave like one: across all 41 vehicles it decreases on
+      26 to 48 percent of consecutive rows (median 43 percent) and its correlation with row index is at most 0.581
+      (median 0.038, i.e. no fleet-wide trend with elapsed time). The "odometer-like" description is not supported
+      by this measurement. Cross-release overlap for GIS specifically was not tested.
+    status: Conflict
+    source: >-
+      Paper p. 2 and README line 17 (515 EVs); fielddata.loaders.cao.systems() (514, same across brands);
+      docs/DECISIONS.md overlaps section (no cao cross-release overlap entry); fielddata/specs.py cao groups, GIS
+      note ("an odometer-like counter"); app/pages/1_Explorer.py ("counter (89)" label);
+      reports/checks/validation/cao_stage3a_gis.csv/.md (this stage, full 41-vehicle column-89 trend and
+      monotonicity scan).
+    release_value: '41 GIS vehicles with anonymous folder-name identifiers (0, 1, 2, ...), part of the 514 vehicles
+      the cao archives hold against the paper''s and README''s stated 515 (the same one-vehicle gap already flagged
+      in the DTI and QAS cards; it is not located to a brand). Column 89, labeled "counter" in the Explorer app and
+      described as "an odometer-like counter" in fielddata/specs.py, was tested in this stage as a possible accumulating
+      identifier or mileage signal and does not behave like one: across all 41 vehicles it decreases on 26 to 48 percent
+      of consecutive rows (median 43 percent) and its correlation with row index is at most 0.581 (median 0.038, i.e.
+      no fleet-wide trend with elapsed time). The "odometer-like" description is not supported by this measurement.
+      Cross-release overlap for GIS specifically was not tested.'
+    paper_value: unsplit
+    claims: []
+  - item: Window and snippet structure
+    value: >-
+      One record per vehicle, no windows, the same structure as DTI and QAS. Rows per unit: 705 minimum, 7,255
+      median, 45,357 maximum (571,685 rows in all 41 vehicles). Whether frames are continuous or skip periods is not
+      documented, the same as for DTI and QAS.
+    status: Measured
+    source: reports/cao_vehicle_profile.csv (GIS rows, all 41 vehicles); reports/checks/validation/cao_stage3a_gis.csv/.md (this stage, confirms 41 vehicles and row totals).
+    release_value: 'One record per vehicle, no windows, the same structure as DTI and QAS. Rows per unit: 705 minimum,
+      7,255 median, 45,357 maximum (571,685 rows in all 41 vehicles). Whether frames are continuous or skip periods
+      is not documented, the same as for DTI and QAS.'
+    paper_value: ''
+    claims: []
+  - item: Label definitions and provenance
+    value: >-
+      GIS has no labels at all: no Labels.xls sheet exists for brand GIS, so all 41 vehicles are unlabeled (neither
+      healthy nor faulty), unlike DTI (80 of 80 labeled) and QAS (82 of 393 labeled).
+    status: Stated
+    source: >-
+      fielddata/loaders/cao_SCHEMA.md ("GIS 41 with no label (no sheet)"); fielddata/specs.py cao description ("GIS
+      has no labels"); tests/test_loaders.py::test_cao_labels_apply_across_a_brands_archives (GIS has no sheet to apply).
+    release_value: 'GIS has no labels at all: no Labels.xls sheet exists for brand GIS, so all 41 vehicles are unlabeled
+      (neither healthy nor faulty), unlike DTI (80 of 80 labeled) and QAS (82 of 393 labeled).'
+    paper_value: ''
+    claims: []
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no Labels.xls sheet exists for brand GIS, so all 41 vehicles are unlabelled. Unit: none released. Basis: Not applicable.
+    status: Not logged
+    source: >-
+      fielddata/loaders/cao_SCHEMA.md ("GIS 41 with no label (no sheet)"); docs/descriptor/TABLE3_faults.md, cao row.
+    release_value: >-
+      None released. Code to meaning: no Labels.xls sheet exists for brand GIS, so all 41 vehicles are unlabelled. Unit: none released.
+    paper_value: >-
+      Basis: Not applicable.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper describes "515 vehicles" whose data come from three battery manufacturers, called DTI, QAS and GIS (p. 3). It does not say whether they are passenger cars, buses or another vehicle type.
+    status: Unknown
+    source: >-
+      Cao et al. (2025), https://doi.org/10.1038/s41467-025-56832-8, p. 3.
+    release_value: >-
+      Not stated. The paper describes "515 vehicles" whose data come from three battery manufacturers, called DTI, QAS and GIS (p. 3). It does not say whether they are passenger cars, buses or another vehicle type.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      SI Note S5's cleaning claims (nulls filtered, out-of-range values filtered, sampling-fault cells replaced by
+      the row median, normalised model inputs) are stated for the authors' release generally and are not broken out
+      by brand. This stage's full-fleet scan found no sentinel codes, no >1e6 blow-ups and no nulls in GIS, which is
+      consistent with the stated cleaning, but whether a cell-level median fill or any other alteration specific to
+      GIS occurred cannot be checked, because no column in GIS is confirmed to be a cell-level measurement.
+    status: Unknown
+    source: SI p. 24 Note S5 (items A to C); reports/checks/validation/cao_stage3a_gis.csv/.md (this stage).
+    release_value: SI Note S5's cleaning claims (nulls filtered, out-of-range values filtered, sampling-fault cells
+      replaced by the row median, normalised model inputs) are stated for the authors' release generally and are not
+      broken out by brand. This stage's full-fleet scan found no sentinel codes, no >1e6 blow-ups and no nulls in GIS,
+      which is consistent with the stated cleaning, but whether a cell-level median fill or any other alteration specific
+      to GIS occurred cannot be checked, because no column in GIS is confirmed to be a cell-level measurement.
+    paper_value: unsplit
+    claims: []

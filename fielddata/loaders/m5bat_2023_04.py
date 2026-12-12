@@ -73,3 +73,26 @@ def load(unit=None, clean=False):
         frame["unit"] = name
         frames.append(finish(frame.set_index("DateAndTime").sort_index(kind="stable"), _PACKAGE, clean, 0, unit=name))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "discharge positive (current inferred; power stated)"
+STANDARD_MAPPING = {"I_DC_Batt": ("pack_current", -0.1), "U_DC_Batt": ("pack_voltage", 0.1),
+                    "SOC": ("soc", 0.1), "P_AC": ("pack_power", -1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "Batt2"}
+QUICKSTART_PLOT = ("U_DC_Batt", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: int((s["kind"] == "battery unit").sum()), "battery units; the plant connection point is not a unit")
+UNIT_SHARED_NOTE = "Its lead-acid string Pb1 is the m5bat-pbacid string."
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_systems_status(table):
+    if "kind" in table:
+        plant = table["kind"] == "plant connection point"
+        table.loc[plant, "standard_status"] = "blocked"
+        table.loc[plant, "standard_reason"] = "plant connection point is not a battery unit"

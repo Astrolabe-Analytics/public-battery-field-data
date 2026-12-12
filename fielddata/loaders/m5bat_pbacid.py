@@ -186,3 +186,71 @@ def preview(source="bms", year=None, rows=1000):
         with archive.open(f"Exide1_{_SOURCES[source]}_{int(year)}.parquet") as member:
             parquet = pq.ParquetFile(member)
             return next(parquet.iter_batches(batch_size=rows)).to_pandas().head(rows)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "discharge positive (codebook)"
+# Pb1:bms and Pb1:bsc frames have disjoint columns, so each unit maps only its own entries. Pb1:bsc follows the
+# measured voltage point and sign (scripts/checks/pb1_bsc_voltage_point.py): voltage_bat_V_bsc is the battery side.
+STANDARD_MAPPING = {"current_A_bms": ("pack_current", -1), "voltage_bat_V_bms": ("pack_voltage", 1),
+                    "soc_pct_bms": ("soc", 1), "power_dc_W_bms": ("pack_power", -0.001),
+                    "voltage_bat_V_bsc": ("pack_voltage", 1), "current_A_bsc": ("pack_current", -1)}
+
+# from fielddata/quickstart.py
+# via preview(): a full year is ~30 million rows
+QUICKSTART_ARGS = {"source": "bms", "year": 2023, "rows": 200_000}
+QUICKSTART_PREVIEW = True
+QUICKSTART_PLOT = ("voltage_bat_V_bms", None)
+
+# from fielddata/specs.py
+SPEC = {
+"systems_word": "storage unit",
+"description": (
+"One flooded lead-acid battery string (Exide OCSM, unit Pb1) in the M5BAT hybrid storage plant "
+"at RWTH Aachen, recorded at one second resolution from 2017 to 2025. About 250 million rows "
+"from each of two sources, saved as one Parquet file per year, with a codebook giving every "
+"column's unit and meaning. The unit provided frequency containment reserve until 2021 and ran "
+"in a low-utilisation reserve mode from 2022. A companion paper analyses its degradation."
+),
+"files": {
+"label": "Source",
+"notes": {
+   "bms": "Battery management system: DC power, current, terminal voltage, state of charge, "
+          "energy counters and two voltage-imbalance flags. 8 columns.",
+   "bsc": "Power conversion system controller: AC power, grid frequency, cabinet temperature, "
+          "energy counters, operating-mode flags, setpoints and inverter measurements. 23 columns.",
+},
+},
+}
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: 1, "one string; rows are its two data sources")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+STANDARD_DEFAULT_UNIT = "Pb1:bms"
+
+
+def standard_check_unit(name):
+    parts = name.split(":")
+    if len(parts) != 2 or parts[0] != "Pb1" or parts[1] not in {"bms", "bsc"}:
+        raise ValueError("m5bat-pbacid unit must be 'Pb1:bms' or 'Pb1:bsc'")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    _, source = name.split(":")
+    return fielddata.load(package, source=source, **kwargs)
+
+
+def standard_systems_units(table):
+    table["unit"] = table["unit"].astype(str) + ":" + table["source"].astype(str)
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_raw_frames(package, unit, chunksize, engine):
+    return iter_load(source=unit.rsplit(":", 1)[1], chunksize=chunksize)
+
+
+def copy_build_frames(package, unit, chunksize):
+    return iter_load(source=unit.rsplit(":", 1)[1], chunksize=chunksize), False

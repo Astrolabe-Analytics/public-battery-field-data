@@ -35,15 +35,18 @@ None. `clean=True` masks nothing.
 
 ## Standard view
 
-`fielddata.standard("cell_to_pack", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `assigned per unit by standard_systems()` by default; call `fielddata.standard_systems("cell_to_pack")` for each unit's recorded tier and status.
+`fielddata.standard("cell_to_pack", "Pack_field#N")` converts one field pack's converted `timeseries_data` (all cycles in list order, `item` kept as the cycle's position) without cleaning, resampling, or filling absent measurements. It reads the locally converted Parquet described above, so the conversion must have been run. Laboratory cells and packs are listed by `standard_systems` as blocked: they are held but are not field units (maintainer decision 2026-10-13). `time(s)` stays source-named because its origin is not stated.
 
-This release is not built into Layer 2. Its time-series pickles are held as locally converted Parquet, and selecting field packs, laboratory packs, individual cycles and their columns requires an explicit unit-part mapping that is not yet established.
-
-Native current sign: not established in the available sources. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
+Native current sign: charge negative, measured, not stated. In all 16 field packs `current(A)` is negative in every row (-155.3 to -1.1 A) while SOC rises: in all 9,578 cycles with more than 1 Ah of integrated current the integrated current and the SOC change have opposite signs, and the per-pack correlation between current and the SOC step is -0.44 to -0.55. The field-pack series therefore hold charging segments, and the current is multiplied by -1.
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
 |---|---|---|---|
-| ? | ? | No physical mapping is enabled | The release-specific loader/schema limitations above are not resolved by inference; standard units are explicitly blocked or not telemetry. |
+| `current(A)` | `pack_current` | multiply by -1 (reverse sign) | Unit in the column name. Sign measured, [evidence](../../reports/checks/standard_view_evidence/cell_to_pack.json) from `scripts/checks/standard_view_evidence.py`. |
+| `Vpack` | `pack_voltage` | unchanged (V) | Equals the sum of `V1` to `V416` in every row of all 16 field packs (difference 0 V to rounding), [evidence](../../reports/checks/standard_view_evidence/cell_to_pack.json) from `scripts/checks/standard_view_evidence.py`. |
+| `SOC` | `soc` | unchanged (%) | Raw range 0 to 100 in every field pack. |
+| `V1` to `V416` | `cell_v_001` to `cell_v_416` | unchanged (V) | 416 cells in series (Field packs above); cell medians about 3.34 V (LFP). |
+
+Not mapped: `charge_capacity(Ah)` and the further per-cell channels, which stay source-named.
 
 Other released fields retain their source names or a `source__` prefix with values unchanged; metadata identifiers retain their documented names. A round trip checks value preservation and does not establish an undocumented sensor meaning.

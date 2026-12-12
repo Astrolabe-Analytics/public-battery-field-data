@@ -1,4 +1,5 @@
 package,file,algorithm,publisher_value,bytes_when_recorded,publisher_url,provenance
+cornejo_stabl,data/martincornejo/BatteryRecursiveGPs.jl-v0.1.0.zip,md5,3c8b7980e24692039e9f61f83e4d780f,19516459,https://zenodo.org/api/records/22281621,publisher record size and MD5 verified by scripts/facts/cornejo_stabl.py --fetch
 xie,data/DataForPub.rar,md5,321f9cef9bba62d00a9092a40c089977,155930964,https://zenodo.org/records/18328701,publisher value copied from battery-field-data-sandbox docs/checksum_report.md (2026-09-02); matched our copy then
 xie,data/readme.md,md5,44a6e26616a90fbda2868ff8bdcb0abe,1914,https://zenodo.org/records/18328701,publisher value copied from battery-field-data-sandbox docs/checksum_report.md (2026-09-02); matched our copy then
 zhang2023,data/battery_brand1.tar.gz,md5,8d32af34063c0475587c07f6021861a1,1191991306,https://doi.org/10.6084/m9.figshare.23659323,publisher value copied from battery-field-data-sandbox docs/checksum_report.md (2026-09-02); matched our copy then

@@ -1,0 +1,46 @@
+brand,measure,value
+DTI,units,80
+DTI,cell_channels_min_max,85 to 85
+DTI,rows_total,3337273
+DTI,rows_per_unit_min_median_max,4 / 48137 / 73711
+DTI,current_min_max_A_charge_positive,-336.7 to 172.0
+DTI,rows_abs_current_ge_900A,0 in 0 units
+DTI,rows_current_at_sentinel_value,0 in 0 units
+DTI,soc_min_max,0.0 to 100.0
+DTI,soc_rows_outside_0_100,0 in 0 units
+DTI,soc_smallest_step_median_pct,0.1
+DTI,temperature_min_max_C,0.2 to 46.9
+DTI,temperature_rows_outside_m40_150,0 in 0 units
+DTI,cell_voltage_min_median_max_V,0.000 / 3.818 / 4.166
+DTI,cell_voltage_values_le_0,4 in 1 units
+DTI,cell_voltage_values_gt_5V,0 in 0 units
+DTI,null_values_current_soc_temp_voltage,"0, 0, 0, 0"
+DTI,soc_current_blocks_agree_with_charge_positive,"53649 of 54469 (98.5%), blocks of 60 rows"
+DTI,implied_pack_capacity_Ah_if_1s_per_frame,"4.6 (p10 4.1, p90 4.7) over 73 units"
+DTI,implied_pack_capacity_Ah_if_10s_per_frame,"45.7 (p10 40.6, p90 47.3) over 73 units"
+DTI,implied_pack_capacity_Ah_if_30s_per_frame,"137.1 (p10 121.9, p90 142.0) over 73 units"
+DTI,frame_interval_s_implied_by_23Ah,"5.0 (p10 4.9, p90 5.7) over 73 units"
+DTI,consecutive_rows_fully_repeated_share_median,0.037
+QAS,units,393
+QAS,cell_channels_min_max,110 to 110
+QAS,rows_total,14319036
+QAS,rows_per_unit_min_median_max,7548 / 32649 / 183585
+QAS,current_min_max_A_charge_positive,-300.0 to 1008.3
+QAS,rows_abs_current_ge_900A,1775068 in 352 units
+QAS,rows_current_at_sentinel_value,386281 in 352 units
+QAS,soc_min_max,1.0 to 100.0
+QAS,soc_rows_outside_0_100,0 in 0 units
+QAS,soc_smallest_step_median_pct,1
+QAS,temperature_min_max_C,-1.0 to 64.0
+QAS,temperature_rows_outside_m40_150,0 in 0 units
+QAS,cell_voltage_min_median_max_V,0.000 / 3.329 / 3.649
+QAS,cell_voltage_values_le_0,433 in 5 units
+QAS,cell_voltage_values_gt_5V,0 in 0 units
+QAS,null_values_current_soc_temp_voltage,"0, 0, 0, 0"
+QAS,soc_current_blocks_agree_with_charge_positive,"198921 of 201562 (98.7%), blocks of 60 rows"
+QAS,implied_pack_capacity_Ah_if_1s_per_frame,"2.7 (p10 1.5, p90 2.9) over 393 units"
+QAS,implied_pack_capacity_Ah_if_10s_per_frame,"26.9 (p10 14.7, p90 28.7) over 393 units"
+QAS,implied_pack_capacity_Ah_if_30s_per_frame,"80.8 (p10 44.1, p90 86.2) over 393 units"
+QAS,frame_interval_s_implied_by_23Ah,"8.5 (p10 8.0, p90 15.6) over 393 units"
+QAS,consecutive_rows_fully_repeated_share_median,0.381
+all,units_sharing_a_first_100_row_fingerprint,0 units in 0 groups

@@ -1,0 +1,263 @@
+# Validation source for the bilfinger2025 (Tesla_Model_Y) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0, 29-member data.zip (1 data file in our counting).
+# Code: https://github.com/TUMFTM/nature_soh. Both Tesla Model Y vehicles are new to bilfinger2025: they do not
+# recur in bilfinger2024 or bilfinger2026 (fielddata/counting.py BILFINGER_HELD).
+# Check outputs: reports/checks/validation/bilfinger_stage3a.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger_stage3a.py: a channel-distinctness check of every cell_voltage_* column in
+# both Tesla_Model_Y files, compared against the same check on the Tesla_Model_3 card's files) plus
+# fielddata/package_facts.csv data_card_* rows (scripts/facts/data_cards.py, 2 units measured) and
+# fielddata/loaders/bilfinger2025_SCHEMA.md.
+dataset: bilfinger2025
+subset: Tesla_Model_Y
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is never negative in either Tesla_Model_Y file (both are full AC charges). The
+      committed card measured 100% of 1,979 ten-minute steps agreeing with charge positive against the SOC change.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", I); fielddata/package_facts.csv
+      (bilfinger2025,data_card_pack_current, Tesla_Model_Y row); scripts/facts/data_cards.py SIGN_INFO["bilfinger2025"].
+    release_value: 'Native: charge positive. `I` is never negative in either Tesla_Model_Y file (both are full AC charges).
+      The committed card measured 100% of 1,979 ten-minute steps agreeing with charge positive against the SOC change.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any charge/discharge split for the Tesla Model Y vehicles (both files are charges only).'
+  - item: Current units
+    value: Amperes, stated (column `I`).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Amperes, stated (column `I`).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on Tesla_Model_Y files.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel; see Channel order and indexing for how many of the 111 columns carry independent data).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel; see Channel order and indexing for
+      how many of the 111 columns carry independent data).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell-voltage threshold or spread statistic computed per channel (most channels duplicate
+        one of only 3 distinct series, in both files).'
+  - item: Sampling interval
+    value: Not stated by the paper for this release. Measured (committed card) median 10.0 s, p10 10.0 s, p90 20.0 s across the 2 Tesla_Model_Y files, the same nominal cadence as the other Tesla files in this collection.
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_sampling_interval_s, Tesla_Model_Y row).
+    release_value: Not stated by the paper for this release. Measured (committed card) median 10.0 s, p10 10.0 s, p90
+      20.0 s across the 2 Tesla_Model_Y files, the same nominal cadence as the other Tesla files in this collection.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any duration-based statistic computed per row rather than per elapsed time for a Tesla_Model_Y
+        file.'
+  - item: Timestamps and time zone
+    value: None; Tesla files carry elapsed time only (time_ms/s/min/h), no calendar date column (data_card_timestamps "relative" for this card).
+    status: Measured
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", date: "The Tesla files carry elapsed
+      time only."); fielddata/package_facts.csv (bilfinger2025,data_card_timestamps, Tesla_Model_Y row, "relative").
+    release_value: None; Tesla files carry elapsed time only (time_ms/s/min/h), no calendar date column (data_card_timestamps
+      "relative" for this card).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that assigns a calendar date to a Tesla_Model_Y row.'
+  - item: Channel order and indexing
+    value: >-
+      Both files (Tesla_Model_Y_JB_8A_CEE7_TW_2024 and _MI_2025) have 111 cell_voltage_N columns, numbered 0 to 110
+      with no gaps, more than the paper's stated 96 series cells. This stage found that in both files these 111
+      columns collapse into only 3 distinct, bit-identical value series (37 columns each); every column agrees
+      exactly with 36 others over the whole record. This is the same pattern found on the bilfinger2025 2025-dated
+      Tesla Model 3 file (bilfinger2025_Tesla_Model_3.yaml), and is absent from four older reference Tesla files
+      (bilfinger2024's and bilfinger2026's, which have 106 of 106 genuinely distinct channels each), so it appears
+      specific to this group of new, 2024/2025-dated Tesla recordings rather than a general Tesla-file property.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", cell_voltage_N row: "111 in the
+      2025 Tesla Model 3 and both Model Y files, more columns than the 106 and 96 series cells the paper gives");
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, distinct_cell_voltage_value_groups: both
+      Tesla_Model_Y files collapse to 3 distinct groups of 37; 4 reference Tesla files all 106 of 106 distinct).
+    release_value: Both files (Tesla_Model_Y_JB_8A_CEE7_TW_2024 and _MI_2025) have 111 cell_voltage_N columns, numbered
+      0 to 110 with no gaps, more than the paper's stated 96 series cells. This stage found that in both files these
+      111 columns collapse into only 3 distinct, bit-identical value series (37 columns each); every column agrees exactly
+      with 36 others over the whole record. This is the same pattern found on the bilfinger2025 2025-dated Tesla Model
+      3 file (bilfinger2025_Tesla_Model_3.yaml), and is absent from four older reference Tesla files (bilfinger2024's
+      and bilfinger2026's, which have 106 of 106 genuinely distinct channels each), so it appears specific to this group
+      of new, 2024/2025-dated Tesla recordings rather than a general Tesla-file property.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any per-channel Tesla Model Y finding, and any statement that a Tesla_Model_Y file carries
+        96 or 111 independent per-cell voltages (it carries at most 3, in both files).'
+  - item: Temperature channels and units
+    value: >-
+      The bilfinger2025_SCHEMA.md column table states "none in the 2025 Tesla files," but fielddata/package_facts.csv
+      and this stage's fresh column read both show one column, `BMS_battTempPct`, 100% filled in both files (46.1
+      degC mean, 45.2 to 50.0 range in the TW file), kept under a `source__` prefix in the standard view rather than
+      renamed to a numbered temp channel. Its name ends in "Pct" (percent), so whether it is a direct degree-Celsius
+      reading or some other percent-scaled quantity that happens to fall in a plausible temperature range is not
+      established by either the schema text or this stage's read.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", temperatures row: "none in the 2025
+      Tesla files"); fielddata/package_facts.csv (bilfinger2025,data_card_temperature, Tesla_Model_Y row, "1 probe");
+      this stage's fresh column read of both Tesla_Model_Y files (BMS_battTempPct present and 100% filled in both).
+    release_value: The bilfinger2025_SCHEMA.md column table states "none in the 2025 Tesla files," but fielddata/package_facts.csv
+      and this stage's fresh column read both show one column, `BMS_battTempPct`, 100% filled in both files (46.1 degC
+      mean, 45.2 to 50.0 range in the TW file), kept under a `source__` prefix in the standard view rather than renamed
+      to a numbered temp channel. Its name ends in "Pct" (percent), so whether it is a direct degree-Celsius reading
+      or some other percent-scaled quantity that happens to fall in a plausible temperature range is not established
+      by either the schema text or this stage's read.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that no temperature-based cao-style rule can be applied to Tesla_Model_Y (one column
+        exists and is measured as filled, but its unit is not confirmed)'
+      - 'unresolved: any statement that the card has "none" temperature (package_facts.csv already disagrees with
+        that wording).'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, present in both Tesla_Model_Y files (data_card_soc 100% filled, 0% out of range).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", SOC); fielddata/package_facts.csv (bilfinger2025,data_card_soc, Tesla_Model_Y row).
+    release_value: BMS-estimated SOC in percent, present in both Tesla_Model_Y files (data_card_soc 100% filled, 0%
+      out of range).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any SOC-based rest/charge/discharge segmentation (data_card_pack_current rest/charge/discharge
+        shares 0/100/0% for Tesla_Model_Y).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Tesla_Model_Y card.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", U); fielddata/package_facts.csv (bilfinger2025,data_card_pack_current, Tesla_Model_Y row).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across the Tesla_Model_Y card.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Tesla_Model_Y pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      None documented by the loader docstring ("clean=True changes nothing"). This stage's channel-distinctness
+      check found the channel duplication in both files is a real, exact-equal data condition, not a masked or
+      sentinel-coded placeholder.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: None documented by the loader docstring ("clean=True changes nothing"). This stage's channel-distinctness
+      check found the channel duplication in both files is a real, exact-equal data condition, not a masked or sentinel-coded
+      placeholder.
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether any Tesla_Model_Y value should be masked before a fault-coding rule is applied (none
+        are; the duplication is a resolution limit, not an out-of-range value).'
+  - item: Chemistry
+    value: NMC811/graphite, stated for both Model Y vehicles in Methods, Vehicles under test and Table 1.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Methods, Vehicles under test, p. 13 and Table 1 p. 20, complete Model Y column.
+    release_value: NMC811/graphite, stated for both Model Y vehicles in Methods, Vehicles under test and Table 1.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to Tesla Model Y cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      96 series cells stated by the paper (bilfinger2025_SCHEMA.md Vehicles table, "more columns than the 106 and 96
+      series cells the paper gives"). Both released files nominally expose 111 cell_voltage_* columns, but only 3
+      are independent (see Channel order and indexing), so no per-cell topology beyond 3 groups can be read from
+      either file; neither 96 nor 111 real series positions are confirmed in the data.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", cell_voltage_N row);
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, both files collapse to 3 distinct groups of 37).
+    release_value: 96 series cells stated by the paper (bilfinger2025_SCHEMA.md Vehicles table, "more columns than the
+      106 and 96 series cells the paper gives"). Both released files nominally expose 111 cell_voltage_* columns, but
+      only 3 are independent (see Channel order and indexing), so no per-cell topology beyond 3 groups can be read from
+      either file; neither 96 nor 111 real series positions are confirmed in the data.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any physical-cell count for either Tesla Model Y vehicle'
+      - 'unresolved: any per-cell finding drawn from either file.'
+  - item: Nominal pack voltage
+    value: 'Computed: 96 x 3.6 V = 345.6 V, using paper-stated NMC811 chemistry and 96 series positions, not the 111 duplicated released columns. The operating voltage range is not a nominal rating.'
+    status: Computed
+    source: https://arxiv.org/html/2508.15517v1, Methods, Vehicles under test and Table 1 p. 20. Chemistry-based nominal-voltage convention.
+    release_value: 'Computed: 96 x 3.6 V = 345.6 V, using paper-stated NMC811 chemistry and 96 series positions, not the 111 duplicated released columns. The operating voltage range is not a nominal rating.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 77 kWh gross and 75 kWh net per vehicle, stated. Table 1 also reports 211.6 Ah nominal from cited literature, not a new capacity estimate.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Table 1 p. 20, gross/net energy, nominal capacity and footnote c; reports/candidates/bilfinger2025/NOTES.md.
+    release_value: 77 kWh gross and 75 kWh net per vehicle, stated. Table 1 also reports 211.6 Ah nominal from cited literature, not a new capacity estimate.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      2 new vehicles (Tesla Model Y TW, 77,600 km, built 2022; and MI, 24,800 km, built 2024), appearing only in
+      bilfinger2025. This stage's full cross-release vehicle table confirms neither Tesla Model Y vehicle appears in
+      bilfinger2024's or bilfinger2026's vehicle lists (both releases hold only VW ID.3, Tesla Model 3 SR+ and Cupra
+      Born vehicles). fielddata/counting.py (BILFINGER_HELD) already treats both Model Y vehicles as new, not held.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md (Vehicles table); fielddata/counting.py (BILFINGER_HELD; bilfinger2025
+      counted as "all 12 distinct vehicles ... 7 of its 12 vehicles are bilfinger2024 and bilfinger2026 vehicles," so
+      5 are new, including both Model Y cars); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, full
+      vehicle_overlap table: releases_present_in = 1 for both Tesla Model Y rows).
+    release_value: 2 new vehicles (Tesla Model Y TW, 77,600 km, built 2022; and MI, 24,800 km, built 2024), appearing
+      only in bilfinger2025. This stage's full cross-release vehicle table confirms neither Tesla Model Y vehicle appears
+      in bilfinger2024's or bilfinger2026's vehicle lists (both releases hold only VW ID.3, Tesla Model 3 SR+ and Cupra
+      Born vehicles). fielddata/counting.py (BILFINGER_HELD) already treats both Model Y vehicles as new, not held.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The Tesla_Model_Y unit count (2 new, 0 held) in any table.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, one file per vehicle (2 files, 2 vehicles). Rows per file:
+      14,766 (MI) to 14,782 (TW), a tight range, median 14,774 (fielddata/package_facts.csv data_card_record_length).
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_record_length, Tesla_Model_Y row).
+    release_value: 'One continuous recording per file, no windows, one file per vehicle (2 files, 2 vehicles). Rows
+      per file: 14,766 (MI) to 14,782 (TW), a tight range, median 14,774 (fielddata/package_facts.csv data_card_record_length).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Tesla_Model_Y row-count or service-time figure.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for either Tesla Model Y vehicle in this release.
+    status: Stated
+    source: docs/descriptor/TABLE3_faults.md (bilfinger2025's one listed fault is the second VW ID.3 only); reports/candidates/bilfinger2025/NOTES.md ("Faults, 1, in 1 battery").
+    release_value: No label column and no reported fault for either Tesla Model Y vehicle in this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 3''s bilfinger2025 fault count (1, not attributable to either Tesla_Model_Y file).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an electric vehicle of model Tesla Model Y Long Range (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2025), arXiv 2508.15517v1, p. 8 and p. 13 and p. 13.
+    release_value: >-
+      Stated: an electric vehicle of model Tesla Model Y Long Range (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None documented by the loader ("clean=True changes nothing"). The channel-duplication finding is a property
+      of the released files themselves (the loader reads them as released, fielddata/loaders/_bilfinger.py load()),
+      not a loader artifact; its cause is not established here.
+    status: Unknown
+    source: fielddata/loaders/_bilfinger.py (load(), "the frame is returned unchanged" for clean=False); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: None documented by the loader ("clean=True changes nothing"). The channel-duplication finding is
+      a property of the released files themselves (the loader reads them as released, fielddata/loaders/_bilfinger.py
+      load()), not a loader artifact; its cause is not established here.
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether either Tesla_Model_Y file should be described as fully raw per-cell telemetry (raw,
+        but not per-cell resolved beyond 3 groups).'

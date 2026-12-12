@@ -8,6 +8,11 @@ Vehicle types: `LFP01` (156 cells, LFP) matches the paper's bus pack (LFP, 1P156
 
 `load(unit, columns=None, part=None)` returns one or more vins indexed by `Timestamp` (released as `YYYYMMDDhhmmss` integers, parsed, no zone). A whole vin with the per-cell strings needs well over 4 GB of memory, so pass `columns` or `part` (partition positions 0 to 19).
 
+`iter_load(unit, columns=None, part=None, chunksize=25000)` reads bounded batches in
+released partition and row order. It uses one temporary Parquet member on the configured
+data disk, removed after that member. Unlike `load`, it does not sort timestamps.
+The standard copy preserves this released order, duplicates and invalid timestamps.
+
 | column | unit | role |
 |---|---|---|
 | `vin` | | Vehicle identifier. |

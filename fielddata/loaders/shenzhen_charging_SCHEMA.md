@@ -36,13 +36,20 @@ None. `clean=True` masks nothing.
 
 ## Standard view
 
-`fielddata.standard("shenzhen_charging", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `session` by default; call `fielddata.standard_systems("shenzhen_charging")` for each unit's recorded tier and status.
+`fielddata.standard("shenzhen_charging", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `session` by default; call `fielddata.standard_systems("shenzhen_charging")` for each unit's recorded tier and status. `time` is `end_time` ("current sampling time"), time zone not stated.
 
-Native current sign: not stated in the release documentation. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
+All signals are measured by the charger at the charging gun, not by the vehicle BMS. Readme.txt names them without units. The units follow from the data: `chargingv` x `charginga` / 1000 equals `out_power` in every row (median ratio 1.0001, 1st to 99th percentile 0.9996 to 1.0010, 1,280,902 rows), consistent with V, A and kW, and `chargingv` lies in a DC pack range (1st to 99th percentile 305.7 to 491.4 V).
+
+Native current sign: charge positive, measured, not stated. `charginga` is never negative and rises with SOC in 27,400 of the 27,422 sessions whose SOC changes by at least 2 % (22 disagree). It is kept unchanged.
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
 |---|---|---|---|
-| ? | ? | No physical mapping is enabled | The release-specific loader/schema limitations above are not resolved by inference; standard units are explicitly blocked or not telemetry. |
+| `chargingv` | `pack_voltage` | unchanged (V) | Readme: "current charging voltage". Charger-side DC voltage during charging, including the cable to the pack; not a BMS reading. [evidence](../../reports/checks/standard_view_evidence/shenzhen_charging.json) from `scripts/checks/standard_view_evidence.py`. |
+| `charginga` | `pack_current` | unchanged (A) | Readme: "current charging current". Sign and unit measured, [evidence](../../reports/checks/standard_view_evidence/shenzhen_charging.json) from `scripts/checks/standard_view_evidence.py`. |
+| `current_soc` | `soc` | unchanged (%) | Readme: "SOC for now". Raw range 0 to 100. Whether the vehicle or the station computes it is not stated. |
+| `out_power` | `pack_power` | unchanged (kW) | Readme: "current charging power". Equals `chargingv` x `charginga` / 1000, charge positive. |
+
+Not mapped: `total_charging_kwh`, `total_charging_min`, `current_energy_meter_value` and the two charging-gun temperatures (the gun, not the battery), which stay source-named.
 
 Other released fields retain their source names or a `source__` prefix with values unchanged; metadata identifiers retain their documented names. A round trip checks value preservation and does not establish an undocumented sensor meaning.

@@ -1,0 +1,395 @@
+﻿# Validation source for the changan data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: public data record at http://ivstskl.changan.com.cn/?p=2697, for Chen, X. et al., "Field data of 300 electric vehicle battery systems collected over three years",
+#   Nature Communications 16, 1217 (2025), doi:10.1038/s41467-025-56485-7 (CC BY 4.0), and its Supplementary Information (SI).
+# Schema: fielddata/loaders/changan_SCHEMA.md. Facts: fielddata/package_facts.csv (changan rows).
+# Check outputs: scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_audit_checks.py -> changan_out.txt, changan_out2.txt (raw data, vin1-vin3, read 2026-10-04);
+#   scripts/facts/data_cards.py -> reports/facts/_cache/data_cards_units.csv and data/data_cards.csv (2 vehicles measured: vin1, vin13);
+#   a direct re-check in this run (fielddata.loaders.changan.load(unit, nrows=200000), probetemperatures/batteryvoltage token counts for vin13).
+dataset: changan
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive, stated in Supplementary Table 2 ("+ for discharging and - for charging"). Measured on raw data (vin1 to vin3, full): with
+      chargestatus 1 (charging), 99.9 to 100 percent of rows have negative totalcurrent (435,417 of 435,936 in vin1); with chargestatus 3 (discharging), 76 to
+      83 percent have positive current and the rest negative, the paper's own expected signature of regenerative braking while driving (paper p. 4). Code 4
+      (rest, about 0.1 to 2.5 percent of rows) carries small positive current near full SOC, and the chargestatus-255 sentinel rows carry a fixed -1000 A
+      placeholder (see Missing-value placeholders), not a real reading. The standard view reverses the native sign to charge positive; the generic data-card
+      sign check (against SOC) agrees with charge positive on 91% of 344,469 steps over the 2 measured vehicles.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2 ("+ for discharging and - for charging"); paper p. 4 ("consistent with
+      the pattern of regenerative braking"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt and changan_out2.txt (per-chargestatus
+      negative/positive/zero current counts, vin1 to vin3); data/data_cards.csv (changan row, current_sign_as_loaded).
+    release_value: 'Native: discharge positive, stated in Supplementary Table 2 ("+ for discharging and - for charging").
+      Measured on raw data (vin1 to vin3, full): with chargestatus 1 (charging), 99.9 to 100 percent of rows have negative
+      totalcurrent (435,417 of 435,936 in vin1); with chargestatus 3 (discharging), 76 to 83 percent have positive current
+      and the rest negative, the paper''s own expected signature of regenerative braking while driving (paper p. 4).
+      Code 4 (rest, about 0.1 to 2.5 percent of rows) carries small positive current near full SOC, and the chargestatus-255
+      sentinel rows carry a fixed -1000 A placeholder (see Missing-value placeholders), not a real reading. The standard
+      view reverses the native sign to charge positive; the generic data-card sign check (against SOC) agrees with charge
+      positive on 91% of 344,469 steps over the 2 measured vehicles.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md energy and current-sign notes'
+      - 'unresolved: any charge/discharge split of changan''s duty cycle.'
+  - item: Current units
+    value: >-
+      Amperes, by the released column's role (Supplementary Table 2 gives totalcurrent as the pack current signal in the same table as totalvoltage in V;
+      no explicit unit cell is quoted for current in the schema, but the magnitudes are consistent with amperes: vin1 to vin3 medians -73.8 to -49.2 A while
+      charging and 1.9 to 3.6 A while discharging, plausible for a 155 Ah pack). One undocumented sentinel magnitude, exactly -1000 A, occurs only in the
+      chargestatus-255 rows (51 of vin1, 55 of vin2, 22 of vin3) and is not a reading.
+    status: Inferred
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2 and Note 2; fielddata/loaders/changan_SCHEMA.md (totalcurrent row);
+      scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt (per-chargestatus median current, vin1 to vin3).
+    release_value: 'Amperes, by the released column''s role (Supplementary Table 2 gives totalcurrent as the pack current
+      signal in the same table as totalvoltage in V; no explicit unit cell is quoted for current in the schema, but
+      the magnitudes are consistent with amperes: vin1 to vin3 medians -73.8 to -49.2 A while charging and 1.9 to 3.6
+      A while discharging, plausible for a 155 Ah pack). One undocumented sentinel magnitude, exactly -1000 A, occurs
+      only in the chargestatus-255 rows (51 of vin1, 55 of vin2, 22 of vin3) and is not a reading.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every current-based statistic in the data card (pack_current_filled_pct, pack_current_nonzero_pct)
+        and docs/descriptor/TABLE2_packages.md''s energy row.'
+  - item: Voltage units
+    value: >-
+      Volts, stated in Supplementary Table 2 for totalvoltage, minvoltagebattery, maxvoltagebattery and the entries of batteryvoltage. Measured: vin1 median
+      cell voltage 3.900 V over 352,021,920 entries and median maxvoltagebattery 3.925 V, both plausible NCM cell voltages, with no values above 10 (no V-to-mV
+      scaling issue as in Cao DTI). The chargestatus-0 and chargestatus-255 sentinel rows carry an undocumented exact 0 V (see Missing-value placeholders).
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2; scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt
+      (median_maxvoltagebattery_V, median_cell_V, maxvoltagebattery_gt10, cell_values_gt10, all 0 of 3,810,614 and 352,021,920 respectively, vin1).
+    release_value: 'Volts, stated in Supplementary Table 2 for totalvoltage, minvoltagebattery, maxvoltagebattery and
+      the entries of batteryvoltage. Measured: vin1 median cell voltage 3.900 V over 352,021,920 entries and median
+      maxvoltagebattery 3.925 V, both plausible NCM cell voltages, with no values above 10 (no V-to-mV scaling issue
+      as in Cao DTI). The chargestatus-0 and chargestatus-255 sentinel rows carry an undocumented exact 0 V (see Missing-value
+      placeholders).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure in the data card and docs/descriptor/TABLE2_packages.md'
+      - 'unresolved: the chemistry call below, which rests on the measured cell-voltage range.'
+  - item: Sampling interval
+    value: >-
+      Stated: 0.1 Hz, "a sampling frequency of 0.1 Hz" (paper p. 4), i.e. one row every 10 s. Measured (2 vehicles, vin1 and vin13, through the standard view):
+      median step 10.0 s, p10 10.0 s, p90 10.0 s. The authors state the field data "lacks idle-time records as the BMS stops recording when the EVs are turned
+      off" (paper pp. 4-5), so gaps in terminaltime longer than 10 s include periods the vehicle was off, not missed samples at the stated rate.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, p. 4, Results ("a sampling frequency of 0.1 Hz"); fielddata/package_facts.csv (changan,
+      data_card_sampling_interval_s, 10.0); data/data_cards.csv (changan row, sampling_median_s/p10/p90).
+    release_value: 'Stated: 0.1 Hz, "a sampling frequency of 0.1 Hz" (paper p. 4), i.e. one row every 10 s. Measured
+      (2 vehicles, vin1 and vin13, through the standard view): median step 10.0 s, p10 10.0 s, p90 10.0 s. The authors
+      state the field data "lacks idle-time records as the BMS stops recording when the EVs are turned off" (paper pp.
+      4-5), so gaps in terminaltime longer than 10 s include periods the vehicle was off, not missed samples at the
+      stated rate.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Rows-per-unit and hours-per-unit figures in the data card'
+      - 'unresolved: any rate-of-change statistic computed over a 10 s step'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s span figure, which is unaffected because it uses the
+        vehicle''s own relative clock, not a frame count.'
+  - item: Timestamps and time zone
+    value: >-
+      Relative only: terminaltime is "a relative time stamp in seconds", because the publisher "adjusted [the timestamps] into seconds for privacy protection"
+      (SI Note 2). The release therefore carries no calendar date and no time zone at all, for any vehicle. The authors state "the raw data is randomly ordered"
+      (SI Note 2, step 2), so terminaltime must be sorted before use; the loader does not sort by default. span_unit_years in package_facts.csv (975.4, about 3.25
+      years per vehicle summed over 300) assumes the publisher's relative-second adjustment preserves each vehicle's true elapsed duration, which is not itself
+      verifiable from the release.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Note 2 (timestamp adjustment for privacy; "the raw data is randomly ordered");
+      fielddata/loaders/changan_SCHEMA.md (terminaltime row); fielddata/package_facts.csv (changan, span_unit_years, data_card_timestamps = relative).
+    release_value: 'Relative only: terminaltime is "a relative time stamp in seconds", because the publisher "adjusted
+      [the timestamps] into seconds for privacy protection" (SI Note 2). The release therefore carries no calendar date
+      and no time zone at all, for any vehicle. The authors state "the raw data is randomly ordered" (SI Note 2, step
+      2), so terminaltime must be sorted before use; the loader does not sort by default. span_unit_years in package_facts.csv
+      (975.4, about 3.25 years per vehicle summed over 300) assumes the publisher''s relative-second adjustment preserves
+      each vehicle''s true elapsed duration, which is not itself verifiable from the release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s footnote that changan''s span is "time elapsed, not a
+        calendar period" (because changan has no calendar timestamps, unlike every other release in that table with
+        a stated service span)'
+      - 'unresolved: no absolute date can be assigned to any changan row.'
+  - item: Channel order and indexing
+    value: >-
+      96 `~`-separated entries in batteryvoltage per present row (every present string in vin1 has exactly 96 entries, re-verified in this run on a 200,000-row
+      sample of vin13: 96 in every row). The paper states the pack is "96 cells connected in series" (p. 4) but does not state that the released entry order
+      follows physical series position (for example terminal-to-terminal); the loader's `expand()` keeps the released order as channel index 1 to 96 without
+      remapping.
+    status: Inferred
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, p. 4, Results ("96 cells connected in series"); fielddata/loaders/changan_SCHEMA.md (batteryvoltage row,
+      expand()); direct re-check in this run, fielddata.loaders.changan.load("vin13", nrows=200000), batteryvoltage token count 96 in all 200,000 sampled rows.
+    release_value: '96 `~`-separated entries in batteryvoltage per present row (every present string in vin1 has exactly
+      96 entries, re-verified in this run on a 200,000-row sample of vin13: 96 in every row). The paper states the pack
+      is "96 cells connected in series" (p. 4) but does not state that the released entry order follows physical series
+      position (for example terminal-to-terminal); the loader''s `expand()` keeps the released order as channel index
+      1 to 96 without remapping.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cell_channels_measured = 28,800 in fielddata/package_facts.csv (300 x 96)'
+      - 'unresolved: any claim that channel N is a specific physical series position.'
+  - item: Temperature channels and units
+    value: >-
+      32 probes, degrees Celsius, at 1 C resolution ("Temperature collected from sensors", SI Table 2; 1 C resolution from the authors' response to Reviewer 2,
+      comment 7, Transparent Peer Review file). Re-verified directly in this run: every present probetemperatures string in a 200,000-row sample of vin13 has
+      exactly 32 `~`-separated tokens, matching the schema's vin1-to-vin3 check. The generic data-card measurement reports 33 probes for both measured vehicles
+      (vin1, vin13); this is a counting artifact of the standard-view accumulator, not a 33rd sensor: it also counts the retained `source__probetemperatures`
+      string (kept only for rows whose tokens need renormalization, per the standard-view mapping) as if it were an extra temperature channel, because that
+      column's name contains "temp" and does not contain "amb" or "count". No probe is dropped or added by this; the release has 32 probes.
+    status: Conflict
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2 (probetemperatures) and authors' response to Reviewer 2, comment 7
+      (Transparent Peer Review file, 1 C resolution); scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt (probetemperatures_entries_per_row,
+      {32: 3,666,895}, vin1); data/data_cards.csv and reports/facts/_cache/data_cards_units.csv (changan rows, temp_probes = 33 for vin1 and vin13); direct
+      re-check in this run (200,000-row probetemperatures token count for vin13, {32: 200000}); fielddata/loaders/changan_SCHEMA.md (standard-view table,
+      `source__probetemperatures` kept for normalization, not a sensor).
+    release_value: '32 probes, degrees Celsius, at 1 C resolution ("Temperature collected from sensors", SI Table 2;
+      1 C resolution from the authors'' response to Reviewer 2, comment 7, Transparent Peer Review file). Re-verified
+      directly in this run: every present probetemperatures string in a 200,000-row sample of vin13 has exactly 32 `~`-separated
+      tokens, matching the schema''s vin1-to-vin3 check. The generic data-card measurement reports 33 probes for both
+      measured vehicles (vin1, vin13); this is a counting artifact of the standard-view accumulator, not a 33rd sensor:
+      it also counts the retained `source__probetemperatures` string (kept only for rows whose tokens need renormalization,
+      per the standard-view mapping) as if it were an extra temperature channel, because that column''s name contains
+      "temp" and does not contain "amb" or "count". No probe is dropped or added by this; the release has 32 probes.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv''s data_card_temperature row ("33 probes plus highest and lowest")
+        should read 32'
+      - 'unresolved: docs/DATA_CARDS.md''s changan card text inherits the same miscount if it quotes this field
+        verbatim.'
+  - item: SOC source
+    value: >-
+      soc, the BMS's own onboard estimate (Supplementary Table 2). The paper documents that this estimate degrades with age: "SOC estimation error of BMS"
+      grows "because the BMS cannot timely update battery capacity information" (paper p. 5; SI Note 2, step 5). Measured: idle, near-full-SOC rows
+      (chargestatus 4) carry soc near 97 to 100 percent, consistent with a plausible post-charge rest state. Range 0 to 100 percent (data card: SOC filled
+      100.0% of rows in both measured vehicles).
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, p. 5 ("SOC estimation error of BMS"); Supplementary Information, SI Note 2, step 5;
+      fielddata/loaders/changan_SCHEMA.md (soc row); scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt (median_soc by chargestatus, vin1 to vin3).
+    release_value: 'soc, the BMS''s own onboard estimate (Supplementary Table 2). The paper documents that this estimate
+      degrades with age: "SOC estimation error of BMS" grows "because the BMS cannot timely update battery capacity
+      information" (paper p. 5; SI Note 2, step 5). Measured: idle, near-full-SOC rows (chargestatus 4) carry soc near
+      97 to 100 percent, consistent with a plausible post-charge rest state. Range 0 to 100 percent (data card: SOC
+      filled 100.0% of rows in both measured vehicles).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for changan inherits the paper''s own documented BMS SOC drift with
+        vehicle age, not an independently verified SOC.'
+  - item: Pack-voltage meaning
+    value: >-
+      totalvoltage, stated as the pack voltage in Supplementary Table 2. Measured: consistent in scale with 96 times the released per-cell range (median cell
+      voltage 3.900 V; 96 x 3.900 = 374.4 V, a plausible NCM pack voltage). An undocumented exact 0 V occurs in two distinct sentinel situations (chargestatus 0
+      and chargestatus 255, see Missing-value placeholders); outside those rows, totalvoltage is never 0.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2 (totalvoltage); fielddata/loaders/changan_SCHEMA.md (totalvoltage row);
+      scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt (totalvoltage_zero by chargestatus, vin1 to vin3).
+    release_value: 'totalvoltage, stated as the pack voltage in Supplementary Table 2. Measured: consistent in scale
+      with 96 times the released per-cell range (median cell voltage 3.900 V; 96 x 3.900 = 374.4 V, a plausible NCM
+      pack voltage). An undocumented exact 0 V occurs in two distinct sentinel situations (chargestatus 0 and chargestatus
+      255, see Missing-value placeholders); outside those rows, totalvoltage is never 0.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a changan-based analysis'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s energy figure, which assumes totalvoltage and batteryvoltage
+        describe the same physical pack.'
+  - item: Missing-value placeholders
+    value: >-
+      Several undocumented sentinels, found in the raw data (vin1 to vin3, full) and not described by the publisher (package_facts.csv:
+      sentinels_documented = no). (1) chargestatus 0: the whole BMS block (soc, current, pack voltage, cell-voltage extremes, maximum temperature) is exactly
+      0, while speed and odometer can carry real values (0 rows in vin1, 169 in vin2, 421 in vin3). (2) chargestatus 255: totalvoltage and cell-voltage
+      extremes are 0, totalcurrent is exactly -1000 A, soc is 4 and maximum temperature is -40 C (51, 55, 22 rows). A current of exactly -1000 A occurs in no
+      other row of these three vehicles. (3) batteryvoltage and probetemperatures are missing together in 3.8 to 6.8 percent of rows across vin1 to vin3
+      (143,719 of 3,810,614 in vin1), with no empty entry ever found inside a present string. `clean=True` masks exact-zero totalvoltage, minvoltagebattery and
+      maxvoltagebattery, and totalcurrent of exactly -1000, one value at a time; soc, current and temperature can legitimately be 0 and are left as released
+      (including the chargestatus-255 rows' soc = 4 and -40 C, which are kept, not masked, because low readings can be real).
+    status: Conflict
+    source: >-
+      scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt and changan_out2.txt ("rows with totalcurrent == -1000, chargestatus 255 or
+      totalvoltage 0", vin1 to vin3); fielddata/loaders/changan_SCHEMA.md (Sentinels found in the data); fielddata/package_facts.csv (changan,
+      sentinels_documented, no).
+    release_value: 'Several undocumented sentinels, found in the raw data (vin1 to vin3, full) and not described by
+      the publisher (package_facts.csv: sentinels_documented = no). (1) chargestatus 0: the whole BMS block (soc, current,
+      pack voltage, cell-voltage extremes, maximum temperature) is exactly 0, while speed and odometer can carry real
+      values (0 rows in vin1, 169 in vin2, 421 in vin3). (2) chargestatus 255: totalvoltage and cell-voltage extremes
+      are 0, totalcurrent is exactly -1000 A, soc is 4 and maximum temperature is -40 C (51, 55, 22 rows). A current
+      of exactly -1000 A occurs in no other row of these three vehicles. (3) batteryvoltage and probetemperatures are
+      missing together in 3.8 to 6.8 percent of rows across vin1 to vin3 (143,719 of 3,810,614 in vin1), with no empty
+      entry ever found inside a present string. `clean=True` masks exact-zero totalvoltage, minvoltagebattery and maxvoltagebattery,
+      and totalcurrent of exactly -1000, one value at a time; soc, current and temperature can legitimately be 0 and
+      are left as released (including the chargestatus-255 rows'' soc = 4 and -40 C, which are kept, not masked, because
+      low readings can be real).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any changan statistic computed without first checking chargestatus 0/255 or batteryvoltage/probetemperatures
+        missingness'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s energy figure (16.294 MWh) is unaffected because it is
+        computed from stated configuration, not from these rows.'
+  - item: Chemistry
+    value: >-
+      NCM, stated directly: "300 EVs equipped with NCM lithium-ion batteries" (paper p. 4, Results). Measured cell voltages (median 3.900 V, vin1) are
+      consistent with NCM and well above a typical LFP end-of-charge plateau, agreeing with the release's own voltage-ratio rule without needing to rely on it.
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, p. 4, Results ("300 EVs equipped with NCM lithium-ion batteries"); fielddata/package_facts.csv (changan,
+      chemistry, NCM, basis stated); scripts/checks/source_audit/changan_cloverleaf_fei_agv/changan_out.txt (median_cell_V, 3.9, vin1).
+    release_value: 'NCM, stated directly: "300 EVs equipped with NCM lithium-ion batteries" (paper p. 4, Results). Measured
+      cell voltages (median 3.900 V, vin1) are consistent with NCM and well above a typical LFP end-of-charge plateau,
+      agreeing with the release''s own voltage-ratio rule without needing to rely on it.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md changan row ("NMC")'
+      - 'unresolved: any voltage-based fault rule tuned to LFP end-of-charge behaviour would not apply to this fleet.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      96 series positions, stated directly ("96 cells connected in series", paper p. 4) and measured as 96 batteryvoltage entries per present row in every
+      vehicle sampled. Whether a series position holds more than one physical cell in parallel is not stated anywhere in the paper, SI or the public data
+      record; the project's rule (package_facts.csv note C1: "where no parallel count is stated, the release's number is used") therefore counts 96 cells per
+      vehicle (28,800 over 300 vehicles), which is a lower bound on the true physical cell count if any series position is in fact a parallel group.
+    status: Inferred
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, p. 4, Results ("96 cells connected in series", "rated capacity of 155 Ah"); fielddata/package_facts.csv
+      (changan, cells_liion, 28800, note citing rule C1); docs/DECISIONS.md, rule C1.
+    release_value: '96 series positions, stated directly ("96 cells connected in series", paper p. 4) and measured as
+      96 batteryvoltage entries per present row in every vehicle sampled. Whether a series position holds more than
+      one physical cell in parallel is not stated anywhere in the paper, SI or the public data record; the project''s
+      rule (package_facts.csv note C1: "where no parallel count is stated, the release''s number is used") therefore
+      counts 96 cells per vehicle (28,800 over 300 vehicles), which is a lower bound on the true physical cell count
+      if any series position is in fact a parallel group.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md changan row ("28,800 Li-ion")'
+      - 'unresolved: any statement that a batteryvoltage channel is necessarily a single physical cell.'
+  - item: Nominal pack voltage
+    value: 'Computed: 96 x 3.6 V = 345.6 V, using stated NCM chemistry and 96 series positions. Parallel count is not stated.'
+    status: Computed
+    source: doi:10.1038/s41467-025-56485-7, Results p. 4 (NCM, 96 cells in series); fielddata/loaders/changan_SCHEMA.md. Chemistry-based nominal-voltage convention.
+    release_value: 'Computed: 96 x 3.6 V = 345.6 V, using stated NCM chemistry and 96 series positions. Parallel count is not stated.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 155 Ah rated pack capacity, stated. This rating takes precedence over earlier charge/SOC estimates.
+    status: Stated
+    source: doi:10.1038/s41467-025-56485-7, Results p. 4 (rated capacity 155 Ah); fielddata/loaders/changan_SCHEMA.md, batteryvoltage row.
+    release_value: 155 Ah rated pack capacity, stated. This rating takes precedence over earlier charge/SOC estimates.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      300 vehicles, stated in the paper's title ("300 electric vehicle battery systems") and measured exactly: `fielddata.systems("changan")` lists 300 RAR
+      members, one per vehicle, with no conflict between the stated and measured counts (unlike Cao's 514-against-515). No other release in this catalog is a
+      300-vehicle Chinese passenger-EV NCM fleet on this publisher's platform; `deng` (20 BAIC taxis, CATL NCM, different manufacturer and much smaller fleet)
+      and `beijing_ev` (1 unidentified vehicle) are the closest in domain and neither is a plausible duplicate on scale or publisher alone. docs/DECISIONS.md
+      records no overlap finding for changan, and no formal cross-release fingerprint test was run (as for Cao), because no other release shares its scale
+      or publisher.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, title and p. 4; fielddata/package_facts.csv (changan, units_released, 300, rule "one RAR per vehicle");
+      docs/descriptor/TABLE2_packages.md (changan, deng, beijing_ev rows); docs/DECISIONS.md (no changan overlap row).
+    release_value: '300 vehicles, stated in the paper''s title ("300 electric vehicle battery systems") and measured
+      exactly: `fielddata.systems("changan")` lists 300 RAR members, one per vehicle, with no conflict between the stated
+      and measured counts (unlike Cao''s 514-against-515). No other release in this catalog is a 300-vehicle Chinese
+      passenger-EV NCM fleet on this publisher''s platform; `deng` (20 BAIC taxis, CATL NCM, different manufacturer
+      and much smaller fleet) and `beijing_ev` (1 unidentified vehicle) are the closest in domain and neither is a plausible
+      duplicate on scale or publisher alone. docs/DECISIONS.md records no overlap finding for changan, and no formal
+      cross-release fingerprint test was run (as for Cao), because no other release shares its scale or publisher.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md changan unit count (300)'
+      - 'unresolved: no record of cross-release duplication for changan exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      No sessions or snippets: one continuous per-vehicle telemetry log per RAR member, at the stated 10 s rate whenever the vehicle was on. The authors state
+      the BMS "stops recording when the EVs are turned off" (paper pp. 4-5), so idle-time periods are gaps in terminaltime, not logged rows; "the raw data is
+      randomly ordered" (SI Note 2, step 2), so row order within a vehicle's file does not follow terminaltime until sorted; whole data frames (and the paired
+      batteryvoltage/probetemperatures block) can be missing while the vehicle drives or charges (SI Note 2, step 4). The card's record length is the
+      raw per-vehicle median of 2,619,339 rows across all 300 vehicles, as saved in data/data_cards.csv and data_card_record_length.
+      Earlier two-vehicle context only: vin1 and vin13 had a median of 3,750,681 rows, not the fleet card value. Vehicle file size is up to about 3 GB of text.
+    status: Agree
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Note 2, step 4 ("Limited data quality"); fielddata/loaders/changan_SCHEMA.md
+      (Gaps and data quality); data/data_cards.csv (changan row, rows_per_unit_median).
+    release_value: 'No sessions or snippets: one continuous per-vehicle telemetry log per RAR member, at the stated
+      10 s rate whenever the vehicle was on. The authors state the BMS "stops recording when the EVs are turned off"
+      (paper pp. 4-5), so idle-time periods are gaps in terminaltime, not logged rows; "the raw data is randomly ordered"
+      (SI Note 2, step 2), so row order within a vehicle''s file does not follow terminaltime until sorted; whole data
+      frames (and the paired batteryvoltage/probetemperatures block) can be missing while the vehicle drives or charges
+      (SI Note 2, step 4). The card''s record length is the raw per-vehicle median of 2,619,339 rows across all 300
+      vehicles, as saved in data/data_cards.csv and data_card_record_length. Earlier two-vehicle context only:
+      vin1 and vin13 had a median of 3,750,681 rows, not the fleet card value. Vehicle file size is up to about 3 GB of text.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_record_length ("2619339 rows median", 300 vehicles) in fielddata/package_facts.csv'
+      - 'unresolved: any claim of continuous, evenly logged coverage across a vehicle''s whole stated service period.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released. chargestatus (values 0, 1, 3, 4, 255) is an undocumented operating-mode code (1 = charging,
+      3 = discharging per SI Table 2; 0, 4 and 255 are not defined by the publisher), not a label: it never marks a battery fault, only a charging state or an
+      undocumented sentinel condition (see Missing-value placeholders). docs/descriptor/TABLE3_faults.md has no changan row, and
+      fielddata/package_facts.csv already records fault_onset_timestamp = no for this release.
+    status: Not logged
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Table 2 (chargestatus codes); fielddata/package_facts.csv (changan,
+      fault_onset_timestamp, no); docs/descriptor/TABLE3_faults.md (no changan row).
+    release_value: 'No fault, event or anomaly label of any kind is released. chargestatus (values 0, 1, 3, 4, 255)
+      is an undocumented operating-mode code (1 = charging, 3 = discharging per SI Table 2; 0, 4 and 255 are not defined
+      by the publisher), not a label: it never marks a battery fault, only a charging state or an undocumented sentinel
+      condition (see Missing-value placeholders). docs/descriptor/TABLE3_faults.md has no changan row, and fielddata/package_facts.csv
+      already records fault_onset_timestamp = no for this release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect'
+      - 'unresolved: any future analysis that treats chargestatus as a health or fault indicator would need new
+        evidence not present in this release.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper says "300 diverse electric vehicles" (p. 1) and "300 EVs equipped with NCM lithium-ion batteries" (p. 4). It does not name a vehicle type such as passenger car or bus.
+    status: Unknown
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, pp. 1 and 4.
+    release_value: >-
+      Not stated. The paper says "300 diverse electric vehicles" (p. 1) and "300 EVs equipped with NCM lithium-ion batteries" (p. 4). It does not name a vehicle type such as passenger car or bus.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: terminaltime was adjusted "into seconds for privacy protection" (SI Note 2), removing calendar dates and time zone from the release; the raw
+      data "is randomly ordered" (SI Note 2, step 2) and the release is explicitly "with sensitive information removing" in the sense that it is relative-time
+      only (no vehicle identifiers beyond the vin-numbered archive members). The authors list sorting by terminaltime, splitting the `~`-separated columns and
+      interpolating single missing-sensor values as preprocessing steps that users of the raw data must still perform themselves (SI Note 2); the released
+      files have not had those steps applied, and the loader does not apply them either beyond the documented `clean=True` sentinel masking (exact-zero
+      totalvoltage/minvoltagebattery/maxvoltagebattery and exact -1000 totalcurrent).
+    status: Stated
+    source: >-
+      https://doi.org/10.1038/s41467-025-56485-7, Supplementary Information, SI Note 2 (privacy adjustment, random ordering, preprocessing left to the user);
+      fielddata/loaders/changan_SCHEMA.md (Gaps and data quality; clean=True masking).
+    release_value: 'Stated: terminaltime was adjusted "into seconds for privacy protection" (SI Note 2), removing calendar
+      dates and time zone from the release; the raw data "is randomly ordered" (SI Note 2, step 2) and the release is
+      explicitly "with sensitive information removing" in the sense that it is relative-time only (no vehicle identifiers
+      beyond the vin-numbered archive members). The authors list sorting by terminaltime, splitting the `~`-separated
+      columns and interpolating single missing-sensor values as preprocessing steps that users of the raw data must
+      still perform themselves (SI Note 2); the released files have not had those steps applied, and the loader does
+      not apply them either beyond the documented `clean=True` sentinel masking (exact-zero totalvoltage/minvoltagebattery/maxvoltagebattery
+      and exact -1000 totalcurrent).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every changan statistic in the data card and docs/descriptor/TABLE2_packages.md is computed
+        on the as-released (unsorted, unsplit) files through the loader, which performs the column splitting itself
+        but not the authors'' recommended sorting or interpolation.'

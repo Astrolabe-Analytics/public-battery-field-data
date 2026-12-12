@@ -1,0 +1,305 @@
+# Validation source for the birds_cubesat data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md;
+# "Not logged" is used here for channels the release has no column for at all; scripts/facts/data_cards.py's
+# VALIDATION_STATUS dict does not yet list "Not logged" as a key, so validation_lines() raises on this file until
+# that dict is extended -- see reviews/newdata/final/REVIEW_VALIDATION_STAGE3D.md for the exact finding).
+# Release: Jara, A. and Lepcha, P., Mendeley Data, doi:10.17632/8kp25ycf63.1, CC BY 4.0, described in Jara, Lepcha,
+# Kim, Masui, Yamauchi, Maeda and Cho, "On-orbit electrical power system dataset of 1U CubeSat constellation",
+# Data in Brief 45, 108697 (2022), doi:10.1016/j.dib.2022.108697 (read through Europe PMC, PMC9679683).
+# Schema: fielddata/loaders/birds_cubesat_SCHEMA.md. Facts: fielddata/package_facts.csv (birds_cubesat rows);
+# docs/descriptor/paper_claims.csv (birds_cubesat row). Measured on the cached release, raw (clean=True masks nothing known).
+dataset: birds_cubesat
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Unknown. `Ibatt_mA`'s sign convention "is not stated" anywhere in the paper (schema). Unlike brazil_star,
+      there is no indirect arithmetic clue to reason a direction from here: no SOC signal or other reference exists
+      in the release to cross-check against (package_facts.csv: "No SOC signal"), so this genuinely cannot be
+      established, only flagged.
+    status: Unknown
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("Current sign convention is not stated."); scripts/facts/data_cards.py
+      SIGN_INFO ("birds_cubesat": "Battery current logged, but its sign is not stated or established.");
+      fielddata/package_facts.csv (birds_cubesat, energy_basis note, "not computable from the data (no SOC)").
+    release_value: 'Unknown. `Ibatt_mA`''s sign convention "is not stated" anywhere in the paper (schema). Unlike brazil_star,
+      there is no indirect arithmetic clue to reason a direction from here: no SOC signal or other reference exists
+      in the release to cross-check against (package_facts.csv: "No SOC signal"), so this genuinely cannot be established,
+      only flagged.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any directional (charge/discharge) claim built on birds_cubesat `Ibatt_mA`.'
+  - item: Current units
+    value: Stated. Milliamperes, calibrated from a raw hexadecimal reading (schema); TSURU raw range -653 to 1,200 mA.
+    status: Stated
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md (Columns: "Ibatt_raw, Ibatt_mA (mA)... TSURU raw ranges... -653 to 1,200 mA").
+    release_value: Stated. Milliamperes, calibrated from a raw hexadecimal reading (schema); TSURU raw range -653 to
+      1,200 mA.
+    paper_value: ''
+    claims:
+      - 'unresolved: The 0.001 scale factor to `source__Ibatt_A` in the standard-view mapping.'
+  - item: Voltage units
+    value: >-
+      Stated. Volts, calibrated from `Vbat_raw` (schema); TSURU raw range 0 to 4.22 V, plausible for a battery of up
+      to 3 NiMH cells in series (3 x 1.2 V nominal, about 3.6 V, with headroom to 4.22 V during charge; see Pack
+      configuration item).
+    status: Stated
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md (Columns: "Vbat_raw, Vbat_V (V)... TSURU raw ranges: 0 to 4.22 V"; Battery, paper Table 2).
+    release_value: Stated. Volts, calibrated from `Vbat_raw` (schema); TSURU raw range 0 to 4.22 V, plausible for a
+      battery of up to 3 NiMH cells in series (3 x 1.2 V nominal, about 3.6 V, with headroom to 4.22 V during charge;
+      see Pack configuration item).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim relating Vbat_V to a 3-cell NiMH series stack.'
+  - item: Sampling interval
+    value: >-
+      Conflict. The paper states sampling every 90 s nominal, or 10 s in fast mode. The measured median step is 5 s
+      for NEPALISAT, RAAVANA and UGUISU and 10 to 11.3 s for TSURU (schema; data/data_cards.csv data_card_sampling_interval_s
+      5.0, p10 5.0, p90 5.0), matching neither of the paper's two stated cadences.
+      docs/descriptor/paper_claims.csv records this exact mismatch directly against the release.
+    status: Conflict
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("The paper says sampling is every 90 s, or 10 s in fast mode. The
+      sheets step every 5 s or about 10 s."); docs/descriptor/paper_claims.csv (birds_cubesat, "Sampling steps every
+      5 s or about 10 s, where the paper gives 90 s or 10 s."); fielddata/package_facts.csv (birds_cubesat, data_card_sampling_interval_s, 5.0).
+    release_value: Conflict. The paper states sampling every 90 s nominal, or 10 s in fast mode. The measured median
+      step is 5 s for NEPALISAT, RAAVANA and UGUISU and 10 to 11.3 s for TSURU (schema; data/data_cards.csv data_card_sampling_interval_s
+      5.0, p10 5.0, p90 5.0), matching neither of the paper's two stated cadences. docs/descriptor/paper_claims.csv
+      records this exact mismatch directly against the release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_sampling_interval_s (5.0) in package_facts.csv'
+      - 'unresolved: any claim treating birds_cubesat as sampled at the paper''s stated 90 s or 10 s cadence.'
+  - item: Timestamps and time zone
+    value: >-
+      Conflict. `time_s` is seconds within one orbit's collection (paper Table 1), not a calendar time; the download
+      date comes only from the sheet name, not from any in-sheet clock, and its time zone is not stated. The
+      record's own claim that the files run "since their deployment into orbit until the end of its life" is
+      contradicted by the data: three of the four satellites have only 2 or 3 dated downloads, months apart
+      (NEPALISAT 3 over 2020-11-09 to 2021-04-10; RAAVANA 2 over 2021-02-13 to 2021-03-11; UGUISU 3 over 2020-10-23
+      to 2021-04-10; measured, systems()), i.e. a set of sparse snapshots, not a continuous record.
+    status: Conflict
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("Paper and data disagree... The record says the files run 'since
+      their deployment into orbit until the end of its life'. Three satellites have only 2 or 3 downloads, months
+      apart."); fielddata/loaders/birds_cubesat.py (`systems`, download counts and dates).
+    release_value: 'Conflict. `time_s` is seconds within one orbit''s collection (paper Table 1), not a calendar time;
+      the download date comes only from the sheet name, not from any in-sheet clock, and its time zone is not stated.
+      The record''s own claim that the files run "since their deployment into orbit until the end of its life" is contradicted
+      by the data: three of the four satellites have only 2 or 3 dated downloads, months apart (NEPALISAT 3 over 2020-11-09
+      to 2021-04-10; RAAVANA 2 over 2021-02-13 to 2021-03-11; UGUISU 3 over 2020-10-23 to 2021-04-10; measured, systems()),
+      i.e. a set of sparse snapshots, not a continuous record.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_timestamps ("relative") in package_facts.csv'
+      - 'unresolved: any claim treating birds_cubesat as a continuous in-orbit record rather than discrete snapshots.'
+  - item: Channel order and indexing
+    value: >-
+      Agree. All 50 sheets share the same 37 columns in the same position; the loader names columns by position
+      (`COLUMNS`), not by header text, specifically because header spelling varies between sheets ("Time Stamp" vs
+      "Time stamp", "Tbatt raw)" with a stray parenthesis) -- this position-based reading is required precisely
+      because the header text itself is not reliable, and is confirmed consistent across all 50 sheets of all 4
+      satellites.
+    status: Agree
+    source: fielddata/loaders/birds_cubesat.py (`COLUMNS`, `load`); fielddata/loaders/birds_cubesat_SCHEMA.md ("Header spelling varies between sheets... load() names them by position").
+    release_value: Agree. All 50 sheets share the same 37 columns in the same position; the loader names columns by
+      position (`COLUMNS`), not by header text, specifically because header spelling varies between sheets ("Time Stamp"
+      vs "Time stamp", "Tbatt raw)" with a stray parenthesis) -- this position-based reading is required precisely because
+      the header text itself is not reliable, and is confirmed consistent across all 50 sheets of all 4 satellites.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim relying on in-file header text rather than column position for birds_cubesat.'
+  - item: Temperature channels and units
+    value: Stated. `Tbatt_C`, degrees C, calibrated from `Tbatt_raw` (schema); TSURU raw range -22.7 to 24.4 degC, plausible for a satellite battery cycling between sun and shadow.
+    status: Stated
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md (Columns: "Tbatt_raw, Tbatt_C (degC)... -22.7 to 24.4 degC").
+    release_value: Stated. `Tbatt_C`, degrees C, calibrated from `Tbatt_raw` (schema); TSURU raw range -22.7 to 24.4
+      degC, plausible for a satellite battery cycling between sun and shadow.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_temperature ("1 probe") in package_facts.csv.'
+  - item: SOC source
+    value: >-
+      Not logged. No SOC channel or equivalent estimate is released. package_facts.csv's energy note states this
+      directly: "not computable from the data (no SOC)".
+    status: Not logged
+    source: fielddata/package_facts.csv (birds_cubesat, energy_mwh note, "not computable from the data (no SOC)"); fielddata/loaders/birds_cubesat_SCHEMA.md (Columns).
+    release_value: 'Not logged. No SOC channel or equivalent estimate is released. package_facts.csv''s energy note
+      states this directly: "not computable from the data (no SOC)".'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_soc ("no") in package_facts.csv.'
+  - item: Pack-voltage meaning
+    value: >-
+      Stated. `Vbat_V`, "Battery voltage" (schema), one pack-level reading; no per-cell voltages are released (package_facts.csv: "No individual cell-voltage channels are released").
+    status: Stated
+    source: fielddata/loaders/birds_cubesat_SCHEMA.md (Columns); fielddata/package_facts.csv (birds_cubesat, cell_channels_measured, "", basis "not_in_release", "No individual cell-voltage channels are released.").
+    release_value: 'Stated. `Vbat_V`, "Battery voltage" (schema), one pack-level reading; no per-cell voltages are released
+      (package_facts.csv: "No individual cell-voltage channels are released").'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage ("yes, 100.0% filled") in package_facts.csv.'
+  - item: Missing-value placeholders
+    value: >-
+      Agree. "None known. clean=True masks nothing." (schema, Cleaning); package_facts.csv's sentinels_documented is
+      "no" (the public record and documentation state no sentinel convention). Mixed numeric/text raw-code columns
+      in the held workbook (e.g. Vpy_raw, Ibatt_raw, Tbatt_raw in TSURU) are kept unchanged by the loader and the
+      standard view and tagged with their original type in processed Parquet, rather than being treated as or
+      confused with a sentinel code.
+    status: Agree
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("Cleaning"; "In the held workbook, some raw-code columns mix
+      numeric cells and text cells..."); fielddata/package_facts.csv (birds_cubesat, sentinels_documented, "no").
+    release_value: Agree. "None known. clean=True masks nothing." (schema, Cleaning); package_facts.csv's sentinels_documented
+      is "no" (the public record and documentation state no sentinel convention). Mixed numeric/text raw-code columns
+      in the held workbook (e.g. Vpy_raw, Ibatt_raw, Tbatt_raw in TSURU) are kept unchanged by the loader and the standard
+      view and tagged with their original type in processed Parquet, rather than being treated as or confused with a
+      sentinel code.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that birds_cubesat raw-code columns'' mixed types represent a sentinel or error condition.'
+  - item: Chemistry
+    value: Stated. NiMH (Eneloop BK-3MCCE), paper Section 2 and Table 2.
+    status: Stated
+    source: https://doi.org/10.1016/j.dib.2022.108697, Section 2 and Table 2; fielddata/package_facts.csv (birds_cubesat, chemistry, "NiMH", stated).
+    release_value: Stated. NiMH (Eneloop BK-3MCCE), paper Section 2 and Table 2.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md birds_cubesat row ("NiMH").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Stated. Six Eneloop NiMH cells, 3 in series and 2 in parallel (paper Table 2); cell rated capacity 2,000 mAh,
+      nominal 1.2 V, giving the stated 14.4 Wh nominal pack energy (3 x 1.2 V x 2 x 2.0 Ah), used directly as
+      energy_mwh since no SOC exists to measure usable energy from the data.
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.dib.2022.108697, Section 2 and Table 2; fielddata/loaders/birds_cubesat.py (`BATTERY`
+      dict); fielddata/package_facts.csv (birds_cubesat, energy_mwh, 5.76e-05, derived, "4 satellites x 6 NiMH cells (3S2P) x 2.0 Ah x 1.2 V, paper Table 2").
+    release_value: Stated. Six Eneloop NiMH cells, 3 in series and 2 in parallel (paper Table 2); cell rated capacity
+      2,000 mAh, nominal 1.2 V, giving the stated 14.4 Wh nominal pack energy (3 x 1.2 V x 2 x 2.0 Ah), used directly
+      as energy_mwh since no SOC exists to measure usable energy from the data.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md birds_cubesat row ("NiMH" chemistry, energy figure).'
+  - item: Nominal pack voltage
+    value: Not stated as a pack nominal voltage. The NiMH cell is stated as 1.2 V, but no new NiMH per-cell convention is introduced here. The 4.2 V charger output is a maximum charging voltage, not a nominal pack rating.
+    status: Unknown
+    source: doi:10.1016/j.dib.2022.108697, Section 2.1 and Table 2, https://pmc.ncbi.nlm.nih.gov/articles/PMC9679683/; fielddata/loaders/birds_cubesat_SCHEMA.md.
+    release_value: Not stated as a pack nominal voltage. The NiMH cell is stated as 1.2 V, but no new NiMH per-cell convention is introduced here. The 4.2 V charger output is a maximum charging voltage, not a nominal pack rating.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Computed: 2 parallel x 2.000 Ah typical = 4.0 Ah typical per pack (3.8 Ah on the 1.900 Ah minimum cell basis). Not measured usable capacity. The paper calls 2000 mAh rated, while the cell specification distinguishes typical from minimum.'
+    status: Computed
+    source: doi:10.1016/j.dib.2022.108697, Section 2.1 and Table 2 (BK-3MCCE, 3S2P); Panasonic BK-3MCC datasheet, capacity table and footnote 1, https://batterijenhuis.nl/image/data/datasheets/eneloop/datasheet-BK-3MCCE.pdf (indexed text); Panasonic BK-3MCCE2BT6 Specifications (up to 2000 mAh, minimum 1900 mAh).
+    release_value: 'Computed: 2 parallel x 2.000 Ah typical = 4.0 Ah typical per pack (3.8 Ah on the 1.900 Ah minimum cell basis). Not measured usable capacity. The paper calls 2000 mAh rated, while the cell specification distinguishes typical from minimum.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Agree. Four satellites (NEPALISAT, RAAVANA, TSURU, UGUISU), one battery workbook each; fielddata.systems("birds_cubesat")
+      measures exactly these 4 rows (units_released = 4, measured, "Rule: one battery per satellite"). birds_cubesat
+      is the only satellite/CubeSat release in the catalog, kept as its own "satellite" application class separate
+      from eVTOL and aerospace (package_facts.csv); cross-release overlap is implausible on its face. TSURU's two
+      non-dated "Test1 w batt"/"Test2 wo batt" sheets are explicitly excluded from the counted downloads and
+      observed hours (loader `sheets()`, kind = "test").
+    status: Agree
+    source: >-
+      fielddata/loaders/birds_cubesat.py (`systems`, `sheets`, `kind`); fielddata/package_facts.csv (birds_cubesat,
+      units_released, 4; application, "satellite", "a class of its own, kept separate from eVTOL and aerospace").
+    release_value: 'Agree. Four satellites (NEPALISAT, RAAVANA, TSURU, UGUISU), one battery workbook each; fielddata.systems("birds_cubesat")
+      measures exactly these 4 rows (units_released = 4, measured, "Rule: one battery per satellite"). birds_cubesat
+      is the only satellite/CubeSat release in the catalog, kept as its own "satellite" application class separate from
+      eVTOL and aerospace (package_facts.csv); cross-release overlap is implausible on its face. TSURU''s two non-dated
+      "Test1 w batt"/"Test2 wo batt" sheets are explicitly excluded from the counted downloads and observed hours (loader
+      `sheets()`, kind = "test").'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (4)'
+      - 'unresolved: paper_claims.csv (birds_cubesat, units_released, 4, "four BIRDS 1U CubeSats") agrees with the
+        measured 4 satellite workbooks.'
+  - item: Window and snippet structure
+    value: >-
+      Conflict. Each sheet is one high-sampling collection over a single orbit (about 92.6 min, paper), named for
+      its download date. Downloads per satellite range from 2 (RAAVANA) to 40 (TSURU), spanning months between them
+      (measured, systems()), directly contradicting the record's claim of continuous coverage "since their
+      deployment into orbit until the end of its life" (schema). Observed hours are therefore a sum of sparse
+      single-orbit snapshots (77.6 h total across all four satellites, package_facts.csv obs_hours), not a
+      continuous unit-span; "the sum of sheet spans, test sheets left out" (package_facts.csv note).
+    status: Conflict
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("Paper and data disagree"); fielddata/loaders/birds_cubesat.py
+      (`sheets`, `systems`, observed_hours); fielddata/package_facts.csv (birds_cubesat, obs_hours, 77.55675, "records
+      have no calendar timestamps..., so service time is observation-hours: sum of sheet spans, test sheets left out").
+    release_value: Conflict. Each sheet is one high-sampling collection over a single orbit (about 92.6 min, paper),
+      named for its download date. Downloads per satellite range from 2 (RAAVANA) to 40 (TSURU), spanning months between
+      them (measured, systems()), directly contradicting the record's claim of continuous coverage "since their deployment
+      into orbit until the end of its life" (schema). Observed hours are therefore a sum of sparse single-orbit snapshots
+      (77.6 h total across all four satellites, package_facts.csv obs_hours), not a continuous unit-span; "the sum of
+      sheet spans, test sheets left out" (package_facts.csv note).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: obs_hours in package_facts.csv'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md birds_cubesat row ("at least 78 h")'
+      - 'unresolved: any claim treating birds_cubesat as a continuous in-orbit recording.'
+  - item: Label definitions and provenance
+    value: >-
+      Conflict. "The paper says each sample was classified as normal or anomaly. The workbooks have no label
+      column." (schema, "Paper and data disagree"; the same statement is repeated, word for word, in
+      docs/descriptor/paper_claims.csv's birds_cubesat row). This is a direct, explicitly documented conflict between
+      the paper's stated per-sample labelling and the released data: no per-row, per-sheet or per-satellite label of
+      any kind is released. docs/descriptor/TABLE3_faults.md has no birds_cubesat row, and
+      reports/checks/v12/birds_cubesat_deltas.json records "faults": 0 on this basis.
+    status: Conflict
+    source: >-
+      fielddata/loaders/birds_cubesat_SCHEMA.md ("Paper and data disagree: the paper says each sample was classified
+      as normal or anomaly. The workbooks have no label column."); docs/descriptor/paper_claims.csv (birds_cubesat,
+      "The paper says samples were classified normal or anomaly, but the workbooks carry no label column.");
+      docs/descriptor/TABLE3_faults.md (no birds_cubesat row); reports/checks/v12/birds_cubesat_deltas.json ("faults": 0).
+    release_value: 'Conflict. "The paper says each sample was classified as normal or anomaly. The workbooks have no
+      label column." (schema, "Paper and data disagree"; the same statement is repeated, word for word, in docs/descriptor/paper_claims.csv''s
+      birds_cubesat row). This is a direct, explicitly documented conflict between the paper''s stated per-sample labelling
+      and the released data: no per-row, per-sheet or per-satellite label of any kind is released. docs/descriptor/TABLE3_faults.md
+      has no birds_cubesat row, and reports/checks/v12/birds_cubesat_deltas.json records "faults": 0 on this basis.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (birds_cubesat contributes 0)'
+      - 'unresolved: any claim that birds_cubesat rows carry a normal/anomaly label as the paper describes.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Not logged. No publisher-side cleaning, correction or derived column is described; "None known. clean=True
+      masks nothing." (schema, Cleaning). The mixed numeric/text raw-code columns are an artifact of the held
+      workbook format itself, not a publisher alteration (see Missing-value placeholders item).
+    status: Not logged
+    source: fielddata/loaders/birds_cubesat_SCHEMA.md ("Cleaning").
+    release_value: Not logged. No publisher-side cleaning, correction or derived column is described; "None known. clean=True
+      masks nothing." (schema, Cleaning). The mixed numeric/text raw-code columns are an artifact of the held workbook
+      format itself, not a publisher alteration (see Missing-value placeholders item).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that birds_cubesat values are publisher-cleaned'
+      - 'unresolved: the schema records none.'

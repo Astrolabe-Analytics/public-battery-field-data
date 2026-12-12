@@ -32,3 +32,19 @@ def load(unit=None, clean=False):
         frame["unit"] = name
         frames.append(finish(frame, _PACKAGE, clean, 0, unit=name))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "pack-only"
+STANDARD_MAPPING = {"SOH": ("soh", 1), "SOH(OCV)": ("source__SOH_OCV", 1),
+                    "mileage": ("source__mileage", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "vin1"}
+QUICKSTART_PLOT = ("SOH", "mileage")
+QUICKSTART_PLOT_POINTS = True  # summary rows, not a time series
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one file per bus")

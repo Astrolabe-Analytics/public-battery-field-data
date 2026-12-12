@@ -1,0 +1,377 @@
+﻿# Validation source for the giu_ebike data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: Nour, J. (2026), "Real-road cell-level dataset of a 13S4P e-bike battery pack", Zenodo, doi:10.5281/zenodo.24138446, CC BY 4.0.
+# README: ebike-pack-dataset.zip/ebike-pack-dataset/README.md (inside the release, quoted via fielddata.loaders.giu_ebike.readme()).
+# Paper named by the README ("Low-Cost Cell-Level Monitoring of an E-Bike Battery Pack...", Nour and Darweesh, German International University) was not found in print at intake (giu_ebike_SCHEMA.md; NOTES.md, 2026-11-20); no page numbers to cite.
+# Schema: fielddata/loaders/giu_ebike_SCHEMA.md. Facts: fielddata/package_facts.csv (giu_ebike rows); scripts/facts/giu_ebike.py.
+# Check outputs: reports/checks/validation/giu_ebike_stage2d.csv and .md (scripts/checks/validation/giu_ebike_stage2d.py); reports/candidates/giu_ebike/GROUP8_CHEMISTRY.md, group8.txt and giu_ebike_profile.csv (scripts/checks/giu_ebike_group8.py, scripts/facts/giu_ebike.py). Measured on the cached release, raw, no cleaning (clean=True masks nothing, per the schema).
+dataset: giu_ebike
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive, in both the cleaned files and the raw pre-repair file. The README states this for `current_A` ("BMS current, positive = discharge").
+      The raw file's `current_A` is not defined by the README, but it correlates at 0.919 with the rise of its own logged `charge_Ah` counter (positive current moves
+      charge removed in the same direction), so the raw file uses the same convention. Raw load() keeps the native sign.
+      The standard pack view maps current_A to pack_current and reverses the sign, making charge positive.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table (current_A); reports/candidates/giu_ebike/group8.txt (scripts/facts/giu_ebike.py:
+      "correlation of current_A with the change in charge_Ah: 0.919"); fielddata/loaders/giu_ebike_SCHEMA.md, Raw pre-repair file section.
+    release_value: 'Native: discharge positive, in both the cleaned files and the raw pre-repair file. The README states
+      this for `current_A` ("BMS current, positive = discharge"). The raw file''s `current_A` is not defined by the
+      README, but it correlates at 0.919 with the rise of its own logged `charge_Ah` counter (positive current moves
+      charge removed in the same direction), so the raw file uses the same convention. Raw load() keeps the native sign.
+      The standard pack view reverses current_A to charge-positive pack_current.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Sag-per-amp and chemistry findings in GROUP8_CHEMISTRY.md (current above 10 A is discharge
+        current)'
+      - 'unresolved: any discharge/charge split of the pack''s duty cycle.'
+  - item: Current units
+    value: >-
+      Amperes, stated directly for `current_A`, `current_corr_A` and `jk_bal_A` in the README's column table. Measured native range across all six recordings is
+      -4.357 to 16.182 A, plausible for a 48 V e-bike pack and consistent with the stated unit (no scaling or large placeholder magnitudes).
+    status: Stated
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table; reports/candidates/giu_ebike/giu_ebike_profile.csv (current_min_raw, current_max_raw per recording).
+    release_value: Amperes, stated directly for `current_A`, `current_corr_A` and `jk_bal_A` in the README's column
+      table. Measured native range across all six recordings is -4.357 to 16.182 A, plausible for a 48 V e-bike pack
+      and consistent with the stated unit (no scaling or large placeholder magnitudes).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Sag-per-amp (mOhm per A) in GROUP8_CHEMISTRY.md'
+      - 'unresolved: data-card pack-current fill and nonzero shares.'
+  - item: Voltage units
+    value: >-
+      Volts, stated directly for `pack_V` and `cell01` to `cell13` in the README's column table. Measured native ranges agree with a 13-series pack of these cells: pack
+      voltage 38.807 to 54.424 V across cleaned files (45.545 to 52.789 V in the raw file) against 13 times the per-group range of 2.968 to 4.251 V (38.6 to 55.3 V), so
+      the pack-voltage and cell-voltage units are mutually consistent, not just independently stated.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table; reports/candidates/giu_ebike/giu_ebike_profile.csv (pack_v_min_raw/max_raw, cell_v_min_raw/max_raw
+      per recording).
+    release_value: 'Volts, stated directly for `pack_V` and `cell01` to `cell13` in the README''s column table. Measured
+      native ranges agree with a 13-series pack of these cells: pack voltage 38.807 to 54.424 V across cleaned files
+      (45.545 to 52.789 V in the raw file) against 13 times the per-group range of 2.968 to 4.251 V (38.6 to 55.3 V),
+      so the pack-voltage and cell-voltage units are mutually consistent, not just independently stated.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure in the data card (cell-voltage channel count, pack-voltage presence) and
+        in GROUP8_CHEMISTRY.md''s charge-voltage chemistry call.'
+  - item: Sampling interval
+    value: >-
+      Stated: one line per second (README, Logger). Measured median step 1.0 s (p10 1.0, p90 1.0) in every recording (data_card_sampling_interval_s). `1_capacity_test`
+      has 2 steps over 5 s, the longest 255 s (reports/candidates/giu_ebike/giu_ebike_profile.csv, steps_over_5s and longest_step_s), not explained by the README; every
+      other recording has at most one step over 1 s. No repeated timestamps anywhere (repeated_times = 0 in all six recordings).
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Logger ("one line per second"); fielddata/package_facts.csv (giu_ebike, data_card_sampling_interval_s, 1.0);
+      reports/candidates/giu_ebike/giu_ebike_profile.csv (steps_over_5s, longest_step_s, repeated_times).
+    release_value: 'Stated: one line per second (README, Logger). Measured median step 1.0 s (p10 1.0, p90 1.0) in every
+      recording (data_card_sampling_interval_s). `1_capacity_test` has 2 steps over 5 s, the longest 255 s (reports/candidates/giu_ebike/giu_ebike_profile.csv,
+      steps_over_5s and longest_step_s), not explained by the README; every other recording has at most one step over
+      1 s. No repeated timestamps anywhere (repeated_times = 0 in all six recordings).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Rows-per-unit and hours-per-unit figures in the data card'
+      - 'unresolved: any rate-of-change statistic computed over a 1 s step.'
+  - item: Timestamps and time zone
+    value: >-
+      Cleaned files: stated, local time, UTC+2, "rebuilt from the logger's internal clock and the test log where network time was unavailable" (README). Raw file:
+      not defined by the README (which documents only the cleaned columns); the column name `utc_time` and its ISO 8601 `Z`-suffixed values are read as UTC by the
+      loader, which is an inference from the name and format, not a stated fact. The loader keeps cleaned times naive (local) and raw times UTC-aware; the schema and
+      scripts/facts/giu_ebike.py shift the cleaned times by -2 h to compare spans on a common UTC basis. The standard
+      pack view now localizes cleaned times to fixed UTC+2 and converts to UTC, retaining the raw file's UTC times.
+      No overlapping span or uniquely matching electrical row exists between cleaned and raw recordings, so the offset
+      follows the README rather than an independently matched clock (scripts/checks/giu_ebike_copy.py).
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table (time) and Notes; fielddata/loaders/giu_ebike.py (`_read`, `pd.to_datetime(... utc=True)` for
+      the raw file only); fielddata/loaders/giu_ebike_SCHEMA.md, Raw pre-repair file section ("The README defines only the cleaned files' columns").
+    release_value: 'Cleaned files: stated, local time, UTC+2, "rebuilt from the logger''s internal clock and the test
+      log where network time was unavailable" (README). Raw file: not defined by the README (which documents only the
+      cleaned columns); the column name `utc_time` and its ISO 8601 `Z`-suffixed values are read as UTC by the loader,
+      which is an inference from the name and format, not a stated fact. The loader keeps cleaned times naive (local)
+      and raw times UTC-aware; the schema and scripts/facts/giu_ebike.py shift the cleaned times by -2 h to compare
+      spans on a common UTC basis. The standard pack view converts cleaned times from fixed UTC+2 to UTC and retains
+      raw UTC times. The recordings do not overlap or uniquely match, so the offset follows the README.'
+    paper_value: ''
+    claims:
+      - 'unresolved: span_unit_years and the 10.2-day/28.4 h figures in fielddata/package_facts.csv and DECISIONS.md
+        V2'
+      - 'unresolved: the raw file''s absolute calendar date (29 October 2026) rests on the inferred UTC basis, not
+        a stated one.'
+  - item: Channel order and indexing
+    value: >-
+      `cell01` to `cell13` are stated directly as "Cell (parallel group) voltages" in the README's column table: 13 series positions, each the voltage of one 4-cell
+      parallel group (13S4P), not a single cell. A single cell's voltage is never observable from the release. This bears directly on the group-8 finding: the measured
+      21-times sag-per-amp (GROUP8_CHEMISTRY.md) shows the whole group (or its shared connection) was weak, not necessarily one of its four cells, which the release
+      cannot distinguish.
+    status: Stated
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table ("cell01-cell13 | V | Cell (parallel group) voltages"); Pack line ("52 ... cells, 13S4P");
+      reports/candidates/giu_ebike/GROUP8_CHEMISTRY.md, Conclusions ("One cell or four: the data give one voltage per parallel group, so single cells cannot be seen.").
+    release_value: '`cell01` to `cell13` are stated directly as "Cell (parallel group) voltages" in the README''s column
+      table: 13 series positions, each the voltage of one 4-cell parallel group (13S4P), not a single cell. A single
+      cell''s voltage is never observable from the release. This bears directly on the group-8 finding: the measured
+      21-times sag-per-amp (GROUP8_CHEMISTRY.md) shows the whole group (or its shared connection) was weak, not necessarily
+      one of its four cells, which the release cannot distinguish.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim naming "cell 8" as a single failed cell (it is a 4-cell group)'
+      - 'unresolved: DECISIONS.md V2 ("One fault, the parallel group the release names (not four...)").'
+  - item: Temperature channels and units
+    value: >-
+      Cleaned files: 3 probes, degrees Celsius, stated directly (`t_amb_C` ambient air, `t_edge_C` pack edge, `t_center_C` pack centre). Raw pre-repair file: 5
+      differently named channels (`t_pack_C`, `t_amb_C`, `jk_t1_C`, `jk_t2_C`, `jk_mos_C`), none defined by the README, read only by column name and the degC
+      convention of the name suffix. No stated mapping exists from the raw file's 5 channels to the cleaned file's 3 (same physical pack, different file). No DS18B20
+      sentinel codes (85.0 power-on reset, -127.0 disconnected) occur in any temperature column of any recording; the only missing values are NaN (ambient temperature
+      in the cleaned files, pack and ambient in the raw file).
+    status: Inferred
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Pack and Columns (t_amb_C, t_edge_C, t_center_C only); fielddata/loaders/giu_ebike_SCHEMA.md, Raw pre-repair
+      file section; reports/checks/validation/giu_ebike_stage2d.csv and .md (temperature_sentinel and temperature_channel_names rows, scripts/checks/validation/giu_ebike_stage2d.py).
+    release_value: 'Cleaned files: 3 probes, degrees Celsius, stated directly (`t_amb_C` ambient air, `t_edge_C` pack
+      edge, `t_center_C` pack centre). Raw pre-repair file: 5 differently named channels (`t_pack_C`, `t_amb_C`, `jk_t1_C`,
+      `jk_t2_C`, `jk_mos_C`), none defined by the README, read only by column name and the degC convention of the name
+      suffix. No stated mapping exists from the raw file''s 5 channels to the cleaned file''s 3 (same physical pack,
+      different file). No DS18B20 sentinel codes (85.0 power-on reset, -127.0 disconnected) occur in any temperature
+      column of any recording; the only missing values are NaN (ambient temperature in the cleaned files, pack and ambient
+      in the raw file).'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_temperature ("3 probes") describes the cleaned view only'
+      - 'unresolved: any comparison of raw-file and cleaned-file temperatures assumes an unstated channel correspondence.'
+  - item: SOC source
+    value: >-
+      `jk_soc_pct`, the JK-BMS's own onboard estimate, stated directly and flagged by the README itself as "not accurate, for comparison only". Over the capacity-test
+      recording's valid rows it correlates at -0.986 with `ah_out_corr` (coulomb-counted charge removed), so it moves in the expected direction and magnitude even though
+      its absolute accuracy is not claimed. Range 0 to 100% (data card: "SOC covered per unit: median minimum 0%, median maximum 100%"). No SOC is derived in the release
+      from `ah_out_corr` normalised by the stated 9.44 Ah usable capacity; that normalisation is not performed by the authors.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table (jk_soc_pct) and Notes (9.44 Ah usable capacity); reports/checks/validation/giu_ebike_stage2d.csv
+      and .md (soc_vs_coulomb_counting row); fielddata/package_facts.csv (giu_ebike, data_card_soc).
+    release_value: '`jk_soc_pct`, the JK-BMS''s own onboard estimate, stated directly and flagged by the README itself
+      as "not accurate, for comparison only". Over the capacity-test recording''s valid rows it correlates at -0.986
+      with `ah_out_corr` (coulomb-counted charge removed), so it moves in the expected direction and magnitude even
+      though its absolute accuracy is not claimed. Range 0 to 100% (data card: "SOC covered per unit: median minimum
+      0%, median maximum 100%"). No SOC is derived in the release from `ah_out_corr` normalised by the stated 9.44 Ah
+      usable capacity; that normalisation is not performed by the authors.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for giu_ebike (e.g. low-SOC reads) inherits the BMS''s own stated
+        inaccuracy, not an independently verified SOC.'
+  - item: Pack-voltage meaning
+    value: >-
+      `pack_V`, stated directly as "Pack voltage reported by the BMS". Measured range (38.807 to 54.424 V across cleaned files) matches 13 times the measured cell-group
+      range, and by construction the `valid` flag (True when the 13 cell voltages sum to pack voltage within 0.03 V) holds on every valid-flagged line, so the released
+      pack voltage and the released cell voltages are mutually consistent wherever `valid` is True. The standard view
+      maps pack_V to pack_voltage unchanged and includes all six recordings under one pack unit with a recording column,
+      UTC timestamps and charge-positive current. standard_systems("giu_ebike") marks the pack supported.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table (pack_V); fielddata/loaders/giu_ebike.py (`_read`, valid flag definition in the README and checked
+      in scripts/facts/giu_ebike.py, valid_flag_matches_rule = 1.0 in every cleaned file); fielddata/loaders/giu_ebike_SCHEMA.md, Standard view section.
+    release_value: '`pack_V`, stated directly as "Pack voltage reported by the BMS". Measured range (38.807 to 54.424
+      V across cleaned files) matches 13 times the measured cell-group range, and by construction the `valid` flag (True
+      when the 13 cell voltages sum to pack voltage within 0.03 V) holds on every valid-flagged line, so the released
+      pack voltage and the released cell voltages are mutually consistent wherever `valid` is True. The supported
+      standard pack view maps pack_V unchanged and includes all six recordings with a recording column, UTC time
+      and charge-positive current.'
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      No DS18B20 error codes (85.0, -127.0) in any temperature column of any recording. No current, voltage or SOC placeholder magnitudes found (no 65535, -1000 or
+      similar codes). The only missing values are NaN, confined to `t_amb_C` in the cleaned files (59, 35, 15, 2 and 0 lines) and to `t_pack_C` (32) and `t_amb_C` (25)
+      in the raw file. Cell08 reads exactly 0.000 V on 2 raw lines; this is kept as a genuine low-voltage reading during the group-8 fault, not a placeholder (the schema
+      states this explicitly and the loader does not mask it). `fielddata/package_facts.csv` already records "sentinels_documented: no" for this release; this check
+      confirms no undocumented sentinel values were found either.
+    status: Agree
+    source: >-
+      fielddata/package_facts.csv (giu_ebike, sentinels_documented); reports/checks/validation/giu_ebike_stage2d.csv and .md (temperature_sentinel and cell_voltage_zero
+      rows); fielddata/loaders/giu_ebike_SCHEMA.md, Raw pre-repair file section ("The loader keeps all of these values: low cell voltage can be real fault data.").
+    release_value: 'No DS18B20 error codes (85.0, -127.0) in any temperature column of any recording. No current, voltage
+      or SOC placeholder magnitudes found (no 65535, -1000 or similar codes). The only missing values are NaN, confined
+      to `t_amb_C` in the cleaned files (59, 35, 15, 2 and 0 lines) and to `t_pack_C` (32) and `t_amb_C` (25) in the
+      raw file. Cell08 reads exactly 0.000 V on 2 raw lines; this is kept as a genuine low-voltage reading during the
+      group-8 fault, not a placeholder (the schema states this explicitly and the loader does not mask it). `fielddata/package_facts.csv`
+      already records "sentinels_documented: no" for this release; this check confirms no undocumented sentinel values
+      were found either.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Cell08''s 0.000 V minimum and its sub-2.5 V run (GROUP8_CHEMISTRY.md, group8.txt) are measurements,
+        not errors to filter out.'
+  - item: Chemistry
+    value: >-
+      NMC-class, by inference. The README names the cell model (Samsung INR18650-30Q) and the pack layout (13S4P) but states no chemistry; a web search at intake also
+      found none (NOTES.md, 2026-11-20). Parallel groups charge to 4.17 to 4.25 V (measured, raw), above the 3.95 V threshold of the release's chemistry-from-cell-voltage
+      rule (scripts/facts/_extra.py: below 3.70 V LFP, above 3.95 V NMC-class), and well above the roughly 3.6 V end-of-charge voltage typical of LFP cells, so the cells
+      are not LFP. NMC, NCA and LMO cannot be told apart by voltage alone, hence "NMC-class" rather than "NMC".
+    status: Inferred
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Pack line (cell model, no chemistry stated); fielddata/package_facts.csv (giu_ebike, chemistry, NMC-class,
+      basis "derived"); scripts/facts/_extra.py (RULE_CELL, chemistry_from_cells); reports/candidates/giu_ebike/GROUP8_CHEMISTRY.md, Voltage range per parallel group and
+      Conclusions; docs/DECISIONS.md, V2 ("Chemistry NMC-class, inferred from a 4.2 V full charge (not stated).").
+    release_value: 'NMC-class, by inference. The README names the cell model (Samsung INR18650-30Q) and the pack layout
+      (13S4P) but states no chemistry; a web search at intake also found none (NOTES.md, 2026-11-20). Parallel groups
+      charge to 4.17 to 4.25 V (measured, raw), above the 3.95 V threshold of the release''s chemistry-from-cell-voltage
+      rule (scripts/facts/_extra.py: below 3.70 V LFP, above 3.95 V NMC-class), and well above the roughly 3.6 V end-of-charge
+      voltage typical of LFP cells, so the cells are not LFP. NMC, NCA and LMO cannot be told apart by voltage alone,
+      hence "NMC-class" rather than "NMC".'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md giu_ebike row ("NMC-class")'
+      - 'unresolved: any voltage-based fault rule tuned to LFP end-of-charge behaviour would not apply to this pack.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      13S4P, stated directly in both the Zenodo record title and the README ("52 Samsung INR18650-30Q cells, 13S4P"). Measured: 13 series positions (cell01 to cell13,
+      cell_channels_measured) and 52 cells total (cells_liion, stated), consistent with 13 x 4 = 52. The 4 cells that replaced group 8 on 6 November 2026 are not added
+      to the count; the pack holds 52 cells at any one time (package_facts.csv note).
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, title and Pack line; fielddata/package_facts.csv (giu_ebike, cell_channels_measured, cells_liion); docs/DECISIONS.md, V2.
+    release_value: '13S4P, stated directly in both the Zenodo record title and the README ("52 Samsung INR18650-30Q
+      cells, 13S4P"). Measured: 13 series positions (cell01 to cell13, cell_channels_measured) and 52 cells total (cells_liion,
+      stated), consistent with 13 x 4 = 52. The 4 cells that replaced group 8 on 6 November 2026 are not added to the
+      count; the pack holds 52 cells at any one time (package_facts.csv note).'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md giu_ebike row ("1 | 52 Li-ion")'
+      - 'unresolved: the per-group resistance-ratio reasoning in GROUP8_CHEMISTRY.md (one of four cells would add
+        a third, not 21 times, to a group''s resistance).'
+  - item: Nominal pack voltage
+    value: 48 V nominal, stated by the authors. This pack label takes precedence over a calculation from cell nominal
+      voltage.
+    status: Stated
+    source: https://zenodo.org/records/24138446, Description, Pack line (52 Samsung INR18650-30Q cells, 13S4P, 48
+      V nominal).
+    release_value: 48 V nominal, stated by the authors. This pack label takes precedence over a calculation from cell
+      nominal voltage.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Computed: 4 x 3.000 Ah = 12.0 Ah nominal, using the named cell''s March 2014 tentative Samsung SDI datasheet
+      and the stated four parallel cells. This is not a measured usable-capacity result.'
+    status: Computed
+    source: 'Samsung SDI, INR18650-30Q Specification of Product, March 2014, version 0.0 (tentative), printed p. 2/16,
+      sections 3.1 and 3.2 (3000 mAh nominal discharge capacity, 3.6 V nominal cell voltage): https://files.shorepowerinc.com/frontend/files/samsung/datasheet/SAMSUNG-30Q-18650-3000-FLAT-Datasheet.pdf.
+      https://zenodo.org/records/24138446, Description, Pack line (52 Samsung INR18650-30Q cells, 13S4P, 48 V nominal).'
+    release_value: 'Computed: 4 x 3.000 Ah = 12.0 Ah nominal, using the named cell''s March 2014 tentative Samsung
+      SDI datasheet and the stated four parallel cells. This is not a measured usable-capacity result.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One pack, identified by a single Zenodo DOI (10.5281/zenodo.24138446) and no other identifiers; `fielddata.systems("giu_ebike")` measures exactly the 1 row the
+      README describes (units_released = 1, measured). It is the only e-bike/light-electric-mobility release of its kind in the catalog apart from `xie` (a 271-device
+      scooter-sharing fleet release, a different country, logger and scale), so overlap with another release is implausible on its face; a formal cross-release
+      fingerprint test (as run for cao) was not performed, and docs/DECISIONS.md records no overlap finding for giu_ebike.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md; fielddata/package_facts.csv (giu_ebike, units_released, "Rule: the one 13S4P e-bike pack; its recordings,
+      before and after the group 8 repair, are the same pack."); docs/descriptor/figure1_releases.csv and figure1_release_timeline_data.csv (application classes);
+      docs/DECISIONS.md, V2.
+    release_value: One pack, identified by a single Zenodo DOI (10.5281/zenodo.24138446) and no other identifiers; `fielddata.systems("giu_ebike")`
+      measures exactly the 1 row the README describes (units_released = 1, measured). It is the only e-bike/light-electric-mobility
+      release of its kind in the catalog apart from `xie` (a 271-device scooter-sharing fleet release, a different country,
+      logger and scale), so overlap with another release is implausible on its face; a formal cross-release fingerprint
+      test (as run for cao) was not performed, and docs/DECISIONS.md records no overlap finding for giu_ebike.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (1)'
+      - 'unresolved: no record of cross-release duplication for giu_ebike exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      No windows or snippets: one continuous per-second log per file, six files for the one pack (5 cleaned, 1 raw), each covering a described sequence of phases
+      (`charge`, `rest`, `ride1` to `ride5`, `ride_A`, `ride_B`, `ride_C`, `motor_check`) carried in the `phase` column. Rows per file: 31,757; 30,853; 8,983; 5,202;
+      23,873 (cleaned) and 1,305 (raw); durations 8.92, 8.57, 2.50, 1.44, 6.63 and 0.36 h. The one unexplained gap is 2 steps over 5 s (longest 255 s) in
+      `1_capacity_test`, not documented by the README.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Files table; reports/candidates/giu_ebike/giu_ebike_profile.csv (rows, hours, steps_over_5s, longest_step_s
+      per recording); fielddata/loaders/giu_ebike_SCHEMA.md, Files table.
+    release_value: 'No windows or snippets: one continuous per-second log per file, six files for the one pack (5 cleaned,
+      1 raw), each covering a described sequence of phases (`charge`, `rest`, `ride1` to `ride5`, `ride_A`, `ride_B`,
+      `ride_C`, `motor_check`) carried in the `phase` column. Rows per file: 31,757; 30,853; 8,983; 5,202; 23,873 (cleaned)
+      and 1,305 (raw); durations 8.92, 8.57, 2.50, 1.44, 6.63 and 0.36 h. The one unexplained gap is 2 steps over 5
+      s (longest 255 s) in `1_capacity_test`, not documented by the README.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length ("100668.0 rows median") describes the cleaned files only, not the
+        shorter raw file'
+      - 'unresolved: rows-per-unit figures used in any per-recording comparison.'
+  - item: Label definitions and provenance
+    value: >-
+      One named fault: parallel group 8, replaced on 6 November 2026 (README, "The four cells of group 8 were replaced on 6 November 2026"). There is no per-row label
+      column; the label is carried entirely by file separation (the raw pre-repair file versus the five cleaned post-repair files) plus the README's prose, not a
+      released field. Applying "pre-repair file = faulty" at row granularity overstates the fault's footprint: only 64 of 1,305 raw rows (4.9%) show group 8 below
+      2.5 V, and 57 of those 64 (89%) coincide with discharge current above 10 A, so the symptom is a load-dependent sag, not a constant state through the file. The
+      five cleaned files, all after the repair, carry no further information about whether group 8 (or any other group) later developed new weakness.
+    status: Inferred
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Notes; docs/descriptor/TABLE3_faults.md, giu_ebike row ("Stated in the release README; the raw log of one
+      ride before the repair is released, no label file"); docs/DECISIONS.md, V2 ("One fault, the parallel group the release names (not four...)"); reports/checks/validation/giu_ebike_stage2d.csv
+      and .md (group8_fault_timing row).
+    release_value: 'One named fault: parallel group 8, replaced on 6 November 2026 (README, "The four cells of group
+      8 were replaced on 6 November 2026"). There is no per-row label column; the label is carried entirely by file
+      separation (the raw pre-repair file versus the five cleaned post-repair files) plus the README''s prose, not a
+      released field. Applying "pre-repair file = faulty" at row granularity overstates the fault''s footprint: only
+      64 of 1,305 raw rows (4.9%) show group 8 below 2.5 V, and 57 of those 64 (89%) coincide with discharge current
+      above 10 A, so the symptom is a load-dependent sag, not a constant state through the file. The five cleaned files,
+      all after the repair, carry no further information about whether group 8 (or any other group) later developed
+      new weakness.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (1) for giu_ebike'
+      - 'unresolved: any per-row fault/healthy split built from file identity alone would need this load-dependent
+        timing caveat.'
+  - item: Labels
+    value: >-
+      Code to meaning: no label codes or label file. Unit: none released (the README names parallel group 8, and the pre-repair ride is a separate raw file, raw/jk_001_before_repair.csv). Basis (Stated, release README, Notes): the four cells of group 8 were replaced on 6 November 2026. How the fault was found is Not stated.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, giu_ebike row; ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Notes; docs/DECISIONS.md, V2.
+    release_value: >-
+      Code to meaning: no label codes or label file. Unit: none released (the README names parallel group 8, and the pre-repair ride is a separate raw file, raw/jk_001_before_repair.csv).
+    paper_value: >-
+      Basis (Stated, release README, Notes): the four cells of group 8 were replaced on 6 November 2026. How the fault was found is Not stated.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an e-bike. The data record is titled "Real-road cell-level dataset of a 13S4P e-bike battery pack".
+    status: Stated
+    source: >-
+      Zenodo record 10.5281/zenodo.24138446, title and description.
+    release_value: >-
+      Stated: an e-bike. The data record is titled "Real-road cell-level dataset of a 13S4P e-bike battery pack".
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: the cleaned files add `current_corr_A` (discharge current in `current_A` multiplied by 0.94, "the BMS reads about 6 percent high in discharge, found from
+      two full charge cycles") and `ah_out_corr` (coulomb count from `current_corr_A`), and a `valid` flag (True when the 13 cell voltages sum to the pack voltage within
+      0.03 V). Measured: the `valid` flag matches this stated rule on every line of all five cleaned files (valid_flag_matches_rule = 1.0 in each). `current_A` itself is
+      left uncorrected in both raw and cleaned files, so raw-current statistics (e.g. the sag-per-amp measurements in GROUP8_CHEMISTRY.md) are not affected by the 0.94
+      correction. No other cleaning is applied: `clean=True` masks nothing (schema, Cleaning section), and the raw pre-repair file is released unaltered alongside the
+      cleaned files, which is unusual among the catalog's releases.
+    status: Agree
+    source: >-
+      ebike-pack-dataset.zip/ebike-pack-dataset/README.md, Columns table (current_corr_A, ah_out_corr, valid); scripts/facts/giu_ebike.py (valid_flag_matches_rule, written
+      to giu_ebike_profile.csv); fielddata/loaders/giu_ebike_SCHEMA.md, Cleaned files: columns and Cleaning sections.
+    release_value: 'Stated: the cleaned files add `current_corr_A` (discharge current in `current_A` multiplied by 0.94,
+      "the BMS reads about 6 percent high in discharge, found from two full charge cycles") and `ah_out_corr` (coulomb
+      count from `current_corr_A`), and a `valid` flag (True when the 13 cell voltages sum to the pack voltage within
+      0.03 V). Measured: the `valid` flag matches this stated rule on every line of all five cleaned files (valid_flag_matches_rule
+      = 1.0 in each). `current_A` itself is left uncorrected in both raw and cleaned files, so raw-current statistics
+      (e.g. the sag-per-amp measurements in GROUP8_CHEMISTRY.md) are not affected by the 0.94 correction. No other cleaning
+      is applied: `clean=True` masks nothing (schema, Cleaning section), and the raw pre-repair file is released unaltered
+      alongside the cleaned files, which is unusual among the catalog''s releases.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every cell-voltage and `current_A`-based statistic in the data card and GROUP8_CHEMISTRY.md
+        uses the raw BMS reading, not the publisher''s corrected current'
+      - 'unresolved: readers who want the corrected current must use `current_corr_A` explicitly.'

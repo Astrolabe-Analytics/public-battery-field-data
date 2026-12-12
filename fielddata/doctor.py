@@ -17,16 +17,13 @@ import sys
 from pathlib import Path
 
 from fielddata.config import data_root
+from fielddata import _release
 from fielddata.fetch import plan_package
 from fielddata.registry import PACKAGES
 
-# Files a loader actually needs, where the registry's list also names files this collection derived.
-REQUIRED = {
-    "changan": ["raw/RAW_DATA.z01", "raw/RAW_DATA.zip"],
-    "tumftm": [f"electric-vehicle-uds-dataset/data/uds_data/{v}.parquet" for v in ("CUP1", "CUP2", "CUP3", "CUP4", "CUP5", "ID1", "ID2")],
-}
-# Releases whose archives are RAR and need libarchive (or, for deng, UnRAR).
-NEEDS_RAR = {"deng", "xie", "changan"}
+# Each release's loader may define (docs/DESIGN_RULES.md rule 1):
+#   REQUIRED_FILES  the files the loader actually needs, where the registry's list also names files this collection derived
+#   NEEDS_RAR       True when its archives are RAR and need libarchive (or, for some releases, UnRAR)
 CHECKSUMS = Path(__file__).with_name("reference_checksums.csv")
 # The maintainer's verify run on the reference holdings; its "match" rows are files that matched a publisher checksum.
 REFERENCE_LOG = Path(__file__).resolve().parents[1] / "reports" / "verify_log.csv"
@@ -37,7 +34,7 @@ HASH_LIMIT = 1_000_000_000
 def expected_files(package: str) -> list[str]:
     """The data files a release should have, with 'A through B' ranges expanded."""
     meta = PACKAGES[package]
-    names = REQUIRED.get(package) or list(meta.get("data_files") or meta.get("archives", {}))
+    names = _release.value(package, "REQUIRED_FILES") or list(meta.get("data_files") or meta.get("archives", {}))
     out = []
     for name in names:
         m = re.match(r"(.*?)(\d+)(\D*) through (.*?)(\d+)(\D*)$", name)
@@ -137,7 +134,7 @@ def check_package(root: Path, package: str) -> list[str]:
             problems.append(f"missing file: {name} (expected in {folder})")
         elif name in references and (why := incomplete(path, references[name])):
             problems.append(f"incomplete: {name} is damaged or only partly downloaded ({why}); delete it and download it again, then run python -m fielddata.verify {package}")
-    if package in NEEDS_RAR and rar_tool() is None:
+    if _release.value(package, "NEEDS_RAR", False) and rar_tool() is None:
         problems.append("this release is a RAR archive and no RAR reader is installed: run  pip install libarchive-c  (on Windows, installing 7-Zip or WinRAR also works for one release)")
     return problems
 
@@ -175,3 +172,11 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def __getattr__(name):
+    if name == "REQUIRED":
+        return _release.table("REQUIRED_FILES")
+    if name == "NEEDS_RAR":
+        return {package for package, flag in _release.table("NEEDS_RAR").items() if flag}
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

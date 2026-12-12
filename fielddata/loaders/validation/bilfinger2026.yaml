@@ -1,0 +1,333 @@
+# Validation source for the bilfinger2026 data card (no sub-releases). Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al. (2026), eTransportation, doi:10.1016/j.etran.2026.100589, journal section/table numbers.
+# Data: mediaTUM, doi:10.14459/2024mp1840112, data.zip (26 feather files: 22 vehicle recordings, 4 laboratory
+# files). Not used by the fault paper's PAPER list (scripts/facts/data_cards.py); it is a benchmark/comparison
+# release with no fault label. Related releases (same 7 vehicles or a subset, re-released or extended):
+# bilfinger2024 (VW ID.3, Tesla Model 3 SR+), bilfinger2025 (VW_ID3, Tesla_Model_3 and Cupra_Born cards;
+# fielddata/loaders/bilfinger2024_SCHEMA.md, bilfinger2025_SCHEMA.md).
+# Check outputs: reports/checks/validation/bilfinger_stage3a.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger_stage3a.py: the cross-release vehicle table, the Tesla duplicate check
+# against bilfinger2024, and the channel-distinctness check confirming bilfinger2026's Tesla channels are not
+# affected by the duplication problem found in some bilfinger2025 Tesla files) plus fielddata/package_facts.csv
+# data_card_* and non-data_card rows (scripts/facts/data_cards.py and scripts/facts/bilfinger2026.py, 22 of 26
+# units measured: the 22 vehicle recordings, not the 4 laboratory files) and reports/facts/_cache/data_cards_units.csv
+# (per-file figures).
+dataset: bilfinger2026
+subset: null
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive on the 20 charging files, negative on every row of Cupra_288_C10_discharge (a
+      deliberate discharge test, paper Sec. 4.3, Table 2c), and both signs in VW_ID3_FTM_8A_CEE7_Balancing (a rest
+      and balancing phase, including a real discharge through the thermal management on 2024-05-22). The committed
+      card measured 100% of 16,170 ten-minute steps agreeing with charge positive against the SOC change (over the
+      charging files). The paper states no sign convention.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files", I row); fielddata/package_facts.csv
+      (bilfinger2026,data_card_pack_current); scripts/facts/data_cards.py SIGN_INFO["bilfinger2026"];
+      reports/facts/_cache/data_cards_units.csv (bilfinger2026 rows: Cupra_288_C10_discharge discharge_s dominates
+      its hours; VW_ID3_FTM_8A_CEE7_Balancing has both charge_s and discharge_s).
+    release_value: 'Native: charge positive on the 20 charging files, negative on every row of Cupra_288_C10_discharge
+      (a deliberate discharge test, paper Sec. 4.3, Table 2c), and both signs in VW_ID3_FTM_8A_CEE7_Balancing (a rest
+      and balancing phase, including a real discharge through the thermal management on 2024-05-22). The committed card
+      measured 100% of 16,170 ten-minute steps agreeing with charge positive against the SOC change (over the charging
+      files). The paper states no sign convention.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that every bilfinger2026 file is a charge (one is a dedicated discharge test and
+        one mixes both).'
+  - item: Current units
+    value: Amperes, stated (column `I`). Resolution 0.01 A for VW/Cupra and Tesla alike (paper Sec. 2.2).
+    status: Stated
+    source: fielddata/loaders/bilfinger2026_SCHEMA.md ("How the authors acquired and processed the vehicle files").
+    release_value: Amperes, stated (column `I`). Resolution 0.01 A for VW/Cupra and Tesla alike (paper Sec. 2.2).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on a bilfinger2026 file.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel). Resolution 0.25 V (VW/Cupra) or 0.1 V (Tesla).
+    status: Stated
+    source: fielddata/loaders/bilfinger2026_SCHEMA.md ("How the authors acquired and processed the vehicle files"; "Columns of the vehicle files" table).
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel). Resolution 0.25 V (VW/Cupra) or 0.1
+      V (Tesla).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell- or pack-voltage threshold or spread statistic for bilfinger2026.'
+  - item: Sampling interval
+    value: >-
+      The paper states logged rates of 0.1 to 1 Hz (VW/Cupra, UDS) and up to 100 Hz (Tesla pack signals, cell
+      voltages/temperatures at 0.5 Hz), synchronized onto one time vector per file (Sec. 2.2). The release does not
+      sit on one cadence. This stage's query of the per-file cache (reports/facts/_cache/data_cards_units.csv) finds
+      per-file median steps from 0.21 s (Cupra_288_JB_6A_CEE16_C17) to 10.011 s (several Cupra and all Tesla files),
+      a roughly 50-fold spread across the 22 measured files, consistent with the schema's own statement that three
+      files log at 10 s and most others at about 2 s. The card's single combined "median 2.413 s (p10 2.01, p90
+      3.055)" figure is the median over these very different per-file cadences, not one release-wide rate.
+    status: Conflict
+    source: >-
+      Paper Sec. 2.2; fielddata/loaders/bilfinger2026_SCHEMA.md ("How the authors acquired and processed the
+      vehicle files", "steps of about 2 s, 0.2 s in Cupra_288_JB_6A_CEE16_C17, 10 s in three files");
+      fielddata/package_facts.csv (bilfinger2026,data_card_sampling_interval_s); reports/facts/_cache/data_cards_units.csv
+      (bilfinger2026 rows, this stage: dt_median_s from 0.21 to 10.011 across the 22 files).
+    release_value: The paper states logged rates of 0.1 to 1 Hz (VW/Cupra, UDS) and up to 100 Hz (Tesla pack signals,
+      cell voltages/temperatures at 0.5 Hz), synchronized onto one time vector per file (Sec. 2.2). The release does
+      not sit on one cadence. This stage's query of the per-file cache (reports/facts/_cache/data_cards_units.csv) finds
+      per-file median steps from 0.21 s (Cupra_288_JB_6A_CEE16_C17) to 10.011 s (several Cupra and all Tesla files),
+      a roughly 50-fold spread across the 22 measured files, consistent with the schema's own statement that three files
+      log at 10 s and most others at about 2 s. The card's single combined "median 2.413 s (p10 2.01, p90 3.055)" figure
+      is the median over these very different per-file cadences, not one release-wide rate.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any single-number "sampling interval" statement applied to every bilfinger2026 file (the per-file
+        cadences differ by up to about 50x).'
+  - item: Timestamps and time zone
+    value: >-
+      Mixed, not uniformly "absolute" as the card's single combined field suggests. This stage's cache query
+      confirms every VW and Cupra file carries an absolute calendar `date` column, while all 6 Tesla files carry
+      elapsed time only (time_kind "relative"). Time zone is not stated by the authors; in the files overlapping
+      bilfinger2024, `date` equals logged Unix time rendered as UTC.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files", date row: "Time zone not stated by
+      the authors; in the overlapping bilfinger2024 files it equals logged Unix time rendered as UTC");
+      fielddata/package_facts.csv (bilfinger2026,data_card_timestamps, "absolute"); reports/facts/_cache/data_cards_units.csv
+      (bilfinger2026 rows, this stage: "absolute" for all 12 VW/Cupra vehicle files, "relative" for all 6 Tesla files).
+    release_value: Mixed, not uniformly "absolute" as the card's single combined field suggests. This stage's cache
+      query confirms every VW and Cupra file carries an absolute calendar `date` column, while all 6 Tesla files carry
+      elapsed time only (time_kind "relative"). Time zone is not stated by the authors; in the files overlapping bilfinger2024,
+      `date` equals logged Unix time rendered as UTC.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that assigns a calendar date to a Tesla row in this release, or that treats "absolute"
+        as applying to every bilfinger2026 file.'
+  - item: Channel order and indexing
+    value: >-
+      108 cell_voltage_N columns (numbered from 1) in the VW ID.3 and five Cupra vehicles' files, one per parallel
+      pair (108s2p, 216 physical cells each); 106 cell_voltage_N columns (numbered from 0) in the 6 Tesla files, one
+      per single cell (106s1p). This stage's channel-distinctness check confirms both checked Tesla files
+      (Tesla_JB_6A_CEE7_C57_2022_w_cv and Tesla_AC_5A_C17_w_cv) have 106 of 106 genuinely distinct channels, unlike
+      some bilfinger2025 Tesla files (bilfinger2025_Tesla_Model_3.yaml, bilfinger2025_Tesla_Model_Y.yaml), which
+      collapse to only 3 distinct value series.
+    status: Agree
+    source: >-
+      Paper Sec. 2.1 and Table 1; fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files",
+      cell_voltage_N row); fielddata/package_facts.csv (bilfinger2026,cell_channels_measured, "Cupra 204 108, Cupra
+      213 108, Cupra 288 108, Cupra 349 108, Cupra 397 108, Tesla Model 3 SR+ 106, VW ID.3 108");
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, both checked bilfinger2026 Tesla files 106 of
+      106 distinct channels).
+    release_value: 108 cell_voltage_N columns (numbered from 1) in the VW ID.3 and five Cupra vehicles' files, one per
+      parallel pair (108s2p, 216 physical cells each); 106 cell_voltage_N columns (numbered from 0) in the 6 Tesla files,
+      one per single cell (106s1p). This stage's channel-distinctness check confirms both checked Tesla files (Tesla_JB_6A_CEE7_C57_2022_w_cv
+      and Tesla_AC_5A_C17_w_cv) have 106 of 106 genuinely distinct channels, unlike some bilfinger2025 Tesla files (bilfinger2025_Tesla_Model_3.yaml,
+      bilfinger2025_Tesla_Model_Y.yaml), which collapse to only 3 distinct value series.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-channel finding on bilfinger2026''s VW ID.3, Cupra Born or Tesla Model 3 files.'
+  - item: Temperature channels and units
+    value: >-
+      Mixed: 19 probes (module temperatures plus ambient air temperature, paper Sec. 2.2) in the VW ID.3 files and
+      5 of the 6 Cupra 288 files (not Cupra 204, 213, 349 or 397); 2 columns (pack_temp_min, pack_temp_max only) in
+      the Tesla files, not per-module probes. Cupra_288_JB_6A_CEE16_C17 additionally has `T` and `T_pack`, which the
+      paper does not describe. data_card_temperature reports "19 probes" at the card level, the VW/Cupra-288
+      convention, which does not describe the Tesla files' 2-column convention.
+    status: Conflict
+    source: >-
+      fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files", pack_temp_N row); fielddata/package_facts.csv
+      (bilfinger2026,data_card_temperature, "19 probes"); reports/facts/_cache/data_cards_units.csv (bilfinger2026
+      rows, this stage: temp_probes 0 for Cupra 204/213/349/397, 19 for the VW ID.3 and Cupra 288 files, 2 for every
+      Tesla file).
+    release_value: 'Mixed: 19 probes (module temperatures plus ambient air temperature, paper Sec. 2.2) in the VW ID.3
+      files and 5 of the 6 Cupra 288 files (not Cupra 204, 213, 349 or 397); 2 columns (pack_temp_min, pack_temp_max
+      only) in the Tesla files, not per-module probes. Cupra_288_JB_6A_CEE16_C17 additionally has `T` and `T_pack`,
+      which the paper does not describe. data_card_temperature reports "19 probes" at the card level, the VW/Cupra-288
+      convention, which does not describe the Tesla files'' 2-column convention.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any temperature-based threshold applied uniformly across all 22 bilfinger2026 vehicle files
+        (four of the five plain Cupra files have no temperature column at all, and the Tesla files have only pack-level
+        extremes, not module probes).'
+  - item: SOC source
+    value: >-
+      BMS-estimated SOC in percent, not the dashboard value (for the VW, 96% BMS SOC equals 100% dashboard SOC,
+      paper Fig. 5 caption). Resolution 0.4% VW/Cupra, 0.1% Tesla. Tesla files add pack_soc_min, pack_soc_max and,
+      in two files, pack_soc_ui.
+    status: Agree
+    source: fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files", SOC row); fielddata/package_facts.csv (bilfinger2026,data_card_soc).
+    release_value: BMS-estimated SOC in percent, not the dashboard value (for the VW, 96% BMS SOC equals 100% dashboard
+      SOC, paper Fig. 5 caption). Resolution 0.4% VW/Cupra, 0.1% Tesla. Tesla files add pack_soc_min, pack_soc_max and,
+      in two files, pack_soc_ui.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that bilfinger2026 BMS SOC equals the vehicle''s dashboard SOC display (it does not,
+        by the stated VW offset).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across all 22 measured vehicle files.
+    status: Stated
+    source: fielddata/loaders/bilfinger2026_SCHEMA.md ("Columns of the vehicle files", U row); fielddata/package_facts.csv (bilfinger2026,data_card_pack_voltage).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across all 22 measured vehicle files.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any bilfinger2026 pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      Present, but confined to one file. VW_ID3_FTM_8A_CEE7_Balancing (784,507 rows) holds short runs of fixed,
+      physically impossible values between 2024-05-02 and 2024-05-22: U = 1023.5 V in 157 rows, I = 166,272.14 A in
+      65 rows, a cell voltage of 5.094 V in 1,579 values (1,186 rows), SOC = 101.6% in 276 rows (this stage confirms
+      soc_out_of_range = 276 for this file in the measured cache, matching the schema exactly) and pack_temp_0 =
+      87.0 or 87.5 C in 4,984 rows. No other bilfinger2024 or bilfinger2026 file has any of these values. clean=True
+      masks only the U and I values (a 108s pack near 450 V cannot read 1023.5 V, and no pack current reaches 166
+      kA); the other out-of-range values are left as released.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2026_SCHEMA.md ("Out-of-range values in VW_ID3_FTM_8A_CEE7_Balancing"); reports/facts/_cache/data_cards_units.csv
+      (bilfinger2026 row for VW_ID3_FTM_8A_CEE7_Balancing, this stage: soc_out_of_range = 276, matching the schema's 276 SOC = 101.6% rows).
+    release_value: 'Present, but confined to one file. VW_ID3_FTM_8A_CEE7_Balancing (784,507 rows) holds short runs
+      of fixed, physically impossible values between 2024-05-02 and 2024-05-22: U = 1023.5 V in 157 rows, I = 166,272.14
+      A in 65 rows, a cell voltage of 5.094 V in 1,579 values (1,186 rows), SOC = 101.6% in 276 rows (this stage confirms
+      soc_out_of_range = 276 for this file in the measured cache, matching the schema exactly) and pack_temp_0 = 87.0
+      or 87.5 C in 4,984 rows. No other bilfinger2024 or bilfinger2026 file has any of these values. clean=True masks
+      only the U and I values (a 108s pack near 450 V cannot read 1023.5 V, and no pack current reaches 166 kA); the
+      other out-of-range values are left as released.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any raw-value statistic (maximum voltage, maximum current, SOC range, maximum cell voltage
+        or temperature) computed on VW_ID3_FTM_8A_CEE7_Balancing without masking'
+      - 'unresolved: Q and E in that file are not usable after the first 166,272.14 A row.'
+  - item: Chemistry
+    value: >-
+      NMC and LFP, stated (VW ID.3 and all 5 Cupra Born: 108s2p NMC532 pouch cells; Tesla Model 3 SR+: 106s1p LFP prismatic cells).
+    status: Stated
+    source: "Paper p. 3 Sec. 2.1 and p. 12 Table 1; fielddata/package_facts.csv (bilfinger2026,chemistry)."
+    release_value: 'NMC and LFP, stated (VW ID.3 and all 5 Cupra Born: 108s2p NMC532 pouch cells; Tesla Model 3 SR+:
+      106s1p LFP prismatic cells).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to bilfinger2026 cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: VW ID.3 and all 5 Cupra Born 108s2p (216 NMC pouch cells each); Tesla Model 3 SR+ 106s1p (106 LFP prismatic cells), all stated.
+    status: Stated
+    source: "Paper p. 3 Sec. 2.1 and p. 12 Table 1; fielddata/package_facts.csv (bilfinger2026,cells_liion, 1,402 total)."
+    release_value: VW ID.3 and all 5 Cupra Born 108s2p (216 NMC pouch cells each); Tesla Model 3 SR+ 106s1p (106 LFP
+      prismatic cells), all stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Physical-cell counts for the 7 bilfinger2026 vehicles (1,402 combined, fielddata/package_facts.csv
+        cells_liion).'
+  - item: Nominal pack voltage
+    value: 'Computed: VW ID.3 and each Cupra Born 108 x 3.6 V = 388.8 V (NMC532); Tesla Model 3 SR+ 106 x 3.2 V = 339.2 V (LFP). Table 1 gives evaluation voltage ranges, not nominal pack voltages.'
+    status: Computed
+    source: doi:10.1016/j.etran.2026.100589, Section 2.1 and Appendix Table 1, p. 12; fielddata/loaders/bilfinger2026_SCHEMA.md.
+    release_value: 'Computed: VW ID.3 and each Cupra Born 108 x 3.6 V = 388.8 V (NMC532); Tesla Model 3 SR+ 106 x 3.2 V = 339.2 V (LFP). Table 1 gives evaluation voltage ranges, not nominal pack voltages.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: VW ID.3 and each Cupra Born 62 kWh gross and 58 kWh net; Tesla Model 3 SR+ 55 kWh gross and 52.5 kWh net, stated. Table 1 labels VW's 149.5 Ah net capacity as calculated from measurement data, not a maker rating.
+    status: Stated
+    source: doi:10.1016/j.etran.2026.100589, Appendix Table 1 p. 12 and footnotes a to e; fielddata/loaders/bilfinger2026_SCHEMA.md.
+    release_value: VW ID.3 and each Cupra Born 62 kWh gross and 58 kWh net; Tesla Model 3 SR+ 55 kWh gross and 52.5 kWh net, stated. Table 1 labels VW's 149.5 Ah net capacity as calculated from measurement data, not a maker rating.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      7 vehicles (5 Cupra Born, 1 VW ID.3, 1 Tesla Model 3 SR+). The VW ID.3 and Tesla reappear in bilfinger2024 (its
+      home release, docs/DECISIONS.md O2); all 7 vehicles, including the 5 Cupra Born, reappear in bilfinger2025 as
+      new charges of the same cars (docs/DECISIONS.md O3). This stage's full cross-release vehicle table and
+      row-aligned duplicate check confirm bilfinger2026's Tesla_JB_6A_CEE7_C57_2022_w_cv agrees exactly with
+      bilfinger2024's 2022 Tesla file on all 118 shared columns (including all 106 cell-voltage channels);
+      bilfinger2026 adds 2 columns (pack_temp_min, pack_temp_max) not present in bilfinger2024's file. The schema's
+      parallel claim for the VW ID.3 ("VW_ID3_FTM_JB_8A_CEE7_preRelax is identical to bilfinger2024
+      VW_ID3_JB_8A_C40_2024") was not independently re-verified by number in this stage.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2024_SCHEMA.md ("Both vehicles reappear in bilfinger2026"); fielddata/loaders/bilfinger2025_SCHEMA.md
+      (Vehicles table, Cupra rows: "bilfinger2026 vehicles (same licence-plate numbers)"); docs/DECISIONS.md (O2, O3);
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, full vehicle_overlap table and the
+      bilfinger2026-2022-vs-bilfinger2024 duplicate_check, 118 of 118 shared columns and 106 of 106 cell-voltage
+      columns agreeing exactly, only_in_a = pack_temp_min/pack_temp_max).
+    release_value: 7 vehicles (5 Cupra Born, 1 VW ID.3, 1 Tesla Model 3 SR+). The VW ID.3 and Tesla reappear in bilfinger2024
+      (its home release, docs/DECISIONS.md O2); all 7 vehicles, including the 5 Cupra Born, reappear in bilfinger2025
+      as new charges of the same cars (docs/DECISIONS.md O3). This stage's full cross-release vehicle table and row-aligned
+      duplicate check confirm bilfinger2026's Tesla_JB_6A_CEE7_C57_2022_w_cv agrees exactly with bilfinger2024's 2022
+      Tesla file on all 118 shared columns (including all 106 cell-voltage channels); bilfinger2026 adds 2 columns (pack_temp_min,
+      pack_temp_max) not present in bilfinger2024's file. The schema's parallel claim for the VW ID.3 ("VW_ID3_FTM_JB_8A_CEE7_preRelax
+      is identical to bilfinger2024 VW_ID3_JB_8A_C40_2024") was not independently re-verified by number in this stage.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The bilfinger2026 unit count (7, home release for the Cupra Born and shared with bilfinger2024
+        for the VW ID.3 and Tesla) in any table'
+      - 'unresolved: any total that would double-count cells, energy or service time against bilfinger2024 or bilfinger2025
+        (docs/DECISIONS.md O2 and O3 already apply the subtraction).'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, 22 vehicle files for 7 vehicles (most are full AC charges at
+      one of four charging powers plus comparability/repeatability/temperature/current-direction tests, paper Sec.
+      2.3, Tables 2 and 3). Rows per file: 2,104 (Cupra_288_JB_32A_CEE32_C6) to 784,507
+      (VW_ID3_FTM_8A_CEE7_Balancing, which also covers rest phases, not just a charge), median 28,791
+      (fielddata/package_facts.csv data_card_record_length).
+    status: Measured
+    source: fielddata/loaders/bilfinger2026_SCHEMA.md ("Files and experiments" table); fielddata/package_facts.csv (bilfinger2026,data_card_record_length).
+    release_value: 'One continuous recording per file, no windows, 22 vehicle files for 7 vehicles (most are full AC
+      charges at one of four charging powers plus comparability/repeatability/temperature/current-direction tests, paper
+      Sec. 2.3, Tables 2 and 3). Rows per file: 2,104 (Cupra_288_JB_32A_CEE32_C6) to 784,507 (VW_ID3_FTM_8A_CEE7_Balancing,
+      which also covers rest phases, not just a charge), median 28,791 (fielddata/package_facts.csv data_card_record_length).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any bilfinger2026 row-count or service-time figure that does not account for VW_ID3_FTM_8A_CEE7_Balancing''s
+        much longer, non-charge span.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for any of the 7 bilfinger2026 vehicles (docs/descriptor/TABLE3_faults.md has no bilfinger2026 entry). The documented out-of-range values in VW_ID3_FTM_8A_CEE7_Balancing (see Missing-value placeholders) are release artifacts, not a labeled fault.
+    status: Stated
+    source: docs/descriptor/TABLE3_faults.md (no bilfinger2026 entry); fielddata/loaders/bilfinger2026_SCHEMA.md ("The paper does not mention them").
+    release_value: No label column and no reported fault for any of the 7 bilfinger2026 vehicles (docs/descriptor/TABLE3_faults.md
+      has no bilfinger2026 entry). The documented out-of-range values in VW_ID3_FTM_8A_CEE7_Balancing (see Missing-value
+      placeholders) are release artifacts, not a labeled fault.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: bilfinger2026 contributes 0 to Table 3 or any fault/healthy count'
+      - 'unresolved: this is why the fault paper''s PAPER list does not include bilfinger2026 (scripts/facts/data_cards.py).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: "the state-of-the-art EVs Volkswagen ID.3, Cupra Born and Tesla Model 3" (p. 1, also p. 2). A vehicle class such as passenger car is Not stated for these vehicles.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2026), https://doi.org/10.1016/j.etran.2026.100589, pp. 1 and 2.
+    release_value: >-
+      Stated: "the state-of-the-art EVs Volkswagen ID.3, Cupra Born and Tesla Model 3" (p. 1, also p. 2). A vehicle class such as passenger car is Not stated for these vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The paper states the released signals were synchronized onto one time vector with linear interpolation, then
+      filtered with a forward moving mean over 1% of the points (Sec. 2.2). This stage's cache confirms the released
+      VW/Cupra files sit on their logged resolution grids (0.25 V, 0.01 A, 0.4% SOC, 1 mV cell voltage) and repeat
+      between updates, so they are not interpolated or filtered as released; the authors' 1% moving mean is applied
+      only when a file is read through their own ReadFeather.read code, not in the released files. The 6 Tesla files
+      are on an exact 10 s grid with values off every resolution grid, so they were computed (interpolated or
+      averaged), consistent with the paper's stated processing, unlike the VW/Cupra files.
+    status: Conflict
+    source: >-
+      Paper Sec. 2.2; fielddata/loaders/bilfinger2026_SCHEMA.md ("How the authors acquired and processed the
+      vehicle files", "The released files do not fully match this").
+    release_value: The paper states the released signals were synchronized onto one time vector with linear interpolation,
+      then filtered with a forward moving mean over 1% of the points (Sec. 2.2). This stage's cache confirms the released
+      VW/Cupra files sit on their logged resolution grids (0.25 V, 0.01 A, 0.4% SOC, 1 mV cell voltage) and repeat between
+      updates, so they are not interpolated or filtered as released; the authors' 1% moving mean is applied only when
+      a file is read through their own ReadFeather.read code, not in the released files. The 6 Tesla files are on an
+      exact 10 s grid with values off every resolution grid, so they were computed (interpolated or averaged), consistent
+      with the paper's stated processing, unlike the VW/Cupra files.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that the released bilfinger2026 VW/Cupra files are already interpolated and 1%-moving-mean
+        filtered (they are not; only the Tesla files show signs of the stated processing).'

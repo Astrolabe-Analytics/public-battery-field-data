@@ -1,0 +1,388 @@
+﻿# Validation source for the tum_id3_2022 data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: mediaTUM "Electric powertrain data of a Volkswagen ID.3 during real-world driving situations", doi:10.14459/2022mp1656313 (CC BY 4.0), for
+#   Wassiliadis, N. et al. (17 authors), "Quantifying the state of the art of electric powertrains in battery electric vehicles: Range, efficiency, and
+#   lifetime from component to system level of the Volkswagen ID.3", eTransportation 12, 100167 (2022), doi:10.1016/j.etran.2022.100167.
+# Overlap: this is tumftm's ID1 vehicle (docs/DECISIONS.md decision O6). units_released is 0 here by the project's counting rule (the vehicle is
+#   counted once, under tumftm); this card documents only the signals and facts specific to this release (pack current, 108 cell voltages, drives).
+# Schema: fielddata/loaders/tum_id3_2022_SCHEMA.md. Facts: fielddata/package_facts.csv (tum_id3_2022 rows).
+# Check outputs: scripts/checks/tum_id3_vs_tumftm.py -> reports/candidates/tum_id3_2022/overlap_tumftm.txt (all 148 track CSVs and tumftm ID1/ID2
+#   read in full); scripts/checks/ondeck_deltas.py -> reports/checks/v12/tum_id3_2022_deltas.json; v12_energy.py -> tum_id3_2022_energy.csv.
+dataset: tum_id3_2022
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive, measured, not stated. No source states the sign of hv_battery_current. Measured on raw
+      values: in all 87 of the 119 drives that carry both hv_battery_current and hv_soc and change SOC by at least 2 %
+      with at least 0.5 Ah of integrated current, positive current goes with rising SOC (87 same sign, 0 opposite).
+      The integrated current per SOC percent gives a median apparent capacity of 149.4 Ah (10th to 90th percentile
+      127.9 to 191.7 Ah), close to the paper's 2 x 78 Ah = 156 Ah, which also supports amperes. The standard view maps
+      pack_current from hv_battery_current unchanged (multiplier 1).
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/tum_id3_2022.json
+      (current_sign); Data/value_definitions.csv (hv_battery_current, A, no sign stated);
+      fielddata/loaders/tum_id3_2022_SCHEMA.md, Standard view.
+    release_value: >-
+      Native: charge positive, measured, not stated. No source states the sign of hv_battery_current. Measured on raw
+      values: in all 87 of the 119 drives that carry both hv_battery_current and hv_soc and change SOC by at least 2 %
+      with at least 0.5 Ah of integrated current, positive current goes with rising SOC (87 same sign, 0 opposite).
+      The integrated current per SOC percent gives a median apparent capacity of 149.4 Ah (10th to 90th percentile
+      127.9 to 191.7 Ah), close to the paper's 2 x 78 Ah = 156 Ah, which also supports amperes. The standard view maps
+      pack_current from hv_battery_current unchanged (multiplier 1).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No current-sign claim can be supported for tum_id3_2022'
+      - 'unresolved: any analysis using hv_battery_current must state that its sign is assumed, not established.'
+  - item: Current units
+    value: >-
+      Amperes, by value_definitions.csv's Unit column for hv_battery_current. No magnitude range is quoted in the schema for this signal specifically; the
+      unit is read directly from the release's own definitions file, not inferred from the data.
+    status: Stated
+    source: >-
+      Data/value_definitions.csv (hv_battery_current row, Unit column, A); fielddata/loaders/tum_id3_2022_SCHEMA.md ("Columns (as released)").
+    release_value: Amperes, by value_definitions.csv's Unit column for hv_battery_current. No magnitude range is quoted
+      in the schema for this signal specifically; the unit is read directly from the release's own definitions file,
+      not inferred from the data.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any current-based statistic computed from this release''s hv_battery_current column.'
+  - item: Voltage units
+    value: >-
+      Volts, by value_definitions.csv's Unit column for hv_battery_voltage (defined twice in that file, per the schema) and cell_voltage_1 to
+      cell_voltage_108. Measured directly against tumftm's own release of the same vehicle's hv_battery_voltage (value_id 1200): at a zero-hour offset,
+      330,778 of 562,552 overlapping tumftm ID1 rows pair with this release's values within 2 s with a median absolute difference of 0, so the two releases'
+      voltage scales are identical, not merely both labeled V.
+    status: Agree
+    source: >-
+      Data/value_definitions.csv (hv_battery_voltage, cell_voltage_1 to cell_voltage_108, Unit column, V); reports/candidates/tum_id3_2022/overlap_tumftm.txt
+      ("offset +0 h, hv_battery_voltage: 562,552 ID1 rows inside track windows, 330,778 paired within 2 s, median |difference| 0"); fielddata/loaders/tum_id3_2022_SCHEMA.md
+      (Columns section).
+    release_value: 'Volts, by value_definitions.csv''s Unit column for hv_battery_voltage (defined twice in that file,
+      per the schema) and cell_voltage_1 to cell_voltage_108. Measured directly against tumftm''s own release of the
+      same vehicle''s hv_battery_voltage (value_id 1200): at a zero-hour offset, 330,778 of 562,552 overlapping tumftm
+      ID1 rows pair with this release''s values within 2 s with a median absolute difference of 0, so the two releases''
+      voltage scales are identical, not merely both labeled V.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Every voltage figure (pack and the 108 cell channels) in this release is on the same scale
+        as tumftm''s own hv_battery_voltage for the identical vehicle and overlapping period.'
+  - item: Sampling interval
+    value: >-
+      Stated and measured: "2,168,330 rows at 0.1 s" across the 148 drives ("about 60 hours of driving in all", schema). Columns differ between drives (8 to
+      178 per drive, 215 distinct across all 148), so not every signal is present in every drive at that 0.1 s rate; the schema gives only the combined
+      row/rate figure, not a per-signal breakdown as tumftm's own schema does. fielddata/package_facts.csv's generic data-card measurement reports
+      "not measurable" for this field, because the standard view's blocked mapping (see Pack-voltage meaning) leaves no renamed "time" column for the
+      accumulator to compute a step from, even though the release's own `time` column (ms since 1970) is regularly spaced at 0.1 s as released.
+    status: Conflict
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Drives" section, "2,168,330 rows at 0.1 s"); fielddata/package_facts.csv (tum_id3_2022,
+      data_card_sampling_interval_s, "not measurable"; data_card_record_length, "2168330.0 rows median").
+    release_value: 'Stated and measured: "2,168,330 rows at 0.1 s" across the 148 drives ("about 60 hours of driving
+      in all", schema). Columns differ between drives (8 to 178 per drive, 215 distinct across all 148), so not every
+      signal is present in every drive at that 0.1 s rate; the schema gives only the combined row/rate figure, not a
+      per-signal breakdown as tumftm''s own schema does. fielddata/package_facts.csv''s generic data-card measurement
+      reports "not measurable" for this field, because the standard view''s blocked mapping (see Pack-voltage meaning)
+      leaves no renamed "time" column for the accumulator to compute a step from, even though the release''s own `time`
+      column (ms since 1970) is regularly spaced at 0.1 s as released.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The "not measurable" data-card figure is an artifact of the blocked standard mapping, not evidence
+        that the release has no regular sampling rate'
+      - 'unresolved: any rows-per-hour or rate-of-change figure for tum_id3_2022 may use the stated/schema 0.1 s
+        rate directly from the raw `time` and value columns.'
+  - item: Timestamps and time zone
+    value: >-
+      time, milliseconds since 1970-01-01, released as an integer column, zone inferred as UTC by the loader/schema ("ms since 1970, UTC, inferred"), not
+      stated by any source. Measured span 2021-02-11 08:00:50 to 2021-12-08 14:14:20.900 across the 148 tracks. The overlap check against tumftm's ID1
+      confirms the two releases' clocks need no relative offset: pairing is best (28,185 of 28,185 hv_soc rows, 330,778 of 562,552 hv_battery_voltage rows,
+      both with zero median difference) at offset +0 h, markedly better than at any of the six other whole-hour offsets tested (-3 to +3 h, excluding 0),
+      so both releases share the same, still-unconfirmed UTC assumption rather than two different unstated zones that happen to need no shift. The
+      generic data-card measurement shows "none" for this release's timestamps only because the standard view keeps `time` under its raw integer-millisecond
+      name (`source__time`), not because no calendar timestamp is released.
+    status: Agree
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Drives" section, "time column, ms since 1970, UTC, inferred"); scripts/checks/tum_id3_vs_tumftm.py (offset
+      loop, -3 to +3 h); reports/candidates/tum_id3_2022/overlap_tumftm.txt (per-offset pairing counts, best at +0 h); fielddata/package_facts.csv
+      (tum_id3_2022, data_card_timestamps, none; span_unit_years, 0.0, "no time falls outside ID1's span").
+    release_value: 'time, milliseconds since 1970-01-01, released as an integer column, zone inferred as UTC by the
+      loader/schema ("ms since 1970, UTC, inferred"), not stated by any source. Measured span 2021-02-11 08:00:50 to
+      2021-12-08 14:14:20.900 across the 148 tracks. The overlap check against tumftm''s ID1 confirms the two releases''
+      clocks need no relative offset: pairing is best (28,185 of 28,185 hv_soc rows, 330,778 of 562,552 hv_battery_voltage
+      rows, both with zero median difference) at offset +0 h, markedly better than at any of the six other whole-hour
+      offsets tested (-3 to +3 h, excluding 0), so both releases share the same, still-unconfirmed UTC assumption rather
+      than two different unstated zones that happen to need no shift. The generic data-card measurement shows "none"
+      for this release''s timestamps only because the standard view keeps `time` under its raw integer-millisecond name
+      (`source__time`), not because no calendar timestamp is released.'
+    paper_value: ''
+    claims:
+      - 'unresolved: span_unit_years = 0.0 in fielddata/package_facts.csv correctly reflects that this release adds
+        no calendar time beyond tumftm ID1''s own span, not that this release lacks timestamps'
+      - 'unresolved: data_card_timestamps = none describes only the blocked standard mapping.'
+  - item: Channel order and indexing
+    value: >-
+      cell_voltage_1 to cell_voltage_108, stated directly as 108 series-position channels: the companion paper describes "nine modules" (p. 9), each 12s2p
+      with cells "joined in parallel pairs" (p. 4), 216 cells in the battery system (p. 5), i.e. 108 series positions x 2 parallel cells = 216 physical
+      cells. Each released channel is therefore a 2-cell parallel-pair voltage, not a single physical cell, matching the 108s2p figure tumftm's own paper
+      states for the same vehicle platform (see tumftm's Pack configuration item). Measured: 108 distinct cell_voltage_N columns present in the released
+      CSVs/MATs, matching the stated count exactly.
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.etran.2022.100167 (Wassiliadis 2022), p. 4 ("joined in parallel pairs"), p. 5 ("216 cells in the battery system"), p. 9
+      ("nine modules"); fielddata/loaders/tum_id3_2022_SCHEMA.md ("Unit" section, "216 cells ... 108s2p"; "Columns (as released)"); fielddata/package_facts.csv
+      (tum_id3_2022, cells_liion, 216; cell_channels_measured, 108).
+    release_value: 'cell_voltage_1 to cell_voltage_108, stated directly as 108 series-position channels: the companion
+      paper describes "nine modules" (p. 9), each 12s2p with cells "joined in parallel pairs" (p. 4), 216 cells in the
+      battery system (p. 5), i.e. 108 series positions x 2 parallel cells = 216 physical cells. Each released channel
+      is therefore a 2-cell parallel-pair voltage, not a single physical cell, matching the 108s2p figure tumftm''s
+      own paper states for the same vehicle platform (see tumftm''s Pack configuration item). Measured: 108 distinct
+      cell_voltage_N columns present in the released CSVs/MATs, matching the stated count exactly.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cell_channels_measured = 108 and cells_liion = 216 in fielddata/package_facts.csv'
+      - 'unresolved: any claim that a cell_voltage_N channel is a single physical cell (it is a 2-cell parallel
+        pair, not four as in giu_ebike''s case, but the same "one voltage covers more than one physical cell" caveat
+        applies).'
+  - item: Temperature channels and units
+    value: >-
+      37 probes, measured directly in this run (`fielddata.standard("tum_id3_2022","ID3")`, the accumulator's "contains temp, not amb or count" rule) from
+      the released pack_temp_0, pack_temp_1 to pack_temp_18 (19 total) plus temp_ac_outlet_fl/fl_foot/fr/fr_foot (4), interior_temp, the generic,
+      otherwise-unidentified `temperature` column, hv_temp_min, hv_temp_max, dcdc_temp_1, refrigerant_temp, charging_socket_temp1/2, charger_coolant_temp,
+      coolant_temp_inverter_inlet, hv_battery_temp_inlet/outlet, temp_rear_motor_stator and rear_motor_rotor_temp (37 total) seen across the 148 drives'
+      varying column sets. This rule is broader than a strict battery-pack probe count: it deliberately excludes ambient_air_temp (name contains "amb") while
+      including cabin HVAC and motor/inverter temperatures alongside the battery-relevant ones (pack_temp_0 to pack_temp_18, hv_temp_min/max and
+      hv_battery_temp_inlet/outlet).
+    status: Measured
+    source: >-
+      Data/value_definitions.csv (223-row definitions table); fielddata/loaders/tum_id3_2022_SCHEMA.md ("Columns (as released)" lists pack_temp_0 and
+      mileage explicitly, "See definitions() for the full table" for the rest); fielddata/package_facts.csv (tum_id3_2022, data_card_temperature, "37 probes").
+    release_value: '37 probes, measured directly in this run (`fielddata.standard("tum_id3_2022","ID3")`, the accumulator''s
+      "contains temp, not amb or count" rule) from the released pack_temp_0, pack_temp_1 to pack_temp_18 (19 total)
+      plus temp_ac_outlet_fl/fl_foot/fr/fr_foot (4), interior_temp, the generic, otherwise-unidentified `temperature`
+      column, hv_temp_min, hv_temp_max, dcdc_temp_1, refrigerant_temp, charging_socket_temp1/2, charger_coolant_temp,
+      coolant_temp_inverter_inlet, hv_battery_temp_inlet/outlet, temp_rear_motor_stator and rear_motor_rotor_temp (37
+      total) seen across the 148 drives'' varying column sets. This rule is broader than a strict battery-pack probe
+      count: it deliberately excludes ambient_air_temp (name contains "amb") while including cabin HVAC and motor/inverter
+      temperatures alongside the battery-relevant ones (pack_temp_0 to pack_temp_18, hv_temp_min/max and hv_battery_temp_inlet/outlet).'
+    paper_value: ''
+    claims:
+      - 'unresolved: The "37 probes" figure in fielddata/package_facts.csv mixes battery-pack, cabin and motor/inverter
+        temperature channels'
+      - 'unresolved: any battery-specific temperature claim should restrict to the pack_temp_N, hv_temp_min/max
+        and hv_battery_temp_inlet/outlet subset, not all 37.'
+  - item: SOC source
+    value: >-
+      hv_soc, stated as a released percent column. Measured directly against tumftm's own hv_soc (value_id 900) for the identical vehicle: at offset +0 h,
+      all 28,185 overlapping ID1 rows pair within 2 s with a median absolute difference of 0, confirming this release's hv_soc is the same BMS-reported SOC
+      tumftm describes as "keep[ing] margins against the SOC shown to the driver" (tumftm paper Section 4.2), not an independently derived SOC specific to
+      this release.
+    status: Agree
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Columns (as released)", hv_soc); reports/candidates/tum_id3_2022/overlap_tumftm.txt ("offset +0 h, hv_soc:
+      28,185 ID1 rows inside track windows, 28,185 paired within 2 s, median |difference| 0"); https://doi.org/10.1016/j.etran.2025.100518, Section 4.2 (hv_soc
+      meaning, from tumftm's paper, applicable to the same vehicle and signal).
+    release_value: 'hv_soc, stated as a released percent column. Measured directly against tumftm''s own hv_soc (value_id
+      900) for the identical vehicle: at offset +0 h, all 28,185 overlapping ID1 rows pair within 2 s with a median
+      absolute difference of 0, confirming this release''s hv_soc is the same BMS-reported SOC tumftm describes as "keep[ing]
+      margins against the SOC shown to the driver" (tumftm paper Section 4.2), not an independently derived SOC specific
+      to this release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for tum_id3_2022 inherits tumftm''s own documented BMS-margin caveat
+        for hv_soc, since it is the identical signal for the identical vehicle.'
+  - item: Pack-voltage meaning
+    value: >-
+      hv_battery_voltage is defined twice in Data/value_definitions.csv, once as "ID3 BMS HV battery voltage" and once
+      as the traction network voltage at the power electronics ("ID3 engine - traktionsnetzspannung
+      leistungselektronik"). Measured on raw values: in the 53,435 rows where hv_battery_voltage and all 108 cell
+      voltages are present, hv_battery_voltage minus the sum of the 108 cell voltages has a median of 0.05 V (1st to
+      99th percentile -2.66 to 2.75 V), so the released signal is the battery's series voltage as the BMS reports it.
+      The standard view maps pack_voltage from hv_battery_voltage unchanged, and cell_v_001 to cell_v_108 from
+      cell_voltage_1 to cell_voltage_108. The same signal (value_id 1200) is released by tumftm for this vehicle, ID1.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/tum_id3_2022.json
+      (pack_voltage_minus_cell_sum_V); Data/value_definitions.csv (hv_battery_voltage, defined twice);
+      fielddata/loaders/tum_id3_2022_SCHEMA.md, Standard view.
+    release_value: >-
+      hv_battery_voltage is defined twice in Data/value_definitions.csv, once as "ID3 BMS HV battery voltage" and once
+      as the traction network voltage at the power electronics ("ID3 engine - traktionsnetzspannung
+      leistungselektronik"). Measured on raw values: in the 53,435 rows where hv_battery_voltage and all 108 cell
+      voltages are present, hv_battery_voltage minus the sum of the 108 cell voltages has a median of 0.05 V (1st to
+      99th percentile -2.66 to 2.75 V), so the released signal is the battery's series voltage as the BMS reports it.
+      The standard view maps pack_voltage from hv_battery_voltage unchanged, and cell_v_001 to cell_v_108 from
+      cell_voltage_1 to cell_voltage_108. The same signal (value_id 1200) is released by tumftm for this vehicle, ID1.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage = no for tum_id3_2022 describes only the blocked standard mapping'
+      - 'unresolved: the release''s own hv_battery_voltage column is real and usable through the raw loader, matching
+        tumftm''s released pack voltage for ID1 exactly over the overlapping window.'
+  - item: Missing-value placeholders
+    value: >-
+      No sentinel convention is documented by the publisher (package_facts.csv: sentinels_documented = no), and none known specific to this release has been
+      found. `Data.sha512` (SHA-512 of all other 297 files) lets the release's own integrity be checked but documents no value-level placeholder convention.
+      This release has not had the kind of raw-data re-scan tumftm's own candidate received (the 1023/1022 pack-temperature sentinel and the
+      hv_aux_power/vehicle_speed out-of-range values found there were checked against tumftm's parquets specifically, not this release's track CSVs); whether
+      the same patterns occur in tum_id3_2022's own hv_battery_temp_inlet/outlet or vehicle_speed-equivalent columns has not been checked in this run.
+    status: Unknown
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Cleaning" section, "None known. clean=True masks nothing"); fielddata/package_facts.csv (tum_id3_2022,
+      sentinels_documented, no).
+    release_value: 'No sentinel convention is documented by the publisher (package_facts.csv: sentinels_documented =
+      no), and none known specific to this release has been found. `Data.sha512` (SHA-512 of all other 297 files) lets
+      the release''s own integrity be checked but documents no value-level placeholder convention. This release has
+      not had the kind of raw-data re-scan tumftm''s own candidate received (the 1023/1022 pack-temperature sentinel
+      and the hv_aux_power/vehicle_speed out-of-range values found there were checked against tumftm''s parquets specifically,
+      not this release''s track CSVs); whether the same patterns occur in tum_id3_2022''s own hv_battery_temp_inlet/outlet
+      or vehicle_speed-equivalent columns has not been checked in this run.'
+    paper_value: ''
+    claims:
+      - 'unresolved: No tum_id3_2022 statistic is currently masked for an undocumented placeholder'
+      - 'unresolved: a dedicated re-scan of this release''s own temperature and speed columns (mirroring scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit.py)
+        would be needed before ruling one out.'
+  - item: Chemistry
+    value: >-
+      Not released or stated for this candidate specifically; fielddata/package_facts.csv correctly records chemistry as not_in_release for tum_id3_2022's
+      own row, because the vehicle's chemistry is tumftm's fact (NMC, stated in tumftm's own paper, p. 3, Section 2.2), not restated here to avoid
+      double-sourcing the same fact under two package rows.
+    status: Not logged
+    source: >-
+      Fielddata/package_facts.csv (tum_id3_2022, chemistry, "", basis not_in_release, "Neither the release nor its paper or record states the cell
+      chemistry."); tumftm.yaml (Chemistry item, NMC, stated); docs/DECISIONS.md, decision O6.
+    release_value: Not released or stated for this candidate specifically; fielddata/package_facts.csv correctly records
+      chemistry as not_in_release for tum_id3_2022's own row, because the vehicle's chemistry is tumftm's fact (NMC,
+      stated in tumftm's own paper, p. 3, Section 2.2), not restated here to avoid double-sourcing the same fact under
+      two package rows.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s tum_id3_2022 row correctly shows no chemistry of its
+        own, deferring to tumftm''s row for the same vehicle.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      108s2p, stated directly: nine modules (Wassiliadis 2022, p. 9), each 12s2p with cells "joined in parallel pairs" (p. 4), 216 cells in the battery
+      system (p. 5). 108 series positions x 2 parallel = 216 physical cells, matching the 108 released cell-voltage channels exactly (one channel per series
+      position, each covering a parallel pair) and matching tumftm's own stated "108s2p" for the same vehicle platform.
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.etran.2022.100167, pp. 4, 5, 9; fielddata/package_facts.csv (tum_id3_2022, cells_liion, 216, cell_channels_measured, 108,
+      note citing rule C1); docs/DECISIONS.md, rule C1.
+    release_value: '108s2p, stated directly: nine modules (Wassiliadis 2022, p. 9), each 12s2p with cells "joined in
+      parallel pairs" (p. 4), 216 cells in the battery system (p. 5). 108 series positions x 2 parallel = 216 physical
+      cells, matching the 108 released cell-voltage channels exactly (one channel per series position, each covering
+      a parallel pair) and matching tumftm''s own stated "108s2p" for the same vehicle platform.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tum_id3_2022 row ("216 Li-ion")'
+      - 'unresolved: this figure is already subtracted from any combined cell total because the vehicle is counted
+        once, under tumftm (decision O6, overlap_cells_liion).'
+  - item: Nominal pack voltage
+    value: 'Computed: 108 x 3.6 V = 388.8 V. Uses the 108S2P topology and NMC chemistry of independently matched tumftm ID1, not chemistry inferred solely from this release''s voltage signal. Not a stated nominal voltage.'
+    status: Computed
+    source: fielddata/loaders/tum_id3_2022_SCHEMA.md, Unit (same as tumftm ID1); reports/candidates/tum_id3_2022/NOTES.md, overlap check; doi:10.1016/j.etran.2025.100518 p. 3 Section 2.2 (108s2p NMC); existing Pack configuration item.
+    release_value: 'Computed: 108 x 3.6 V = 388.8 V. Uses the 108S2P topology and NMC chemistry of independently matched tumftm ID1, not chemistry inferred solely from this release''s voltage signal. Not a stated nominal voltage.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 58 kWh net, stated for the matched tumftm ID1 vehicle. This is the same battery counted once under tumftm, not additional collection energy. The saved 58.8 kWh data estimate is a cross-check, not the rating.
+    status: Stated
+    source: fielddata/loaders/tum_id3_2022_SCHEMA.md, Unit; reports/candidates/tum_id3_2022/NOTES.md, identity check and Phase 3; doi:10.1016/j.etran.2025.100518 p. 3 Section 2.2.
+    release_value: 58 kWh net, stated for the matched tumftm ID1 vehicle. This is the same battery counted once under tumftm, not additional collection energy. The saved 58.8 kWh data estimate is a cross-check, not the rating.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      This release's one vehicle is exactly tumftm's ID1: at matching timestamps and a zero-hour offset, all 28,185 released hv_soc readings and 330,778 of
+      562,552 paired hv_battery_voltage readings are identical (median absolute difference 0 for both signals), and no other whole-hour offset (-3 to +3 h,
+      excluding 0) pairs nearly as well or as completely. Maintainer's decision (2026-10-13, vehicle; 2026-10-16, cells): the vehicle is counted once, under
+      tumftm (units_released = 0 here, shown as "1 †" in gross tables per docs/DECISIONS.md D1); this release's extra signals (pack current, 108 cell
+      voltages) belong to that same unit and are documented as new signals, not a new unit.
+    status: Agree
+    source: >-
+      Reports/candidates/tum_id3_2022/overlap_tumftm.txt (full offset-by-offset pairing results); scripts/checks/tum_id3_vs_tumftm.py;
+      docs/DECISIONS.md, decision O6 (full wording) and D1 (gross-vs-net counting); fielddata/package_facts.csv (tum_id3_2022, units_released, 0).
+    release_value: 'This release''s one vehicle is exactly tumftm''s ID1: at matching timestamps and a zero-hour offset,
+      all 28,185 released hv_soc readings and 330,778 of 562,552 paired hv_battery_voltage readings are identical (median
+      absolute difference 0 for both signals), and no other whole-hour offset (-3 to +3 h, excluding 0) pairs nearly
+      as well or as completely. Maintainer''s decision (2026-10-13, vehicle; 2026-10-16, cells): the vehicle is counted
+      once, under tumftm (units_released = 0 here, shown as "1 †" in gross tables per docs/DECISIONS.md D1); this release''s
+      extra signals (pack current, 108 cell voltages) belong to that same unit and are documented as new signals, not
+      a new unit.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tum_id3_2022 row ("1 †") and its footnote ("Its vehicle
+        is tumftm''s ID1")'
+      - 'unresolved: no additional vehicle-overlap check is needed beyond this one, since tum_id3_2022 has only
+        one vehicle.'
+  - item: Window and snippet structure
+    value: >-
+      148 drives (track_0.csv to track_147.csv, plus the same drives as .mat), 2021-02-11 08:00:50 to 2021-12-08 14:14:20.900, 2,168,330 rows at 0.1 s, about
+      60 hours of driving in all. Columns differ between drives: 8 to 178 per drive, 215 distinct across all 148, i.e. each drive logs only the signals
+      that were polled/available during that trip, not a fixed column set. Data.sha512 gives the SHA-512 of every other released file (297), supporting
+      integrity checking of the full file set.
+    status: Stated
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Files" and "Drives" sections); fielddata/package_facts.csv (tum_id3_2022, data_card_record_length,
+      "2168330.0 rows median", files, 298).
+    release_value: '148 drives (track_0.csv to track_147.csv, plus the same drives as .mat), 2021-02-11 08:00:50 to
+      2021-12-08 14:14:20.900, 2,168,330 rows at 0.1 s, about 60 hours of driving in all. Columns differ between drives:
+      8 to 178 per drive, 215 distinct across all 148, i.e. each drive logs only the signals that were polled/available
+      during that trip, not a fixed column set. Data.sha512 gives the SHA-512 of every other released file (297), supporting
+      integrity checking of the full file set.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length in fielddata/package_facts.csv (2,168,330 rows median) describes the
+        combined, interleaved long-format row count across all signals and all 148 drives, not any one drive or
+        signal alone.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released specific to this candidate. tumftm's own paper reports repeated experimental deep-discharge
+      events for this same vehicle (ID1), but neither release carries a per-row event-label field for them (tumftm's TABLE3_faults.md row already states
+      this explicitly). fielddata/package_facts.csv already records fault_onset_timestamp = no for tum_id3_2022.
+    status: Not logged
+    source: >-
+      Docs/descriptor/TABLE3_faults.md (tumftm row, applying to the shared ID1 vehicle); fielddata/package_facts.csv (tum_id3_2022, fault_onset_timestamp, no).
+    release_value: No fault, event or anomaly label of any kind is released specific to this candidate. tumftm's own
+      paper reports repeated experimental deep-discharge events for this same vehicle (ID1), but neither release carries
+      a per-row event-label field for them (tumftm's TABLE3_faults.md row already states this explicitly). fielddata/package_facts.csv
+      already records fault_onset_timestamp = no for tum_id3_2022.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No TABLE3_faults.md row specific to tum_id3_2022 exists or is needed'
+      - 'unresolved: the one documented event for this vehicle is already attributed under tumftm''s own row, consistent
+        with counting the vehicle once.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: "The Volkswagen ID.3 is a BEV" (p. 3, Section 2.1, vehicle under test). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Wassiliadis et al. (2022), eTransportation, p. 3, Section 2.1.
+    release_value: >-
+      Stated: "The Volkswagen ID.3 is a BEV" (p. 3, Section 2.1, vehicle under test). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known. "None known. clean=True masks nothing" (schema, Cleaning section): the release is not described as cleaned, resampled or filtered by its
+      authors, and the loader applies no transformation of its own beyond reading the CSVs as released.
+    status: Stated
+    source: >-
+      Fielddata/loaders/tum_id3_2022_SCHEMA.md ("Cleaning" section).
+    release_value: 'None known. "None known. clean=True masks nothing" (schema, Cleaning section): the release is not
+      described as cleaned, resampled or filtered by its authors, and the loader applies no transformation of its own
+      beyond reading the CSVs as released.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every tum_id3_2022 statistic in the data card is computed on the as-released track CSVs, with
+        no cleaning step to account for.'

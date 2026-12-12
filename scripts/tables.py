@@ -104,6 +104,7 @@ COUNTRY = {
     "ved": "United States", "shenzhen_charging": "China", "tongji_rest": "China", "rise_conbat": "Sweden",
     "tum_id3_2022": "Germany", "cell_to_pack": "not stated", "stanford_ev": "United States",
     "li2026_evfault": "not stated", "giu_ebike": "Egypt",  # v1.3: li2026_evfault operating regions withheld (paper Note S1); giu_ebike New Cairo (README)
+    "cornejo_stabl": "not stated",  # v1.4: the paper gives only the authors' Munich affiliations, not the system's site
 }
 # Paper-versus-release differences shown in Table 2 (agreed 2026-10-01); the full comparison is Table 4 in the repo.
 # Maps (package, Table 2 field) to the paper_claims.csv field that holds the paper's figure.
@@ -126,7 +127,7 @@ def table2(facts) -> str:
         "Where a release's unit or cell count differs from its paper, the release value is shown with the paper's in brackets.",
         "",
         "Units are each release's gross count. † marks a release that shares some units with another release. The totals count each unit once. "
-        + " ".join(f"{k}: {v}" for k, v in counting.SHARED.items())
+        + " ".join(f"{k}: {v}" for k, v in shared_notes())
         + " shenzhen_charging has no vehicle identifier, so it shows charging sessions, which are not counted as systems.",
         "",
         "| Package | Service class | Country | Chemistry | Units | Cells | Service time | Energy, MWh (basis) | Size, GB |",
@@ -261,6 +262,18 @@ def table4_differences(facts) -> str:
 TABLE1 = ROOT / "docs" / "descriptor" / "TABLE1_sources.md"
 CITATIONS = ROOT / "docs" / "descriptor" / "citations.csv"
 YEARS = ROOT / "docs" / "descriptor" / "figure1_releases.csv"
+
+
+# Published order of the shared-units sentences in the Table 2 note. The sentences themselves live in each release's
+# loader (UNIT_SHARED_NOTE, collected as fielddata.counting.SHARED, in registry order since row 38); this list keeps
+# the published text unchanged. A release not listed here follows in registry order.
+SHARED_NOTE_ORDER = ["evbattery", "bilfinger2026", "bilfinger2025", "m5bat-2023-04", "pnnl_epri", "tum_id3_2022"]
+
+
+def shared_notes():
+    notes = counting.SHARED
+    order = [p for p in SHARED_NOTE_ORDER if p in notes] + [p for p in notes if p not in SHARED_NOTE_ORDER]
+    return [(p, notes[p]) for p in order]
 
 
 def release_order(packages):

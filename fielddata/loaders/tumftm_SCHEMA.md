@@ -32,11 +32,17 @@ CUP1 carries 812 rows dated 2087-03-07 across ten signals (467 of them `hv_batte
 
 `fielddata.standard("tumftm", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `session` by default; call `fielddata.standard_systems("tumftm")` for each unit's recorded tier and status.
 
-Native current sign: not established in the available sources. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
+The release is in long format: one row per sample of one signal (`value_id`, `value`), each signal at its own polling interval. The standard view keeps that layout. For the mapped signals it adds a standard column holding the row's `value` where the row is that signal and empty elsewhere. No row is added, removed, aligned in time or filled, and `source__value` and `source__value_id` keep every released value.
+
+Native current sign: not applicable. The release has no pack current or C-rate rows (see "What the parquets hold").
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
 |---|---|---|---|
-| ? | ? | No physical mapping is enabled | The release-specific loader/schema limitations above are not resolved by inference; standard units are explicitly blocked or not telemetry. |
+| `value` where `value_id` = 1200 (`hv_battery_voltage`) | `pack_voltage` | unchanged (V) | value_overview.csv: "pack voltage", V. For ID1 identical to tum_id3_2022's `hv_battery_voltage` (`scripts/checks/tum_id3_vs_tumftm.py`), which equals the sum of the 108 cell voltages to a median 0.05 V, [evidence](../../reports/checks/standard_view_evidence/tum_id3_2022.json) from `scripts/checks/standard_view_evidence.py`. All seven vehicles 1st to 99th percentile 367.0 to 458.5 V, [evidence](../../reports/checks/standard_view_evidence/tumftm.json) from `scripts/checks/standard_view_evidence.py`. Spikes up to 8,642.5 V stay unmasked. |
+| `value` where `value_id` = 900 (`hv_soc`) | `soc` | unchanged (%) | value_overview.csv: SOC, %; BMS SOC with margins (paper Section 4.2). |
+| `value` where `value_id` = 1208, 1209 (`hv_temp_min`, `hv_temp_max`) | `temp_min`, `temp_max` | unchanged (degC) | value_overview.csv: "HV Battery Temp min." and "max.", degC. |
+
+Not mapped: pack inlet and outlet coolant temperatures (1272, 1273), motor, inverter, cabin and ambient temperatures, auxiliary and PTC signals, and vehicle speed, which stay in `source__value` with their `source__value_id`.
 
 Other released fields retain their source names or a `source__` prefix with values unchanged; metadata identifiers retain their documented names. A round trip checks value preservation and does not establish an undocumented sensor meaning.

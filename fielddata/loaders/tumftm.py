@@ -94,3 +94,50 @@ def time_bounds(unit, clean=True):
                 lo, hi = times.min(), times.max()
             bounds.append((lo, hi))
     return min(b[0] for b in bounds), max(b[1] for b in bounds)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "session"
+
+# from fielddata/quickstart.py
+# pack voltage; the release is in long format
+QUICKSTART_ARGS = {"unit": "CUP1", "value_id": 1200, "clean": True}
+QUICKSTART_PLOT = ("value", "time")
+
+# from fielddata/doctor.py
+REQUIRED_FILES = [f"electric-vehicle-uds-dataset/data/uds_data/{v}.parquet" for v in ("CUP1", "CUP2", "CUP3", "CUP4", "CUP5", "ID1", "ID2")]
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one file per vehicle")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+RAW_UNIT_MAY_DIFFER = True
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_build_frames(package, unit, chunksize):
+    return iter_load(unit, chunksize=chunksize), False
+
+
+def copy_source_names(package, directory):
+    root = directory / "electric-vehicle-uds-dataset" / "data"
+    names = ["electric-vehicle-uds-dataset/data/value_overview.csv"]
+    names.extend(path.relative_to(directory).as_posix() for path in (root / "uds_data").glob("*.parquet"))
+    return [name for name in names if name.lower().endswith(".parquet") or name.rsplit("/", 1)[-1] == "value_overview.csv"]
+
+# Standard-view mapping (v1.4, 2026-12-10). The release is in long format (one signal per row), so the
+# mapped signals are written to their own columns in the rows of that signal and left empty in other rows; no row is
+# added, removed, aligned or filled, and source__value keeps every value. Units from value_overview.csv; the voltage
+# point of 1200 is measured on the same vehicle's tum_id3_2022 release (reports/checks/standard_view_evidence/).
+NATIVE_CURRENT_SIGN = "not applicable: no pack current is released"
+STANDARD_VALUE_IDS = {1200: "pack_voltage", 900: "soc", 1208: "temp_min", 1209: "temp_max"}
+STANDARD_MAPPING = {}   # no wide source column maps one to one; standard_expand writes the value ids above
+
+
+def standard_expand(raw, name, result):
+    if "value_id" not in raw or "value" not in raw:
+        return set()
+    for value_id, target in STANDARD_VALUE_IDS.items():
+        result[target] = raw["value"].where(raw["value_id"] == value_id)
+    return set()

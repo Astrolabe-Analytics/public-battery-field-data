@@ -1,0 +1,95 @@
+{
+  "package": "cornejo_stabl",
+  "facts": {
+    "application": {
+      "value": "distributed storage",
+      "basis": "derived",
+      "source": "Cornejo et al., arXiv:2609.04487v1, p. 3: second-life BESS research prototype",
+      "note": ""
+    },
+    "chemistry": {
+      "value": "LMO/graphite",
+      "basis": "stated",
+      "source": "Cornejo et al., arXiv:2609.04487v1, p. 3: GS Yuasa LEV50N",
+      "note": ""
+    },
+    "units_released": {
+      "value": 1,
+      "basis": "measured",
+      "source": "fielddata/counting.py through systems()",
+      "note": "One system. Its MMC modules and later reference measurements are not additional units."
+    },
+    "cells_liion": {
+      "value": 648,
+      "basis": "derived",
+      "source": "scripts/facts/cornejo_stabl.py -> cell_map.csv; Cornejo et al., arXiv:2609.04487v1, p. 3",
+      "note": "Measured logical channels times the stated two physical cells per parallel pair. No replacement cells added."
+    },
+    "cells_leadacid": {
+      "value": null,
+      "basis": "not_in_release",
+      "source": "",
+      "note": "LMO/graphite system, no lead-acid cells."
+    },
+    "cell_channels_measured": {
+      "value": 324,
+      "basis": "measured",
+      "source": "scripts/facts/cornejo_stabl.py -> cell_map.csv",
+      "note": ""
+    },
+    "energy_mwh": {
+      "value": null,
+      "basis": "not_in_release",
+      "source": "",
+      "note": "Paper p. 3 states 100 Ah per logical cell/module but no nominal module voltage or system energy. LMO is not covered by the permitted 3.2 V LFP / 3.6 V NMC-class convention. MMC phases cannot be represented as one fixed series pack. No nominal energy invented."
+    },
+    "energy_basis": {
+      "value": "none",
+      "basis": "derived",
+      "source": "energy_mwh is not available",
+      "note": ""
+    },
+    "span_unit_years": {
+      "value": 0.0014456105660760007,
+      "basis": "measured",
+      "source": "scripts/facts/cornejo_stabl.py -> recordings.csv, raw field timestamp envelope",
+      "note": "Only cycling telemetry. No multiplication by modules or channels and no reference dates."
+    },
+    "obs_hours": {
+      "value": null,
+      "basis": "not_in_release",
+      "source": "",
+      "note": "Calendar span is available and counted as unit-years, not counted again as observation-hours."
+    },
+    "size_gb": {
+      "value": 0.019516459,
+      "basis": "measured",
+      "source": "scripts/facts/cornejo_stabl.py",
+      "note": ""
+    },
+    "files": {
+      "value": 1,
+      "basis": "measured",
+      "source": "scripts/facts/cornejo_stabl.py: one publisher ZIP, nested tables are not separate downloads",
+      "note": ""
+    },
+    "fault_onset_timestamp": {
+      "value": "no",
+      "basis": "stated",
+      "source": "Cornejo et al., arXiv:2609.04487v1, pp. 3, 14: fault identities, not onset timestamps",
+      "note": ""
+    },
+    "sentinels_documented": {
+      "value": "no",
+      "basis": "stated",
+      "source": "Publisher README and yuasa/src/model.jl",
+      "note": "Missing numeric samples remain NaN. No publisher sentinel codes documented. clean=True masks nothing."
+    },
+    "energy_coverage": {
+      "value": null,
+      "basis": "not_in_release",
+      "source": "",
+      "note": "No nominal energy established."
+    }
+  }
+}

@@ -107,7 +107,7 @@ SPECS = {
         plot_note="Across the four buses SOH stays mostly between 0.7 and 0.95 over 260,000 km, with wide scatter between neighbouring estimates and no clear trend in this view. The record does not say how the estimates were made.",
     ),
     "flashbattery-agv": dict(
-        title="Flash Battery AGV per-cycle table",
+        title="UNIMORE AGV per-cycle table",
         intro="This notebook lists the ten released AGV packs, loads their per-cycle rows, and plots one pack's temperature per cycle. It makes no diagnosis.",
         systems_note="Each row is one pack with its number of cycles and first and last calendar day.",
         load="frame = load('flashbattery-agv')",

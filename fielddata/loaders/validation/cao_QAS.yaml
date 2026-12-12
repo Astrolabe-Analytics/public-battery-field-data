@@ -1,0 +1,284 @@
+# Validation source for the cao (QAS) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Cao et al., Nature Communications 16, 1651 (2025), journal page numbers. SI: its Supplementary Information, PDF page numbers.
+# Peer review file: supplementary/Peer Review File.pdf. Code: the held author-code archive MCDL-Online-Fault-Diagnosis v1.0.0 (Function_.py, Test_.py).
+# Check outputs: reports/checks/validation/ (scripts in scripts/checks/validation/). Measured on cached units, raw, no cleaning.
+dataset: cao
+subset: QAS
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive (last column of vin_2). The standard view reverses it to charge positive. Over 201,562 blocks of 60 rows, onboard SOC rose
+      with positive standard-view current in 198,921 (98.7%).
+    status: Agree
+    source: >-
+      Code Function_.py line 65 (SOC update uses -1/(23*3600) times current, so SOC falls under positive native current); reports/checks/validation/cao_validation_summary.csv
+      (QAS, soc_current_blocks_agree_with_charge_positive) from scripts/checks/validation/cao_validation.py. The paper and SI do not state a sign.
+    release_value: 'Native: discharge positive (last column of vin_2). The standard view reverses it to charge positive.
+      Over 201,562 blocks of 60 rows, onboard SOC rose with positive standard-view current in 198,921 (98.7%).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Capacity counted over charge (about 44 and 88 Ah pack sizes, Section 4.1)'
+      - 'unresolved: QAS-347 collapse current (Section 5.2).'
+  - item: Current units
+    value: >-
+      Amperes, by inference. The code divides current by 23 Ah times 3600 s in its SOC update. Standard-view range -300.0 to 1008.3 A, where the values near +1000 A are placeholder stretches (see Missing-value placeholders).
+      At 30 s per frame the charge blocks imply a median pack capacity of 80.8 Ah (p10 44.1, p90 86.2).
+    status: Inferred
+    source: >-
+      Code Function_.py line 65; reports/checks/validation/cao_validation_summary.csv (QAS, current_min_max_A_charge_positive and implied_pack_capacity_Ah_if_30s_per_frame).
+      No unit is stated in the paper or SI text.
+    release_value: Amperes, by inference. The code divides current by 23 Ah times 3600 s in its SOC update. Standard-view
+      range -300.0 to 1008.3 A, where the values near +1000 A are placeholder stretches (see Missing-value placeholders).
+      At 30 s per frame the charge blocks imply a median pack capacity of 80.8 Ah (p10 44.1, p90 86.2).
+    paper_value: ''
+    claims:
+      - 'unresolved: Leak-current and short-resistance estimates (isc_resistance)'
+      - 'unresolved: pack-size capacities in Section 4.1.'
+  - item: Voltage units
+    value: >-
+      Volts. Vehicle QAS:347 cell block median 3.328 as released, fleet median 3.329 V, maximum 3.649 V, and no value above 5 V. This matches the SI's stated range of voltage in [0,5].
+    status: Agree
+    source: >-
+      reports/checks/validation/cao_raw_units.csv; reports/checks/validation/cao_validation_summary.csv (QAS, cell_voltage_min_median_max_V, cell_voltage_values_gt_5V); SI p. 24 Note S5, item B.
+    release_value: Volts. Vehicle QAS:347 cell block median 3.328 as released, fleet median 3.329 V, maximum 3.649 V,
+      and no value above 5 V. This matches the SI's stated range of voltage in [0,5].
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: 30 s per frame. Measured median and p95 gap: not measurable, because the release has no timestamps. SI p. 24 also says the standard requires under 30 s and that 1, 10 and 30 s are all common, and that
+      30 s was selected for algorithm development, so the release may have been thinned to 30 s or logged at 30 s. SI Note S5 says rows with a null signal were filtered out, so a gap of more than one interval between rows is possible.
+      Indirect check: at 30 s the charge blocks imply 80.8 Ah (p10 44.1, p90 86.2, matching the two pack sizes of about 44 and 88 Ah), at 10 s 26.9 Ah, at 1 s 2.7 Ah per pack. QAS-347 warning to collapse is 29 frames:
+      14.5 min at 30 s, 4.83 min at 10 s, 0.48 min at 1 s (the whole 116,330-frame record is 40.4 days at 30 s, 13.5 days at 10 s, 1.35 days at 1 s).
+    status: Stated
+    source: >-
+      Peer Review File p. 6 (response to Reviewer 1, comment 2: "sampled at a 30-second interval"); Paper p. 2 and Fig. 2d caption p. 4; SI p. 24 Note S5; reports/checks/validation/cao_qas347_interval.csv
+      (scripts/checks/validation/cao_qas347_interval.py); reports/checks/validation/cao_validation_summary.csv.
+    release_value: 'Stated: 30 s per frame. Measured median and p95 gap: not measurable, because the release has no
+      timestamps. SI p. 24 also says the standard requires under 30 s and that 1, 10 and 30 s are all common, and that
+      30 s was selected for algorithm development, so the release may have been thinned to 30 s or logged at 30 s. SI
+      Note S5 says rows with a null signal were filtered out, so a gap of more than one interval between rows is possible.
+      Indirect check: at 30 s the charge blocks imply 80.8 Ah (p10 44.1, p90 86.2, matching the two pack sizes of about
+      44 and 88 Ah), at 10 s 26.9 Ah, at 1 s 2.7 Ah per pack. QAS-347 warning to collapse is 29 frames: 14.5 min at
+      30 s, 4.83 min at 10 s, 0.48 min at 1 s (the whole 116,330-frame record is 40.4 days at 30 s, 13.5 days at 10
+      s, 1.35 days at 1 s).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Section 5.2 "about 15 minutes" for QAS-347 and its comparison with a 5 minute alarm requirement
+        (PAPER_MAP.md rows 132 and 133)'
+      - Figure 7
+      - 'unresolved: Section 4.3 days before last record (fig_leadtime.py lines 110 to 112 and 218 to 219)'
+      - Table 2
+      - 'unresolved: the 44 and 88 Ah pack sizes (PAPER_MAP.md rows 31 and 65).'
+  - item: Timestamps and time zone
+    value: >-
+      None. Every unit has a frame index only (393 of 393). The elapsed time in the standard view is the row index times an assumed 30 s. Time zone and calendar date are not given.
+    status: Measured
+    source: >-
+      D:/Public Battery Data/_processed/cao/unit=QAS%3A*/manifest.json (attrs time_basis, month=undated); fielddata/loaders/cao_SCHEMA.md, Standard view.
+    release_value: None. Every unit has a frame index only (393 of 393). The elapsed time in the standard view is the
+      row index times an assumed 30 s. Time zone and calendar date are not given.
+    paper_value: ''
+    claims:
+      - 'unresolved: Every time-based statement for Cao (lead times, days, leak rates, QAS-347 minutes).'
+  - item: Channel order and indexing
+    value: >-
+      vin_2 has 225 columns: 2 pack-model states, 110 cell voltages, 110 deviations, then temperature, SOC and current, matching the code's 2/110/110/3 split. Cells are series positions numbered 1 to 110 in file order
+      (cell_v_001 to cell_v_110).
+    status: Agree
+    source: >-
+      Code Test_.py lines 66 to 75 (dim_x 2, dim_y 110, dim_z 110, dim_q 3); reports/checks/validation/cao_validation_units.csv (cell_channels 110 in 393 units).
+    release_value: 'vin_2 has 225 columns: 2 pack-model states, 110 cell voltages, 110 deviations, then temperature,
+      SOC and current, matching the code''s 2/110/110/3 split. Cells are series positions numbered 1 to 110 in file
+      order (cell_v_001 to cell_v_110).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Hotspot positions every third cell (8, 11, ... 101) and QAS-347 cell 10 (Sections 4.1 and 5.2).'
+  - item: Temperature channels and units
+    value: >-
+      One channel. Range -1.0 to 64.0, consistent with degrees Celsius, but no unit is stated. SI Note S2 names an average battery temperature as a model input, so whether the released column is an average or a single
+      probe is not established.
+    status: Inferred
+    source: >-
+      reports/checks/validation/cao_validation_summary.csv (QAS, temperature_min_max_C); SI p. 20 Note S2; fielddata/loaders/cao_SCHEMA.md ("AUDIT-ONLY MEANING").
+    release_value: One channel. Range -1.0 to 64.0, consistent with degrees Celsius, but no unit is stated. SI Note
+      S2 names an average battery temperature as a model input, so whether the released column is an average or a single
+      probe is not established.
+    paper_value: unsplit
+    claims:
+      - Figure 7
+      - 'unresolved: any statement that the temperature is a cell or pack reading.'
+  - item: SOC source
+    value: >-
+      BMS logged (onboard estimate). Released as a fraction in 0.01 steps (the loader multiplies by 100), range 1 to 100 percent, so the SOC resolution is 1 point. Consistent with the current integral (98.7% of blocks).
+      It is not the authors' per-cell model SOC.
+    status: Agree
+    source: >-
+      Paper p. 3 ("onboard SOC"); SI p. 20 Note S2 ("SOC at the board side"); reports/checks/validation/cao_validation_summary.csv (QAS, soc_smallest_step_median_pct, soc_current_blocks_agree_with_charge_positive).
+    release_value: BMS logged (onboard estimate). Released as a fraction in 0.01 steps (the loader multiplies by 100),
+      range 1 to 100 percent, so the SOC resolution is 1 point. Consistent with the current integral (98.7% of blocks).
+      It is not the authors' per-cell model SOC.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Capacity counted over charge (1 point steps make short windows coarse)'
+      - 'unresolved: low-SOC findings.'
+  - item: Pack-voltage meaning
+    value: >-
+      No pack voltage is released as a measurement. vin_2 column 1 is a model terminal voltage, and a vin_1 column is the likely total voltage (best match to the cell sum in 337 of 393 QAS vehicles) but is not in the standard view.
+    status: Unknown
+    source: >-
+      fielddata/loaders/cao_SCHEMA.md, Block meanings; reports/checks/cao_release_quality.txt (QAS); SI p. 20 Note S2 lists total voltage as a model input.
+    release_value: No pack voltage is released as a measurement. vin_2 column 1 is a model terminal voltage, and a vin_1
+      column is the likely total voltage (best match to the cell sum in 337 of 393 QAS vehicles) but is not in the standard
+      view.
+    paper_value: ''
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      Present. 386,281 current values are exact placeholder codes (-1004.8, -1000 or -999 as released) and 1,775,068 of 14,319,036 rows (12.4%) have current at or beyond 900 A in magnitude, in 352 of 393 vehicles.
+      433 cell voltages are exactly 0 in 5 vehicles. No null values. The SI says missing and out-of-range data were filtered out.
+    status: Conflict
+    source: >-
+      reports/checks/validation/cao_validation_summary.csv (QAS, rows_abs_current_ge_900A, rows_current_at_sentinel_value, cell_voltage_values_le_0); reports/checks/cao_release_quality.txt; SI p. 24 Note S5 items A and B.
+    release_value: Present. 386,281 current values are exact placeholder codes (-1004.8, -1000 or -999 as released)
+      and 1,775,068 of 14,319,036 rows (12.4%) have current at or beyond 900 A in magnitude, in 352 of 393 vehicles.
+      433 cell voltages are exactly 0 in 5 vehicles. No null values. The SI says missing and out-of-range data were
+      filtered out.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Capacity counted over charge and any current statistic if the placeholder rows are kept (raw
+        view)'
+      - 'unresolved: minimum-voltage counts (zero voltages)'
+      - 'unresolved: QAS-347 itself has no placeholder rows (0 rows at or beyond 900 A).'
+  - item: Chemistry
+    value: >-
+      LFP, inferred from the released QAS cell-voltage range by the package facts cell-voltage rule. No author document names the chemistry.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, cao chemistry: fielddata/specs.py cao groups (cell-voltage range rule over released vin_2 cell voltages); Paper, SI, Peer Review File and README text contain no chemistry name.
+    release_value: LFP, inferred from the released QAS cell-voltage range by the package facts cell-voltage rule. No
+      author document names the chemistry.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Voltage-based rules that assume a chemistry (collapse below 2.5 V in QAS-347, resistance and
+        open-circuit logic).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      110 series positions measured. SI Note S1 says packs are parallel-then-series and a data channel may be a parallel group, so the parallel count is not stated. At 30 s the charge blocks imply about 44 or 88 Ah per pack.
+    status: Inferred
+    source: >-
+      reports/checks/validation/cao_validation_units.csv (cell_channels 110); SI p. 15 Note S1.
+    release_value: 110 series positions measured. SI Note S1 says packs are parallel-then-series and a data channel
+      may be a parallel group, so the parallel count is not stated. At 30 s the charge blocks imply about 44 or 88 Ah
+      per pack.
+    paper_value: unsplit
+    claims:
+      - Table 1
+      - 'unresolved: the two pack sizes and per-cell leak currents.'
+  - item: Nominal pack voltage
+    value: 'Computed: 110 x 3.2 V = 352 V, conditional on the inferred LFP chemistry. Parallel count is not stated.'
+    status: Computed
+    source: 'https://doi.org/10.1038/s41467-025-56832-8, Supplementary Note S1 (parallel-then-series topology); reports/checks/validation/cao_validation_units.csv
+      (QAS, cell_channels 110); fielddata/specs.py, cao groups (QAS: LFP inferred from released cell-voltage ranges).
+      Chemistry-based nominal-voltage convention, not an author-stated pack rating.'
+    release_value: 'Computed: 110 x 3.2 V = 352 V, conditional on the inferred LFP chemistry. Parallel count is not
+      stated.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data: 80.8 Ah median (p10 44.1, p90 86.2) over 393 units, with approximately 44 and 88
+      Ah groupings. Saved charge-block estimate: integrated charge-positive current divided by the onboard SOC increase
+      (fractional SOC), assuming 30 s per frame and inferred amperes. Not a stated nominal rating. The existing method
+      excludes invalid SOC and current magnitudes at or above 900 A, so this is not an unfiltered raw-data statistic.'
+    status: Inferred
+    source: reports/checks/validation/cao_validation_summary.csv (QAS, implied_pack_capacity_Ah_if_30s_per_frame);
+      scripts/checks/validation/cao_validation.py, measure(), capacity_ah(), summarize(); https://doi.org/10.1038/s41467-025-56832-8,
+      Supplementary Note S5 (30 s development interval). Reuses saved results, with no new released-data reads.
+    release_value: 'Estimated from data: 80.8 Ah median (p10 44.1, p90 86.2) over 393 units, with approximately 44
+      and 88 Ah groupings. Saved charge-block estimate: integrated charge-positive current divided by the onboard
+      SOC increase (fractional SOC), assuming 30 s per frame and inferred amperes. Not a stated nominal rating. The
+      existing method excludes invalid SOC and current magnitudes at or above 900 A, so this is not an unfiltered
+      raw-data statistic.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      393 QAS vehicles with anonymous identifiers. The paper and README state 515 vehicles in total, and the archives hold 514 (80 DTI, 393 QAS, 41 GIS). Within the release no two units share a first-100-row fingerprint
+      (0 groups in 473). Cross-release overlap was not tested, and DECISIONS.md lists none for Cao.
+    status: Conflict
+    source: >-
+      Paper p. 2 and README line 17 (515 EVs); fielddata.loaders.cao.systems() (514); reports/checks/validation/cao_validation_summary.csv (all, units_sharing_a_first_100_row_fingerprint); docs/DECISIONS.md overlaps section.
+    release_value: 393 QAS vehicles with anonymous identifiers. The paper and README state 515 vehicles in total, and
+      the archives hold 514 (80 DTI, 393 QAS, 41 GIS). Within the release no two units share a first-100-row fingerprint
+      (0 groups in 473). Cross-release overlap was not tested, and DECISIONS.md lists none for Cao.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Unit count for Cao in Tables 1 and 3 (the one-vehicle gap is not located to a brand).'
+  - item: Window and snippet structure
+    value: >-
+      One record per vehicle, no windows. Rows per unit: 7,548 minimum, 32,649 median, 183,585 maximum (14,319,036 rows in all). Whether frames are continuous or skip periods is not documented, and 38% of consecutive rows
+      are fully identical (median over units), which suggests parked time is logged.
+    status: Measured
+    source: >-
+      reports/checks/validation/cao_validation_summary.csv (QAS, rows_per_unit_min_median_max, rows_total, consecutive_rows_fully_repeated_share_median); Paper p. 3 Fig. 2b describes frame range only.
+    release_value: 'One record per vehicle, no windows. Rows per unit: 7,548 minimum, 32,649 median, 183,585 maximum
+      (14,319,036 rows in all). Whether frames are continuous or skip periods is not documented, and 38% of consecutive
+      rows are fully identical (median over units), which suggests parked time is logged.'
+    paper_value: ''
+    claims:
+      - Table 2
+      - 'unresolved: Section 4.3 (the isc_resistance note that parked time is skipped is not supported by this measurement).'
+  - item: Label definitions and provenance
+    value: >-
+      One 0/1 label per vehicle (Labels.xls, found only in QAS_5.zip): 335 label 0 and 58 label 1. The paper says labels are four-digit fault-type codes (TR, EL, ISC, EA) set by product engineers after disassembly,
+      and the Discussion counts 9 fault tags, but fault type is not released.
+    status: Conflict
+    source: >-
+      reports/checks/validation/cao_labels.csv (scripts/checks/validation/cao_labels.py); Paper p. 3 (labels "determined by product engineers after disassembling the battery pack samples") and Fig. 2c caption p. 4; Paper p. 7 ("9 types of fault tags").
+    release_value: 'One 0/1 label per vehicle (Labels.xls, found only in QAS_5.zip): 335 label 0 and 58 label 1. The
+      paper says labels are four-digit fault-type codes (TR, EL, ISC, EA) set by product engineers after disassembly,
+      and the Discussion counts 9 fault tags, but fault type is not released.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Section 4.2 agreement with labels'
+      - Table 3
+      - 'unresolved: the single thermal runaway claimed for QAS-347 (Section 5.2), because the release does not
+        say which fault type QAS-347 carries.'
+  - item: Labels
+    value: >-
+      Code to meaning: 1 faulty, 0 not faulty; the fault subtype is not released. Unit: per vehicle (Labels.xls in QAS_5.zip). Basis (Stated, Cao et al. (2025) p. 3): labels were "determined by product engineers after disassembling the battery pack samples" (teardown). The paper's fault types TR, EL, ISC and EA (Fig. 2c caption, p. 4) are not released.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, cao rows; Cao et al. (2025), https://doi.org/10.1038/s41467-025-56832-8, p. 3 and Fig. 2c caption p. 4; reports/checks/validation/cao_labels.csv.
+    release_value: >-
+      Code to meaning: 1 faulty, 0 not faulty; the fault subtype is not released. Unit: per vehicle (Labels.xls in QAS_5.zip).
+    paper_value: >-
+      Basis (Stated, Cao et al. (2025) p. 3): labels were "determined by product engineers after disassembling the battery pack samples" (teardown). The paper's fault types TR, EL, ISC and EA (Fig. 2c caption, p. 4) are not released.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper describes "515 vehicles" whose data come from three battery manufacturers, called DTI, QAS and GIS (p. 3). It does not say whether they are passenger cars, buses or another vehicle type.
+    status: Unknown
+    source: >-
+      Cao et al. (2025), https://doi.org/10.1038/s41467-025-56832-8, p. 3.
+    release_value: >-
+      Not stated. The paper describes "515 vehicles" whose data come from three battery manufacturers, called DTI, QAS and GIS (p. 3). It does not say whether they are passenger cars, buses or another vehicle type.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: nulls filtered, out-of-range values filtered, sampling-fault cells replaced by the row median, normalised model inputs. Measured: the release is not fully cleaned (placeholder codes in 352 of 393 vehicles),
+      SOC is stored as a fraction, and the authors' model outputs hold filter blow-ups beyond 1e6 in 546 rows of 90 vehicles. The median fills are unmarked and cannot be located.
+    status: Conflict
+    source: >-
+      SI p. 24 Note S5 (items A to C); reports/checks/cao_release_quality.txt (QAS); reports/checks/validation/cao_validation_summary.csv (QAS).
+    release_value: 'Stated: nulls filtered, out-of-range values filtered, sampling-fault cells replaced by the row median,
+      normalised model inputs. Measured: the release is not fully cleaned (placeholder codes in 352 of 393 vehicles),
+      SOC is stored as a fraction, and the authors'' model outputs hold filter blow-ups beyond 1e6 in 546 rows of 90
+      vehicles. The median fills are unmarked and cannot be located.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Healthy-flag counts where a median fill would hide a cell offset (Section 3.2)'
+      - 'unresolved: any QAS statistic computed without masking placeholder values.'

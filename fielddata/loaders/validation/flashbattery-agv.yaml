@@ -1,0 +1,324 @@
+# Validation source for the flashbattery-agv data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md;
+# "Not logged" is used here for channels the release has no column for at all; scripts/facts/data_cards.py's
+# VALIDATION_STATUS dict does not yet list "Not logged" as a key, so validation_lines() raises on this file until
+# that dict is extended -- see reviews/newdata/final/REVIEW_VALIDATION_STAGE3D.md for the exact finding).
+# Release: Zarfati, M. and Bedogni, L. (2023), Zenodo, doi:10.5281/zenodo.7748947, CC BY 4.0, described in
+# Zarfati and Bedogni, "A Machine Learning-based Approach for Battery Power Fade Estimation", CCNC 2023,
+# doi:10.1109/CCNC51644.2023.10060391.
+# Schema: fielddata/loaders/flashbattery_agv_SCHEMA.md. Facts: fielddata/package_facts.csv (flashbattery-agv rows);
+# scripts/facts/flashbattery-agv.py.
+# Check outputs: scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py ->
+# flashbattery_agv_out.txt (counter steps, cycletime unit, sentinel search, min/max-temperature swap check, imputation
+# signs). Measured on the cached release, raw, no cleaning (clean=True masks nothing: the release holds none of the
+# paper's named sentinels and no other impossible value was found).
+dataset: flashbattery-agv
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Not logged. The release holds only counter, cycletime, totaldischarge, mintemperature and maxtemperature per
+      observation; no current channel exists, only a cumulative discharge total (totaldischarge, Ah).
+    status: Not logged
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md, Columns table; fielddata/package_facts.csv (flashbattery-agv,
+      data_card_pack_current, "no"); scripts/facts/data_cards.py SIGN_INFO ("flashbattery-agv": "Current not logged
+      in the released cycle summaries.").
+    release_value: Not logged. The release holds only counter, cycletime, totaldischarge, mintemperature and maxtemperature
+      per observation; no current channel exists, only a cumulative discharge total (totaldischarge, Ah).
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md flashbattery-agv row'
+      - 'unresolved: docs/DATA_CARDS.md card ("pack current: no").'
+  - item: Current units
+    value: >-
+      Not logged, for the same reason: no current column is released.
+    status: Not logged
+    source: fielddata/loaders/flashbattery_agv_SCHEMA.md; fielddata/package_facts.csv (flashbattery-agv, data_card_pack_current, "no").
+    release_value: 'Not logged, for the same reason: no current column is released.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Same as Current sign.'
+  - item: Voltage units
+    value: Not logged. No voltage column is released; the release is limited to counts, a time integral and temperatures.
+    status: Not logged
+    source: fielddata/loaders/flashbattery_agv_SCHEMA.md, Columns table; fielddata/package_facts.csv (flashbattery-agv, data_card_voltage_level, "none").
+    release_value: Not logged. No voltage column is released; the release is limited to counts, a time integral and
+      temperatures.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card ("voltage level: none").'
+  - item: Sampling interval
+    value: >-
+      Not a fixed sampling interval; this is the dataset's per-cycle-aggregate structure. Each row summarises one
+      complete partial-discharge operating cycle, "aggregated at the end of each operating cycle, whose start occurs
+      as the operating mode changes" (paper p. 1), not a sample on a fixed clock. The within-cycle duration
+      (cycletime) spans 0 to 14,400 s per event (measured; the paper's Table I states the unit as minutes but the
+      released values read as seconds: all are multiples of 60 and 14,400 s matches the paper's Fig. 4 axis in
+      minutes). The generic card's data_card_sampling_interval_s (86400 s, i.e. one calendar day) is the measured
+      median step between distinct per-unit calendar dates in `date` (a day, no time of day), not a logging cadence:
+      a pack typically logs about 2 observations sharing one calendar date (counter mostly steps by 2 between
+      consecutive rows of one pack, median 2, 56,882 of 57,870 steps larger than 1; measured). So "sampling interval"
+      in the generic sense this field name implies does not describe what a row in this release is.
+    status: Conflict
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("What a row is", cycletime row); fielddata/package_facts.csv
+      (flashbattery-agv, data_card_sampling_interval_s, 86400.0); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py
+      and flashbattery_agv_out.txt ([1] counter step, [2] cycletime quantiles and unit check).
+    release_value: 'Not a fixed sampling interval; this is the dataset''s per-cycle-aggregate structure. Each row summarises
+      one complete partial-discharge operating cycle, "aggregated at the end of each operating cycle, whose start occurs
+      as the operating mode changes" (paper p. 1), not a sample on a fixed clock. The within-cycle duration (cycletime)
+      spans 0 to 14,400 s per event (measured; the paper''s Table I states the unit as minutes but the released values
+      read as seconds: all are multiples of 60 and 14,400 s matches the paper''s Fig. 4 axis in minutes). The generic
+      card''s data_card_sampling_interval_s (86400 s, i.e. one calendar day) is the measured median step between distinct
+      per-unit calendar dates in `date` (a day, no time of day), not a logging cadence: a pack typically logs about
+      2 observations sharing one calendar date (counter mostly steps by 2 between consecutive rows of one pack, median
+      2, 56,882 of 57,870 steps larger than 1; measured). So "sampling interval" in the generic sense this field name
+      implies does not describe what a row in this release is.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card''s sampling-interval line, if read as a logging cadence rather than
+        a once-daily calendar-date granularity over per-cycle aggregate rows'
+      - 'unresolved: any per-row rate statistic computed as if cycletime were a fixed step.'
+  - item: Timestamps and time zone
+    value: >-
+      Stated: `date`, "Date at the beginning of the observation cycle" (README.adoc), a calendar day with no time of
+      day; time zone not stated. Measured dates run 2019-12-16 to 2022-02-07 across the ten packs (flashbattery_agv_out.txt),
+      with no occurrence of the paper's named reset sentinel 2000-01-01.
+    status: Agree
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("`load(unit=None)` ... indexed by `date`"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py
+      and flashbattery_agv_out.txt ([4] min/max date, date == 2000-01-01 count).
+    release_value: 'Stated: `date`, "Date at the beginning of the observation cycle" (README.adoc), a calendar day with
+      no time of day; time zone not stated. Measured dates run 2019-12-16 to 2022-02-07 across the ten packs (flashbattery_agv_out.txt),
+      with no occurrence of the paper''s named reset sentinel 2000-01-01.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card ("timestamps: absolute").'
+  - item: Channel order and indexing
+    value: >-
+      Not logged. No per-cell channel is released; the aggregate release "does not expose pack topology"
+      (package_facts.csv). Every row is a single pack-level summary, not an indexed array.
+    status: Not logged
+    source: fielddata/package_facts.csv (flashbattery-agv, cell_channels_measured, "", basis "not_in_release").
+    release_value: Not logged. No per-cell channel is released; the aggregate release "does not expose pack topology"
+      (package_facts.csv). Every row is a single pack-level summary, not an indexed array.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md flashbattery-agv row ("not in release").'
+  - item: Temperature channels and units
+    value: >-
+      Stated: mintemperature and maxtemperature, "Minimum and maximum temperature among all cells over the
+      observation", integer degrees C (paper Table I). The README.adoc's own prose descriptions of the two columns
+      are swapped ("mintemperature: Maximum temperature among all cells"), but the column names are correct: measured
+      maxtemperature >= mintemperature in every one of 57,880 rows except 2 where they are equal, and 0 rows where
+      maxtemperature < mintemperature. Measured range 10 to 48 C, with none of the paper's named sentinel values
+      (-40 C, 215 C) present.
+    status: Agree
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("README.adoc's descriptions of these two are swapped... the
+      column names are right"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py
+      and flashbattery_agv_out.txt ([4] sentinels, [5] maxtemperature < mintemperature count).
+    release_value: 'Stated: mintemperature and maxtemperature, "Minimum and maximum temperature among all cells over
+      the observation", integer degrees C (paper Table I). The README.adoc''s own prose descriptions of the two columns
+      are swapped ("mintemperature: Maximum temperature among all cells"), but the column names are correct: measured
+      maxtemperature >= mintemperature in every one of 57,880 rows except 2 where they are equal, and 0 rows where maxtemperature
+      < mintemperature. Measured range 10 to 48 C, with none of the paper''s named sentinel values (-40 C, 215 C) present.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card ("temperature: highest and lowest").'
+  - item: SOC source
+    value: Not logged. No SOC column or equivalent estimate is released.
+    status: Not logged
+    source: fielddata/package_facts.csv (flashbattery-agv, data_card_soc, "no").
+    release_value: Not logged. No SOC column or equivalent estimate is released.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card ("SOC: no").'
+  - item: Pack-voltage meaning
+    value: Not logged. No voltage column is released.
+    status: Not logged
+    source: fielddata/package_facts.csv (flashbattery-agv, data_card_pack_voltage, "no").
+    release_value: Not logged. No voltage column is released.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/DATA_CARDS.md card ("pack voltage: no").'
+  - item: Missing-value placeholders
+    value: >-
+      The paper names invalid values found in the wider fleet data behind this release -- "the reset date 1st
+      January 2000 and the extreme temperatures of -40 C and 215 C" -- and says those fleet data were filtered and
+      "missing values properly imputed" before analysis (Sec. IV, p. 3). None of those three sentinels occurs in the
+      release (0 occurrences of each, measured over all 57,880 rows) and there are no missing values in any column
+      (0 nulls, measured). Whether the released subset itself was filtered or imputed is not stated. Two measured
+      signs consistent with imputation are inconclusive on their own: 8.8% of rows share the same totaldischarge step
+      as the next row, and 12.8% of consecutive rows repeat both temperatures, but both are explainable by the
+      columns' integer-valued nature alone (confirmed: totaldischarge and both temperature columns are integer in
+      every row).
+    status: Agree
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("Processing and sentinels"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py
+      and flashbattery_agv_out.txt ([4] sentinel and missing-value counts, consecutive-equal-step shares, integer-valued check).
+    release_value: 'The paper names invalid values found in the wider fleet data behind this release -- "the reset date
+      1st January 2000 and the extreme temperatures of -40 C and 215 C" -- and says those fleet data were filtered and
+      "missing values properly imputed" before analysis (Sec. IV, p. 3). None of those three sentinels occurs in the
+      release (0 occurrences of each, measured over all 57,880 rows) and there are no missing values in any column (0
+      nulls, measured). Whether the released subset itself was filtered or imputed is not stated. Two measured signs
+      consistent with imputation are inconclusive on their own: 8.8% of rows share the same totaldischarge step as the
+      next row, and 12.8% of consecutive rows repeat both temperatures, but both are explainable by the columns'' integer-valued
+      nature alone (confirmed: totaldischarge and both temperature columns are integer in every row).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that the release is the filtered/imputed fleet data the paper describes'
+      - 'unresolved: the schema and this check show only that no known sentinel survives, not that filtering or
+        imputation was applied to this subset.'
+  - item: Chemistry
+    value: >-
+      Stated: lithium-ion, describing the release's AGV packs (paper p. 1).
+    status: Stated
+    source: >-
+      https://doi.org/10.1109/CCNC51644.2023.10060391, p. 1; fielddata/package_facts.csv (flashbattery-agv, chemistry, "lithium-ion", stated).
+    release_value: 'Stated: lithium-ion, describing the release''s AGV packs (paper p. 1).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md flashbattery-agv row ("Li-ion").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not logged. The per-cycle aggregate release exposes no pack topology (no voltage, current or cell data).
+      The paper's Table II pack (400 Ah, 8S2P) is explicitly "an idealised simulation example, not the released
+      packs" (schema), so it must not be read as this release's configuration.
+    status: Not logged
+    source: >-
+      fielddata/package_facts.csv (flashbattery-agv, cells_liion, "", basis "not_in_release", note "Per-cycle
+      aggregate release does not expose pack topology."); fielddata/loaders/flashbattery_agv_SCHEMA.md ("Fleet context").
+    release_value: Not logged. The per-cycle aggregate release exposes no pack topology (no voltage, current or cell
+      data). The paper's Table II pack (400 Ah, 8S2P) is explicitly "an idealised simulation example, not the released
+      packs" (schema), so it must not be read as this release's configuration.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md flashbattery-agv row ("not in release")'
+      - 'unresolved: any use of the paper''s 8S2P/400 Ah example as the released packs'' own configuration.'
+  - item: Nominal pack voltage
+    value: Not stated for the released packs. Their cathode chemistry and topology are unknown. The paper's 8S2P simulation example is not a released-pack specification.
+    status: Unknown
+    source: fielddata/loaders/flashbattery_agv_SCHEMA.md, Fleet context; doi:10.1109/CCNC51644.2023.10060391, Table II simulation example.
+    release_value: Not stated for the released packs. Their cathode chemistry and topology are unknown. The paper's 8S2P simulation example is not a released-pack specification.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated for the released packs. Table II's 400 Ah is an idealised simulation example. The released totaldischarge is cumulative throughput, not pack capacity.
+    status: Unknown
+    source: fielddata/loaders/flashbattery_agv_SCHEMA.md, totaldischarge and Fleet context; doi:10.1109/CCNC51644.2023.10060391, Tables I and II.
+    release_value: Not stated for the released packs. Table II's 400 Ah is an idealised simulation example. The released totaldischarge is cumulative throughput, not pack capacity.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Ten packs, FB-0 to FB-9 (measured, systems()), 4,221 to 6,421 cycles each, 2019-12-16 to 2022-02-07. The paper's
+      method is supported by a real fleet dataset of "more than 2000 batteries" from the release's publisher (p. 1); the
+      release is stated to be "a subset" of it (README.adoc, Acknowledgement; paper p. 5), but which ten of the
+      larger fleet, or whether they match the ten the paper's Fig. 6 compares ("10 batteries operating on the same
+      application in the same location", one of which "underwent failure"), is not stated. No formal cross-release
+      fingerprint test was performed; flashbattery-agv is the only AGV industrial pack release of this kind in the
+      catalog, so overlap with another release is implausible on its face.
+    status: Inferred
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("Fleet context"); fielddata/package_facts.csv (flashbattery-agv,
+      units_released, 10); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_out.txt (labels, cycles, first_date, last_date per pack).
+    release_value: Ten packs, FB-0 to FB-9 (measured, systems()), 4,221 to 6,421 cycles each, 2019-12-16 to 2022-02-07.
+      The paper's method is supported by a real fleet dataset of "more than 2000 batteries" from the release's publisher
+      (p. 1); the release is stated to be "a subset" of it (README.adoc, Acknowledgement; paper p. 5), but which ten
+      of the larger fleet, or whether they match the ten the paper's Fig. 6 compares ("10 batteries operating on the
+      same application in the same location", one of which "underwent failure"), is not stated. No formal cross-release
+      fingerprint test was performed; flashbattery-agv is the only AGV industrial pack release of this kind in the catalog,
+      so overlap with another release is implausible on its face.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (10)'
+      - 'unresolved: paper_claims.csv (flashbattery-agv, units_released, 10, "10 batteries in the same application
+        and location", p. 5) -- the paper''s "10 batteries" claim is about a different comparison (Fig. 6) and is
+        not established to be these same 10 released packs.'
+  - item: Window and snippet structure
+    value: >-
+      Per-cycle aggregates, not a time series: each row is one partial-discharge cycle's end-of-cycle summary, not a
+      sample within a cycle. The release holds only the partial-discharge mode of the fleet's four operating modes
+      (partial discharge, full charge, partial charge, balance charge; paper Table I); there is no mode column, but
+      this is evident from `counter` (which numbers every mode's segments) mostly stepping by 2 or more between
+      consecutive rows of one pack (56,882 of 57,870 steps larger than 1, median step 2; only 988 steps equal 1;
+      measured), i.e. the other three modes' observations were left out of the release. No sub-cycle time series
+      (e.g. voltage or current during the discharge) is released for any cycle.
+    status: Agree
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("What a row is"); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_audit_checks.py
+      and flashbattery_agv_out.txt ([1] counter step distribution).
+    release_value: 'Per-cycle aggregates, not a time series: each row is one partial-discharge cycle''s end-of-cycle
+      summary, not a sample within a cycle. The release holds only the partial-discharge mode of the fleet''s four operating
+      modes (partial discharge, full charge, partial charge, balance charge; paper Table I); there is no mode column,
+      but this is evident from `counter` (which numbers every mode''s segments) mostly stepping by 2 or more between
+      consecutive rows of one pack (56,882 of 57,870 steps larger than 1, median step 2; only 988 steps equal 1; measured),
+      i.e. the other three modes'' observations were left out of the release. No sub-cycle time series (e.g. voltage
+      or current during the discharge) is released for any cycle.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim treating flashbattery-agv rows as samples of a continuous time series'
+      - 'unresolved: data_card_record_length (5903.0 rows median) describes cycle counts, not logging samples.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. No fault, failure or anomaly label of any kind is released. The paper's Fig. 6 states one battery
+      among a ten-battery comparison "underwent failure", but does not say which pack or whether it is among these
+      ten released packs; flashbattery-agv has no row in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("Fleet context"); fielddata/package_facts.csv (flashbattery-agv,
+      fault_onset_timestamp, "no"); docs/descriptor/TABLE3_faults.md (no flashbattery-agv row).
+    release_value: Not logged. No fault, failure or anomaly label of any kind is released. The paper's Fig. 6 states
+      one battery among a ten-battery comparison "underwent failure", but does not say which pack or whether it is among
+      these ten released packs; flashbattery-agv has no row in docs/descriptor/TABLE3_faults.md.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (flashbattery-agv contributes 0)'
+      - 'unresolved: the paper''s Fig. 6 "one battery...underwent failure" claim cannot be tied to a released pack.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: automated guided vehicles. The data come from "more than 2000 batteries provided by Flash Battery, a supplier of lithium-ion batteries operated in AGV applications" (p. 1).
+    status: Stated
+    source: >-
+      Zarfati and Bedogni, paper p. 1.
+    release_value: >-
+      Stated: automated guided vehicles. The data come from "more than 2000 batteries provided by Flash Battery, a supplier of lithium-ion batteries operated in AGV applications" (p. 1).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Unknown. The paper states the fleet data behind this release were filtered and "missing values properly
+      imputed" before analysis (Sec. IV, p. 3), but does not say whether the released ten-pack subset itself went
+      through that processing. The release contains none of the paper's named invalid values (date 2000-01-01, -40 C,
+      215 C) and no missing values (measured), which is consistent with either a clean raw export or a filtered one;
+      the two measured signs of possible imputation (repeated totaldischarge steps, repeated temperature pairs) are
+      inconclusive because the columns' integer-valued nature alone can explain them (see Missing-value placeholders
+      item). clean=True changes nothing in the loader.
+    status: Unknown
+    source: >-
+      fielddata/loaders/flashbattery_agv_SCHEMA.md ("Processing and sentinels"); fielddata/loaders/flashbattery_agv.py
+      (`load` docstring); scripts/checks/source_audit/changan_cloverleaf_fei_agv/flashbattery_agv_out.txt ([4]).
+    release_value: Unknown. The paper states the fleet data behind this release were filtered and "missing values properly
+      imputed" before analysis (Sec. IV, p. 3), but does not say whether the released ten-pack subset itself went through
+      that processing. The release contains none of the paper's named invalid values (date 2000-01-01, -40 C, 215 C)
+      and no missing values (measured), which is consistent with either a clean raw export or a filtered one; the two
+      measured signs of possible imputation (repeated totaldischarge steps, repeated temperature pairs) are inconclusive
+      because the columns' integer-valued nature alone can explain them (see Missing-value placeholders item). clean=True
+      changes nothing in the loader.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that the released subset is the paper''s filtered/imputed analysis data rather than
+        an unfiltered export.'

@@ -1,4 +1,4 @@
-"""Loader for the Flash Battery AGV partial-discharge observation table (Zenodo 7748947)."""
+"""Loader for the UNIMORE AGV partial-discharge observation table (Zenodo 7748947)."""
 from __future__ import annotations
 
 import pandas as pd
@@ -37,3 +37,17 @@ def load(unit=None, clean=False):
     t["date"] = pd.to_datetime(t["date"])
     t = t.rename(columns={"battery": "unit"}).set_index("date").sort_index(kind="stable")
     return finish(t, _PACKAGE, clean, 0, units=wanted)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "session"
+STANDARD_MAPPING = {"mintemperature": ("temp_min", 1), "maxtemperature": ("temp_max", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "FB-0"}
+QUICKSTART_PLOT = ("cycletime", "counter")
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one row per pack")

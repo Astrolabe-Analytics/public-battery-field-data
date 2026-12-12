@@ -1,0 +1,251 @@
+# Validation source for the evbattery (battery_dataset3) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: arXiv:2201.12358v3. Cross-release match: Zhang battery_brand2.
+dataset: evbattery
+subset: battery_dataset3
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native charging current is negative. 12,913,084 rows are negative and 9,656,772 are zero; no row is positive. 70,439 snippets are all zero current.
+      The standard view reverses the sign so that charge is positive.
+    status: Measured
+    source: scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt (battery_dataset3 current); fielddata/loaders/evbattery_SCHEMA.md.
+    release_value: Native charging current is negative. 12,913,084 rows are negative and 9,656,772 are zero; no row
+      is positive. 70,439 snippets are all zero current. The standard view reverses the sign so that charge is positive.
+    paper_value: ''
+    claims:
+      - 'unresolved: Current-based state, capacity and lead-time analyses'
+      - 'unresolved: zero-current snippets need explicit treatment.'
+  - item: Current units
+    value: Amperes. The paper plots charging current in A.
+    status: Stated
+    source: arXiv:2201.12358v3, Fig. 4, p. 6; fielddata/loaders/evbattery_SCHEMA.md.
+    release_value: Amperes.
+    paper_value: The paper plots charging current in A.
+    claims:
+      - 'unresolved: Current-based capacity and charge calculations.'
+  - item: Voltage units
+    value: The released volt column is a publisher-processed average cell voltage in V, not pack voltage. Released cell extrema are also in V.
+    status: Agree
+    source: arXiv:2201.12358v3, Section 3, p. 3; scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt (battery_dataset3 volt and extrema).
+    release_value: The released volt column is a publisher-processed average cell voltage in V, not pack voltage. Released
+      cell extrema are also in V.
+    paper_value: ''
+    claims:
+      - 'unresolved: EVBattery voltage-spread rules and the statement that this fleet logs maximum and minimum cell
+        voltage.'
+  - item: Sampling interval
+    value: >-
+      The released clock steps by exactly 10 in every one of 22,393,529 within-snippet steps. The paper says timestamps were randomly shifted and scaled.
+      Across 20,383 snippets matched to Zhang battery_brand2 by vehicle, charge segment and SOC, integrated charge has a median EVBattery-to-Zhang ratio of 0.9994,
+      while Zhang states 10 s sampling. Thus 10 released-clock units behave as 10 physical seconds within matched snippets, but neither calendar dates nor a guaranteed
+      cross-snippet chronology is available.
+    status: Agree
+    source: >-
+      scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt (dataset3 dt and matched charge ratio); Zhang SI Note 2, p. 11;
+      arXiv:2201.12358v3, Section 3 Data Anonymization, p. 3.
+    release_value: The released clock steps by exactly 10 in every one of 22,393,529 within-snippet steps. The paper
+      says timestamps were randomly shifted and scaled. Across 20,383 snippets matched to Zhang battery_brand2 by vehicle,
+      charge segment and SOC, integrated charge has a median EVBattery-to-Zhang ratio of 0.9994, while Zhang states
+      10 s sampling. Thus 10 released-clock units behave as 10 physical seconds within matched snippets, but neither
+      calendar dates nor a guaranteed cross-snippet chronology is available.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Nominal snippet duration and charge-count lead time'
+      - 'unresolved: not a calendar or fault-onset time.'
+  - item: Timestamps and time zone
+    value: >-
+      Relative, anonymized clock only. Every snippet starts at 0 and ends at 1270. Calendar dates, absolute chronology and time zone are absent. Only the approximately
+      20-minute within-snippet interval has the cross-release physical-time check.
+    status: Agree
+    source: scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt; arXiv:2201.12358v3, Section 3, p. 3.
+    release_value: Relative, anonymized clock only. Every snippet starts at 0 and ends at 1270. Calendar dates, absolute
+      chronology and time zone are absent. Only the approximately 20-minute within-snippet interval has the cross-release
+      physical-time check.
+    paper_value: ''
+    claims:
+      - Table 2
+      - 'unresolved: no calendar lead time or day-based service span.'
+  - item: Channel order and indexing
+    value: >-
+      The eight channels are volt, current, SOC, maximum single-cell voltage, minimum single-cell voltage, maximum temperature, minimum temperature and timestamp.
+      The author code and data ranges agree. Series-cell identities are not released.
+    status: Agree
+    source: Held author code DyAD/train.py, columns assignment; scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt; fielddata/loaders/evbattery_SCHEMA.md.
+    release_value: The eight channels are volt, current, SOC, maximum single-cell voltage, minimum single-cell voltage,
+      maximum temperature, minimum temperature and timestamp. The author code and data ranges agree. Series-cell identities
+      are not released.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Correct assignment of voltage, temperature, SOC and current channels.'
+  - item: Temperature channels and units
+    value: Maximum and minimum pack temperature sensors are released, in degrees Celsius. The archive range is -39.0 to 48.0 C.
+    status: Agree
+    source: arXiv:2201.12358v3, Section 3, p. 3; scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt (battery_dataset3 temperature range).
+    release_value: Maximum and minimum pack temperature sensors are released, in degrees Celsius. The archive range
+      is -39.0 to 48.0 C.
+    paper_value: ''
+    claims:
+      - 'unresolved: Temperature availability and comparisons, with publisher processing preserved.'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, 0 to 100. 98.1 percent of snippets end at or above their starting SOC; zero-current snippets account for unusual no-rise patterns.
+    status: Agree
+    source: arXiv:2201.12358v3, Introduction and Section 3; scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt (dataset3 SOC).
+    release_value: BMS-estimated SOC in percent, 0 to 100. 98.1 percent of snippets end at or above their starting SOC;
+      zero-current snippets account for unusual no-rise patterns.
+    paper_value: ''
+    claims:
+      - 'unresolved: SOC-binned rules and handling of zero-current or static snippets.'
+  - item: Pack-voltage meaning
+    value: >-
+      No physical pack voltage is released. volt is average cell voltage. On the shared fleet, the Zhang brand2 volt field is a different affine transform even though
+      the cell extrema agree.
+    status: Agree
+    source: arXiv:2201.12358v3, Section 3, p. 3; scripts/checks/source_audit/evbattery_zhang2023/pairs_out.txt (cell-mean and volt fit).
+    release_value: No physical pack voltage is released. volt is average cell voltage. On the shared fleet, the Zhang
+      brand2 volt field is a different affine transform even though the cell extrema agree.
+    paper_value: ''
+    claims:
+      - Table 2
+      - 'unresolved: EVBattery volt and Zhang brand2 volt are not interchangeable.'
+  - item: Missing-value placeholders
+    value: No null or documented sentinel convention was found. Zero current and capacity 0 are released values with known contexts, not null-row markers.
+    status: Measured
+    source: scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt (battery_dataset3 current and capacity); held author code capacity_dataset.py.
+    release_value: No null or documented sentinel convention was found. Zero current and capacity 0 are released values
+      with known contexts, not null-row markers.
+    paper_value: ''
+    claims:
+      - 'unresolved: Raw-data basis, current-state shares and capacity-label coverage.'
+  - item: Chemistry
+    value: NMC-class, inferred from the released cell-voltage range. No author document names the chemistry.
+    status: Inferred
+    source: fielddata/package_facts.csv, evbattery chemistry (scripts/facts/_extra.py cell-voltage rule); arXiv:2201.12358v3 contains no chemistry name.
+    release_value: NMC-class, inferred from the released cell-voltage range. No author document names the chemistry.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Chemistry-dependent voltage thresholds.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Unknown. The release provides maximum and minimum cell voltage but no series count, parallel count or
+      individual-cell topology. Stage 3e searched earlier work (2026-12-04): an earlier cross-fleet measurement (48
+      of 49 battery_dataset3 vehicles sampled, first 8 shown: 0.99, 1.00, 1.00, 1.00, 0.99, 1.00, 1.00, 1.00) finds
+      the released `volt` column sits at essentially a 1.00 ratio to `max_single_volt` throughout, confirming (as
+      already recorded under Voltage units/Pack-voltage meaning) that `volt` is the mean of `max_single_volt` and
+      `min_single_volt`, not an independent pack-level channel. This earlier work does not supply a series or
+      parallel count, so pack configuration remains unresolved.
+    status: Unknown
+    source: >-
+      arXiv:2201.12358v3, Section 3, p. 3; fielddata/loaders/evbattery_SCHEMA.md; reproductions/_cross/cell_counts.md
+      and profile_cells.json (earlier analysis repository, cross-fleet pack/max-cell-voltage ratio pass, measured
+      2026-09-02/03; re-cited, not rescanned, this stage).
+    release_value: 'Unknown. The release provides maximum and minimum cell voltage but no series count, parallel count
+      or individual-cell topology. Stage 3e searched earlier work (2026-12-04): an earlier cross-fleet measurement (48
+      of 49 battery_dataset3 vehicles sampled, first 8 shown: 0.99, 1.00, 1.00, 1.00, 0.99, 1.00, 1.00, 1.00) finds
+      the released `volt` column sits at essentially a 1.00 ratio to `max_single_volt` throughout, confirming (as already
+      recorded under Voltage units/Pack-voltage meaning) that `volt` is the mean of `max_single_volt` and `min_single_volt`,
+      not an independent pack-level channel. This earlier work does not supply a series or parallel count, so pack configuration
+      remains unresolved.'
+    paper_value: ''
+    claims:
+      - 'unresolved: No per-cell count, series position or pack-configuration claim is supported.'
+  - item: Nominal pack voltage
+    value: Not stated. The physical pack series count is unknown, so a chemistry-based nominal pack voltage cannot
+      be computed.
+    status: Unknown
+    source: https://arxiv.org/abs/2201.12358, Data Description, Data Anonymization and appendices; https://doi.org/10.6084/m9.figshare.23301881,
+      Description; https://github.com/thinkenergy/dynamic_vae, README. Anonymized manufacturer datasets have no stated
+      series/parallel count, nominal pack voltage or rated pack Ah/kWh. Capacity-estimation labels are not nominal
+      specifications.
+    release_value: Not stated. The physical pack series count is unknown, so a chemistry-based nominal pack voltage
+      cannot be computed.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. No pack Ah/kWh rating or identified cell model and parallel count establishes nominal pack
+      capacity.
+    status: Unknown
+    source: https://arxiv.org/abs/2201.12358, Data Description, Data Anonymization and appendices; https://doi.org/10.6084/m9.figshare.23301881,
+      Description; https://github.com/thinkenergy/dynamic_vae, README. Anonymized manufacturer datasets have no stated
+      series/parallel count, nominal pack voltage or rated pack Ah/kWh. Capacity-estimation labels are not nominal
+      specifications.
+    release_value: Not stated. No pack Ah/kWh rating or identified cell model and parallel count establishes nominal
+      pack capacity.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      All 49 data-bearing vehicles are the same fleet as Zhang battery_brand2. The match is one to one by content: 44 strict matches and 5 tolerance matches, with
+      matching labels and distinct partners. EVBattery has 176,327 snippets versus 194,245 in Zhang. All 12,341 Zhang charge segments appear in EVBattery, which has
+      37 additional segments. Different snippet windows do not make 98 independent vehicles. The same archive file is in both public deposits. Its MD5 matches figshare (doi 10.6084/m9.figshare.23301881) and its SHA-256 matches Mendeley (doi 10.17632/mcsh4hnb8b.1), measured 2026-12-10. Both deposits come from the Tsinghua group, so the card states the Mendeley licence, CC BY 4.0, and cites both deposits.
+    status: Agree
+    source: reports/facts/_cache/zhang2023_evbattery_overlap.json and zhang2023_evbattery_pairs.json; scripts/checks/source_audit/evbattery_zhang2023/pairs_out.txt. reports/checks/evbattery_deposit_hashes.json (scripts/checks/evbattery_deposit_hashes.py).
+    release_value: 'All 49 data-bearing vehicles are the same fleet as Zhang battery_brand2. The match is one to one
+      by content: 44 strict matches and 5 tolerance matches, with matching labels and distinct partners. EVBattery has
+      176,327 snippets versus 194,245 in Zhang. All 12,341 Zhang charge segments appear in EVBattery, which has 37 additional
+      segments. Different snippet windows do not make 98 independent vehicles. The same archive file is in both public deposits. Its MD5 matches figshare (doi 10.6084/m9.figshare.23301881) and its SHA-256 matches Mendeley (doi 10.17632/mcsh4hnb8b.1), measured 2026-12-10. Both deposits come from the Tsinghua group, so the card states the Mendeley licence, CC BY 4.0, and cites both deposits.'
+    paper_value: ''
+    claims:
+      - Table 1
+      - Table 3
+      - 'unresolved: 49 vehicles are counted once, under Zhang.'
+  - item: Window and snippet structure
+    value: >-
+      176,327 snippets, 49 data-bearing vehicles and 22,569,856 rows. One additional labeled car, 545, has no snippets. Every snippet has 128 samples on a 0 to 1270
+      released-clock window. Snippets are sliding windows; Zhang battery_brand2 cuts the same charges differently.
+    status: Agree
+    source: arXiv:2201.12358v3, Section 3 and Table 1; scripts/checks/source_audit/evbattery_zhang2023/analyze_out.txt and pairs_out.txt.
+    release_value: 176,327 snippets, 49 data-bearing vehicles and 22,569,856 rows. One additional labeled car, 545,
+      has no snippets. Every snippet has 128 samples on a 0 to 1270 released-clock window. Snippets are sliding windows;
+      Zhang battery_brand2 cuts the same charges differently.
+    paper_value: ''
+    claims:
+      - Table 2
+      - 'unresolved: overlapping and cross-release windows are not independent observations.'
+  - item: Label definitions and provenance
+    value: >-
+      Vehicle-level label 1 means a fire incident or lithium-plating report up to the collection date. It is copied to every snippet; there is no fault time.
+      This archive has 16 label-1 vehicles with data, matching Zhang brand2 for all 49 paired vehicles.
+    status: Agree
+    source: arXiv:2201.12358v3, Section 3 and Table 1; scripts/checks/source_audit/evbattery_zhang2023/pairs_out.txt; fielddata/loaders/evbattery_index.csv.
+    release_value: Vehicle-level label 1 means a fire incident or lithium-plating report up to the collection date.
+      It is copied to every snippet; there is no fault time. This archive has 16 label-1 vehicles with data, matching
+      Zhang brand2 for all 49 paired vehicles.
+    paper_value: ''
+    claims:
+      - 'unresolved: Cross-release labels agree, but neither release locates fault time.'
+  - item: Labels
+    value: >-
+      Code to meaning: 1 abnormal, 0 normal; the mechanism is not released. Unit: per vehicle, copied to every charging snippet, no fault time (label/label.csv). Basis (Stated, arXiv:2201.12358v3, Section 3 and Table 1, pp. 3 to 4): label 1 means a fire incident or lithium-plating report up to the collection date.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, evbattery row; arXiv:2201.12358v3, Section 3 and Table 1, pp. 3 to 4; fielddata/loaders/evbattery_SCHEMA.md, label row.
+    release_value: >-
+      Code to meaning: 1 abnormal, 0 normal; the mechanism is not released. Unit: per vehicle, copied to every charging snippet, no fault time (label/label.csv).
+    paper_value: >-
+      Basis (Stated, arXiv:2201.12358v3, Section 3 and Table 1, pp. 3 to 4): label 1 means a fire incident or lithium-plating report up to the collection date.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper says the charging records come from "464 different EVs produced by three manufacturers" (p. 2, also p. 3). It does not name a vehicle type such as passenger car or bus.
+    status: Unknown
+    source: >-
+      He et al., EVBattery, arXiv:2201.12358v3, pp. 2 and 3.
+    release_value: >-
+      Not stated. The paper says the charging records come from "464 different EVs produced by three manufacturers" (p. 2, also p. 3). It does not name a vehicle type such as passenger car or bus.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The publisher perturbed and interpolated average voltage, current and temperature, and randomly shifted and scaled timestamps and mileage. Zhang brand2 applies
+      another transform to volt and cuts different snippets, so matched vehicles are the same fleet but not duplicate files.
+    status: Stated
+    source: arXiv:2201.12358v3, Section 3 Data Anonymization, p. 3; scripts/checks/source_audit/evbattery_zhang2023/pairs_out.txt; fielddata/loaders/evbattery_SCHEMA.md.
+    release_value: The publisher perturbed and interpolated average voltage, current and temperature, and randomly shifted
+      and scaled timestamps and mileage. Zhang brand2 applies another transform to volt and cuts different snippets,
+      so matched vehicles are the same fleet but not duplicate files.
+    paper_value: ''
+    claims:
+      - 'unresolved: Cross-release comparisons must match vehicles and charge segments, not assume identical volt
+        or snippet boundaries.'

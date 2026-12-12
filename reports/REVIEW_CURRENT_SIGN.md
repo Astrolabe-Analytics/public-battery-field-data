@@ -1,0 +1,7 @@
+# Current-sign data cards review
+
+- Critical, 10 minutes: Review the Xie transition limits and the requirement for three decisive transitions. Raw data support charge positive in 5 of 271 devices, while 266 remain indeterminate. Negative current occurs in 163 devices. The prior pooled audit's 120-second window was affected by a timestamp-unit error in the current environment. See `reports/checks/xie_current_sign.md` and the per-device CSV beside it.
+- Important, 30 minutes: The 48 card lines use existing loader schemas and source audits. A fresh complete reread of every release's paper, supplementary information, data record, README and author code was not performed. Several signs remain explicitly unknown and must not be presented as settled.
+- Important, 5 minutes: The generator distinguishes the released current sign from the standard view and no longer labels positive current as charging when the convention is uncertain or reversed. Verify `python scripts/facts/data_cards.py --signs-only` and `python -m pytest -q tests/test_xie_current_sign.py tests/test_data_cards.py`.
+- Important, 5 minutes: The generated `data/data_cards.csv` and per-device `reports/checks/xie_current_sign.csv` remain in the working copy and are not staged under the repository's data-file rule. Recreate them with the commands in the scripts and check report.
+- Local branch only. No public release, push or tag.

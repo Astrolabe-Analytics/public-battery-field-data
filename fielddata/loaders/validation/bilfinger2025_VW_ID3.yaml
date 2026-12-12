@@ -1,0 +1,300 @@
+﻿# Validation source for the bilfinger2025 (VW_ID3) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0, 29-member data.zip (1 data file in our counting).
+# Code: https://github.com/TUMFTM/nature_soh. Related releases (same group, shared vehicles): bilfinger2024,
+# bilfinger2026 (fielddata/loaders/bilfinger2026_SCHEMA.md, bilfinger2024_SCHEMA.md).
+# Check outputs: reports/checks/validation/bilfinger2025_stage2c.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger2025_stage2c.py; fresh read of every VW_ID3 vehicle file) plus the existing
+# committed screen in reports/checks/v12/bilfinger2025_screen.md/.csv, reports/candidates/bilfinger2025/NOTES.md and
+# docs/DECISIONS.md (O3), and fielddata/package_facts.csv data_card_* rows (scripts/facts/data_cards.py, 17 units
+# measured, 6 of them VW_ID3).
+dataset: bilfinger2025
+subset: VW_ID3
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is never negative in 5 of the 6 VW_ID3 files (2021, 2023, 2024, 2024_balanced, the
+      GB cell-defect file); `VW_ID3_FTM_JB_8A_CEE7_FTM_2024_imbalanced` has 11,409 negative rows (a rest/balancing
+      segment, by its file name). The committed card measured 100% of 70,254 ten-minute steps agreeing with charge
+      positive against the SOC change.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", I); fielddata/package_facts.csv
+      (bilfinger2025,data_card_pack_current, VW_ID3 row); scripts/facts/data_cards.py SIGN_INFO["bilfinger2025"].
+    release_value: 'Native: charge positive. `I` is never negative in 5 of the 6 VW_ID3 files (2021, 2023, 2024, 2024_balanced,
+      the GB cell-defect file); `VW_ID3_FTM_JB_8A_CEE7_FTM_2024_imbalanced` has 11,409 negative rows (a rest/balancing
+      segment, by its file name). The committed card measured 100% of 70,254 ten-minute steps agreeing with charge positive
+      against the SOC change.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any charge/discharge split for the VW_ID3 vehicles'
+      - 'unresolved: the imbalanced file''s negative rows specifically (see Window and snippet structure).'
+  - item: Current units
+    value: Amperes, stated (column `I`).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Amperes, stated (column `I`).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on VW_ID3 files.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell-voltage threshold or spread statistic for the VW_ID3 vehicles.'
+  - item: Sampling interval
+    value: >-
+      Not stated by the paper for this release. Measured (committed card): median 2.64 s, p10 2.22 s, p90 3.055 s
+      across the 6 measured VW_ID3 files. The 5 FTM-vehicle files individually range from about 2 to 4.5 s (bilfinger2024_SCHEMA.md,
+      which documents the 2021/2023/2024 files directly); this stage's fresh read of all 6 VW_ID3 files confirmed 108
+      cell-voltage channels and did not find a different cadence in the GB file.
+    status: Agree
+    source: >-
+      fielddata/package_facts.csv (bilfinger2025,data_card_sampling_interval_s, VW_ID3 row); fielddata/loaders/bilfinger2024_SCHEMA.md
+      ("How the authors acquired and processed the vehicle files"); reports/checks/validation/bilfinger2025_stage2c.csv (this stage).
+    release_value: 'Not stated by the paper for this release. Measured (committed card): median 2.64 s, p10 2.22 s,
+      p90 3.055 s across the 6 measured VW_ID3 files. The 5 FTM-vehicle files individually range from about 2 to 4.5
+      s (bilfinger2024_SCHEMA.md, which documents the 2021/2023/2024 files directly); this stage''s fresh read of all
+      6 VW_ID3 files confirmed 108 cell-voltage channels and did not find a different cadence in the GB file.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any duration-based statistic computed per row rather than per elapsed time for a VW_ID3 file.'
+  - item: Timestamps and time zone
+    value: >-
+      Calendar `date` column in 5 of 6 VW_ID3 files (absent reasoning not documented; data_card_timestamps gives
+      "absolute" for the VW_ID3 card as a whole, i.e. every measured file in the card carries a date column). Time
+      zone is not stated by the authors. In the overlapping bilfinger2024 files the equivalent `date` equals logged
+      Unix time rendered as UTC exactly (bilfinger2024_SCHEMA.md), which is consistent with, but not proof of, UTC
+      for bilfinger2025's own files.
+    status: Unknown
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", date: "Time zone not stated.");
+      fielddata/loaders/bilfinger2024_SCHEMA.md (date row); fielddata/package_facts.csv (bilfinger2025,data_card_timestamps).
+    release_value: Calendar `date` column in 5 of 6 VW_ID3 files (absent reasoning not documented; data_card_timestamps
+      gives "absolute" for the VW_ID3 card as a whole, i.e. every measured file in the card carries a date column).
+      Time zone is not stated by the authors. In the overlapping bilfinger2024 files the equivalent `date` equals logged
+      Unix time rendered as UTC exactly (bilfinger2024_SCHEMA.md), which is consistent with, but not proof of, UTC for
+      bilfinger2025's own files.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that compares VW_ID3 calendar dates against another release''s local time, including
+        the 2023-vs-2024_imbalanced overlap measured in this stage (see Window and snippet structure, Unit identity
+        and overlaps).'
+  - item: Channel order and indexing
+    value: >-
+      108 cell-voltage channels per file, numbered cell_voltage_1 through cell_voltage_108, one column per parallel
+      pair (108s2p: 108 series positions, 2 cells in parallel each, 216 physical cells per vehicle). Confirmed by this
+      stage's fresh read of all 6 released VW_ID3 files (108 channels in every one, including the GB cell-defect file).
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", cell_voltage_N); arXiv 2508.15517v1
+      p. 20, Table 1 (VW ID.3 "108s2p (216 cells)"); reports/checks/validation/bilfinger2025_stage2c.csv (this
+      stage, cell_voltage_channels = 108 for every VW_ID3 unit).
+    release_value: '108 cell-voltage channels per file, numbered cell_voltage_1 through cell_voltage_108, one column
+      per parallel pair (108s2p: 108 series positions, 2 cells in parallel each, 216 physical cells per vehicle). Confirmed
+      by this stage''s fresh read of all 6 released VW_ID3 files (108 channels in every one, including the GB cell-defect
+      file).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-channel VW_ID3 finding (one channel is one parallel pair, not one physical cell)'
+      - 'unresolved: the 522-channel new-vehicle count in fielddata/package_facts.csv (bilfinger2025,cell_channels_measured).'
+  - item: Temperature channels and units
+    value: 19 probes (data_card_temperature), filled in 73.9% of rows (data_card_pack_current/temperature share), degrees Celsius by column naming convention; 20 to 22 temperature columns are stated for the VW Group files generally.
+    status: Agree
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", temperatures row); fielddata/package_facts.csv (bilfinger2025,data_card_temperature, VW_ID3 row).
+    release_value: 19 probes (data_card_temperature), filled in 73.9% of rows (data_card_pack_current/temperature share),
+      degrees Celsius by column naming convention; 20 to 22 temperature columns are stated for the VW Group files generally.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any VW_ID3 temperature-based threshold'
+      - 'unresolved: the card''s 73.9% fill share (the GB file or an elapsed-time-only stretch is the likely source
+        of the gap, not independently reverified in this stage).'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, present in every VW_ID3 file (data_card_soc 100% filled, 0% out of range).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", SOC); fielddata/package_facts.csv (bilfinger2025,data_card_soc, VW_ID3 row).
+    release_value: BMS-estimated SOC in percent, present in every VW_ID3 file (data_card_soc 100% filled, 0% out of
+      range).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any SOC-based rest/charge/discharge segmentation (data_card_pack_current rest/charge/discharge
+        shares 12.2/84.8/3.1% for VW_ID3).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 86.7% nonzero across the VW_ID3 card (13.3% of rows read exactly 0, consistent with elapsed-time-only or rest segments, not independently reverified here).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", U); fielddata/package_facts.csv (bilfinger2025,data_card_pack_current, VW_ID3 row, "86.7% nonzero").
+    release_value: U is the pack voltage, stated; 100% filled, 86.7% nonzero across the VW_ID3 card (13.3% of rows read
+      exactly 0, consistent with elapsed-time-only or rest segments, not independently reverified here).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any VW_ID3 pack-voltage-based evaluation window (the paper''s 370 to 445 V capacity-counting
+        bounds use the related bilfinger2024/2026 releases, not independently checked here).'
+  - item: Missing-value placeholders
+    value: >-
+      None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented for
+      this release" (loader docstring), unlike the related bilfinger2026 release, whose separate Balancing file does
+      carry documented out-of-range codes. The GB cell-defect file's charge ends early (126.6 Ah against 131 to 136
+      Ah for the FTM ID.3 across 2021-2024), which the paper attributes to the defective cell (arXiv 2508.15517v1
+      p. 11, Fig. 4d), a real fault effect, not a placeholder value.
+    status: Stated
+    source: >-
+      fielddata/loaders/bilfinger2025.py docstring; fielddata/loaders/bilfinger2026_SCHEMA.md ("Out-of-range values
+      in VW_ID3_FTM_8A_CEE7_Balancing", a bilfinger2026 file, for contrast); reports/candidates/bilfinger2025/NOTES.md
+      ("Measured (2026-10-15)", GB ID.3 charged Ah figure).
+    release_value: 'None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented
+      for this release" (loader docstring), unlike the related bilfinger2026 release, whose separate Balancing file
+      does carry documented out-of-range codes. The GB cell-defect file''s charge ends early (126.6 Ah against 131 to
+      136 Ah for the FTM ID.3 across 2021-2024), which the paper attributes to the defective cell (arXiv 2508.15517v1
+      p. 11, Fig. 4d), a real fault effect, not a placeholder value.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Whether any VW_ID3 value should be masked before a fault-coding rule is applied (none are,
+        in this release).'
+  - item: Chemistry
+    value: NMC532, stated.
+    status: Stated
+    source: "arXiv 2508.15517v1, p. 20, Table 1 (VW ID.3 NMC532); fielddata/package_facts.csv (bilfinger2025,chemistry)."
+    release_value: NMC532, stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to VW_ID3 cell voltages.'
+  - item: Pack configuration (series x parallel)
+    value: 108 series positions x 2 parallel (108s2p), 216 physical cells per vehicle, stated.
+    status: Agree
+    source: "arXiv 2508.15517v1, p. 20, Table 1; fielddata/loaders/bilfinger2025_SCHEMA.md; reports/checks/validation/bilfinger2025_stage2c.csv (this stage, 108 channels confirmed on every VW_ID3 file)."
+    release_value: 108 series positions x 2 parallel (108s2p), 216 physical cells per vehicle, stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Physical-cell counts for the GB vehicle (216, new) versus the FTM vehicle (216, already counted
+        under bilfinger2024; fielddata/package_facts.csv cells_liion note).'
+  - item: Nominal pack voltage
+    value: 'Computed: 108 x 3.6 V = 388.8 V using the stated NMC532 chemistry. No exact nominal pack voltage is given
+      in the checked author table or maker descriptions. This convention is not the measured operating-voltage window.'
+    status: Computed
+    source: 'https://arxiv.org/abs/2508.15517, Vehicles under test and Table 1, PDF pp. 13 and 20 (VW ID.3 Pro Performance,
+      108s2p, NMC532, 62 kWh gross, 58 kWh net, 145 Ah nominal from measurement data); https://doi.org/10.1038/s44406-025-00010-8;
+      https://www.volkswagen-newsroom.com/en/production-start-of-volkswagen-id3-6348/the-car-6350 (2019-11-01 maker
+      specification: 45, 58 and 77 kWh variants); https://www.volkswagen-newsroom.com/en/press-releases/id3-1st-deliveries-begin-in-early-september-6122
+      (2020-06-10: first-edition 58 kWh pack).'
+    release_value: 'Computed: 108 x 3.6 V = 388.8 V using the stated NMC532 chemistry. No exact nominal pack voltage
+      is given in the checked author table or maker descriptions. This convention is not the measured operating-voltage
+      window.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 62 kWh gross and 58 kWh net, stated for the identified VW ID.3 Pro Performance variant. The authors also
+      list 145 Ah as nominal, based on their measurement data rather than a maker Ah rating.
+    status: Stated
+    source: 'https://arxiv.org/abs/2508.15517, Vehicles under test and Table 1, PDF pp. 13 and 20 (VW ID.3 Pro Performance,
+      108s2p, NMC532, 62 kWh gross, 58 kWh net, 145 Ah nominal from measurement data); https://doi.org/10.1038/s44406-025-00010-8;
+      https://www.volkswagen-newsroom.com/en/production-start-of-volkswagen-id3-6348/the-car-6350 (2019-11-01 maker
+      specification: 45, 58 and 77 kWh variants); https://www.volkswagen-newsroom.com/en/press-releases/id3-1st-deliveries-begin-in-early-september-6122
+      (2020-06-10: first-edition 58 kWh pack).'
+    release_value: 62 kWh gross and 58 kWh net, stated for the identified VW ID.3 Pro Performance variant. The authors
+      also list 145 Ah as nominal, based on their measurement data rather than a maker Ah rating.
+    paper_value: 'Table 1: 62 kWh gross, 58 kWh net, 145 Ah nominal (measurement data).'
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      2 vehicles behind the VW_ID3 card's 6 files: the FTM ID.3 (5 files: 2021, 2023, 2024, 2024_balanced,
+      2024_imbalanced; already counted under bilfinger2024, whose 2021/2023/2024 files are identical to
+      bilfinger2025's on every shared column) and the GB cell-defect ID.3 (1 file, new, counted here). This stage
+      re-verified the FTM/GB distinction is not a duplicate recording: separate charge windows (GB 2024-04-03 to
+      04-05; FTM 2024-04-22 to 04-24) and separate charged capacity (126.6 Ah against 131.0 Ah). fielddata/counting.py
+      (BILFINGER_HELD) counts the FTM ID.3 once, under bilfinger2024.
+    status: Agree
+    source: >-
+      fielddata/loaders/_bilfinger.py (vehicle() naming); fielddata/counting.py (BILFINGER_HELD, bilfinger2025 RULES
+      row); docs/DECISIONS.md (O3); reports/candidates/bilfinger2025/NOTES.md ("Vehicle identities"); reports/checks/v12/bilfinger2025_vehicles.csv.
+    release_value: '2 vehicles behind the VW_ID3 card''s 6 files: the FTM ID.3 (5 files: 2021, 2023, 2024, 2024_balanced,
+      2024_imbalanced; already counted under bilfinger2024, whose 2021/2023/2024 files are identical to bilfinger2025''s
+      on every shared column) and the GB cell-defect ID.3 (1 file, new, counted here). This stage re-verified the FTM/GB
+      distinction is not a duplicate recording: separate charge windows (GB 2024-04-03 to 04-05; FTM 2024-04-22 to 04-24)
+      and separate charged capacity (126.6 Ah against 131.0 Ah). fielddata/counting.py (BILFINGER_HELD) counts the FTM
+      ID.3 once, under bilfinger2024.'
+    paper_value: ''
+    claims:
+      - 'unresolved: The VW_ID3 unit count (2, 1 new) in any table'
+      - 'unresolved: any claim that treats the GB file as the same vehicle as the FTM files.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows. This stage freshly compared the FTM 2023 file (27,902 rows, 119
+      columns, 2023-06-16 13:49:40 to 2023-06-18 04:50:26) against the file named 2024_imbalanced (46,578 rows, 148
+      columns, dated despite its name 2023-06-16 13:56:46 to 2023-06-19 06:48:52): not byte-identical, but on the 127
+      exactly-shared timestamps, all 108 cell-voltage channels and 103 of 108 other shared columns agree exactly;
+      only the 4 elapsed-time columns and the authors' integrated charge Q differ, because each file starts its own
+      elapsed-time and charge integration. The 2024_imbalanced file substantially re-records the 2023 file's ~39-hour
+      span plus about 26 more hours, rather than being an independent second charge.
+    status: Conflict
+    source: >-
+      reports/checks/validation/bilfinger2025_stage2c.csv and .md (this stage, fresh column-by-column comparison);
+      reviews/newdata/final/CONTROL_VEHICLES_REVIEW.md ("Important: MEB duplicate check", an earlier, consistent
+      measurement of the same two files: shapes 27,902x119 and 46,578x148, 127 shared timestamps, 111 of 116 shared
+      non-date columns agreeing); reports/checks/v12/bilfinger2025_screen.md ("imbalanced: dated 2023-06-16, a
+      variant of the 2023 charge").
+    release_value: 'One continuous recording per file, no windows. This stage freshly compared the FTM 2023 file (27,902
+      rows, 119 columns, 2023-06-16 13:49:40 to 2023-06-18 04:50:26) against the file named 2024_imbalanced (46,578
+      rows, 148 columns, dated despite its name 2023-06-16 13:56:46 to 2023-06-19 06:48:52): not byte-identical, but
+      on the 127 exactly-shared timestamps, all 108 cell-voltage channels and 103 of 108 other shared columns agree
+      exactly; only the 4 elapsed-time columns and the authors'' integrated charge Q differ, because each file starts
+      its own elapsed-time and charge integration. The 2024_imbalanced file substantially re-records the 2023 file''s
+      ~39-hour span plus about 26 more hours, rather than being an independent second charge.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any VW_ID3 charge count, row total, or service-time figure that counts the 2023 and 2024_imbalanced
+        files as two independent events (fielddata/package_facts.csv bilfinger2025,span_unit_years already notes
+        that the FTM ID.3 adds no extra service time, since its 2025-release dates all lie inside 2021-02-05 to
+        2024-06-17, consistent with this finding).'
+  - item: Label definitions and provenance
+    value: >-
+      No label column. The release names one file "cell_defect" (the GB vehicle); the paper reports this as the
+      pack's one documented fault (arXiv 2508.15517v1 p. 13 and Fig. 4d, p. 11, "a defective cell limiting the
+      overall battery pack performance") but does not identify which of the 108 channels is defective. Counted once
+      per battery under the existing fault-counting rule (docs/DECISIONS.md F1), not as a per-cell label.
+    status: Stated
+    source: "arXiv 2508.15517v1, p. 13 and Fig. 4d, p. 11; reports/candidates/bilfinger2025/NOTES.md (\"Faults: 1, in 1 battery\"); docs/DECISIONS.md (F1); docs/descriptor/TABLE3_faults.md."
+    release_value: No label column. The release names one file "cell_defect" (the GB vehicle); the paper reports this
+      as the pack's one documented fault (arXiv 2508.15517v1 p. 13 and Fig. 4d, p. 11, "a defective cell limiting the
+      overall battery pack performance") but does not identify which of the 108 channels is defective. Counted once
+      per battery under the existing fault-counting rule (docs/DECISIONS.md F1), not as a per-cell label.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 3''s 1 bilfinger2025 fault (the GB vehicle only; the 5 FTM-vehicle files carry no reported
+        fault).'
+  - item: Labels
+    value: >-
+      Code to meaning: no label codes. The release names one recording VW_ID3_JB_8A_CEE7_GB_2024_cell_defect. Unit: none released (the file name marks the vehicle; no cell is labelled). Basis: the authors state that "the second VW ID.3 has a defective cell limiting the overall battery pack performance" (arXiv 2508.15517v1 p. 13, Fig. 4d p. 11). How the defect was determined is Not stated.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, bilfinger2025 row; arXiv 2508.15517v1, p. 13 and Fig. 4d, p. 11; reports/candidates/bilfinger2025/NOTES.md.
+    release_value: >-
+      Code to meaning: no label codes. The release names one recording VW_ID3_JB_8A_CEE7_GB_2024_cell_defect. Unit: none released (the file name marks the vehicle; no cell is labelled).
+    paper_value: >-
+      Basis: the authors state that "the second VW ID.3 has a defective cell limiting the overall battery pack performance" (arXiv 2508.15517v1 p. 13, Fig. 4d p. 11). How the defect was determined is Not stated.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an electric vehicle of model VW ID.3 Pro Performance (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2025), arXiv 2508.15517v1, p. 8 and p. 13 and p. 13.
+    release_value: >-
+      Stated: an electric vehicle of model VW ID.3 Pro Performance (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: None documented. "clean=True changes nothing" for every VW_ID3 file (no out-of-range or placeholder code has been documented for this release).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; fielddata/loaders/bilfinger2025_SCHEMA.md.
+    release_value: None documented. "clean=True changes nothing" for every VW_ID3 file (no out-of-range or placeholder
+      code has been documented for this release).
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether VW_ID3 values should be described as raw or publisher-cleaned (raw, apart from no documented
+        cleaning being available at all).'

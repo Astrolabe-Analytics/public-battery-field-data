@@ -110,3 +110,24 @@ def systems() -> pd.DataFrame:
                      "faulty_cells": 0 if codes is None else len(codes),
                      "codes": "" if codes is None else ";".join(f"{c}:{int(k)}" for c, k in zip(codes["cell"], codes["code"]))})
     return pd.DataFrame(rows)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "no current released"
+
+# from fielddata/quickstart.py
+# v1.3: one voltage snapshot (two cells labelled internal short circuit)
+QUICKSTART_ARGS = {"window": 2243}
+QUICKSTART_PLOT = ("V 7", "sample")
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: 99, "99 vehicles as stated by the release readme and the paper (Supplementary Note 1), counted as stated (maintainer, 2026-11-20): vehicle identifiers are not released and the 3,407 snapshots cannot be linked to vehicles (scripts/checks/li2026_evfault_link.py), so the count is not measurable from the files. Observation time is counted as system-hours from the snapshots")
+UNIT_RULE_GROUP = "v1.3"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_systems_status(table):
+    table["standard_status"] = "blocked"
+    table["standard_reason"] = "voltage snapshots without time, current or vehicle identifiers; units are not systems"

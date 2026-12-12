@@ -1,0 +1,211 @@
+# Validation source for the bilfinger2025 (other) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0. "other" is the scripts/facts/data_cards.py
+# sub_series fallback: every bilfinger2025 unit whose name does not start with VW_ID3, Cupra_Born, Porsche_Taycan,
+# Tesla_Model_3 or Tesla_Model_Y. In this release that is exactly the 4 laboratory reference files (kind
+# "laboratory cell"), never a vehicle; confirmed this stage by listing fielddata.loaders.bilfinger2025.systems().
+dataset: bilfinger2025
+subset: other
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Not established by this card. The 4 units are laboratory cell/electrode reference curves (VW_LG_78Ah_NMC_20deg_CC_C50
+      and its C50_Anode, C50_Cathode_ch, C50_Cathode_dch half-cell files), not vehicle recordings, so the
+      vehicle-level sign checks used for every other bilfinger2025 card (SOC-change agreement on ten-minute steps)
+      do not apply, and no fresh lab-current-sign check was run in this or any earlier stage.
+    status: Unknown
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, naming the 4 files and that they "are
+      held but are not field units"); scripts/facts/data_cards.py sign_convention() (the data card's existing "other"
+      branch: "Laboratory reference recordings were not measured in this card. Their current sign is not established
+      by the vehicle-file check"); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, confirms the 4
+      unit names and that none is kind "vehicle").
+    release_value: Not established by this card. The 4 units are laboratory cell/electrode reference curves (VW_LG_78Ah_NMC_20deg_CC_C50
+      and its C50_Anode, C50_Cathode_ch, C50_Cathode_dch half-cell files), not vehicle recordings, so the vehicle-level
+      sign checks used for every other bilfinger2025 card (SOC-change agreement on ten-minute steps) do not apply, and
+      no fresh lab-current-sign check was run in this or any earlier stage.
+    paper_value: ''
+    claims: []
+  - item: Current units
+    value: Amperes is the convention used across every other bilfinger2025 file's `I` column, but the laboratory files were not read in this stage to confirm they use the same column name or unit.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, lists the 4 unit names only, does not open them).
+    release_value: Amperes is the convention used across every other bilfinger2025 file's `I` column, but the laboratory
+      files were not read in this stage to confirm they use the same column name or unit.
+    paper_value: ''
+    claims: []
+  - item: Voltage units
+    value: Not independently confirmed for these files in this stage; bilfinger2025_SCHEMA.md describes them only as "C/50 reference curves of the VW cell (LG 78 Ah NMC532) and its electrodes," without a column table.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section).
+    release_value: Not independently confirmed for these files in this stage; bilfinger2025_SCHEMA.md describes them
+      only as "C/50 reference curves of the VW cell (LG 78 Ah NMC532) and its electrodes," without a column table.
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: Not stated for these specific files; bilfinger2024_SCHEMA.md's related laboratory section (its own C/50 and C/45/C/6/C/57 cell files) states rows were recorded every 1 s or every 4 mV, but this stage did not confirm that convention applies to bilfinger2025's own 4 files.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("Laboratory files" section, "Rows were recorded every 1 s or every 4 mV"); fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, no sampling statement for bilfinger2025's own files).
+    release_value: Not stated for these specific files; bilfinger2024_SCHEMA.md's related laboratory section (its own
+      C/50 and C/45/C/6/C/57 cell files) states rows were recorded every 1 s or every 4 mV, but this stage did not confirm
+      that convention applies to bilfinger2025's own 4 files.
+    paper_value: unsplit
+    claims: []
+  - item: Timestamps and time zone
+    value: Not established in this stage; package-wide bilfinger2025 units can carry an elapsed-time or calendar `date` column, but the 4 laboratory files were not opened to confirm which applies.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, no time-column statement).
+    release_value: Not established in this stage; package-wide bilfinger2025 units can carry an elapsed-time or calendar
+      `date` column, but the 4 laboratory files were not opened to confirm which applies.
+    paper_value: ''
+    claims: []
+  - item: Channel order and indexing
+    value: >-
+      4 units total, confirmed in this stage by listing every bilfinger2025 unit whose name does not match the five
+      vehicle-model prefixes: VW_LG_78Ah_NMC_20deg_C50_Anode, VW_LG_78Ah_NMC_20deg_C50_Cathode_ch,
+      VW_LG_78Ah_NMC_20deg_C50_Cathode_dch, VW_LG_78Ah_NMC_20deg_CC_C50. None is a vehicle file (kind "vehicle"),
+      and none has any cell_voltage_* column (these are single-cell or half-cell reference curves, not packs).
+    status: Measured
+    source: >-
+      reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, "other" item, bilfinger2025.systems() filtered
+      to the complement of the five vehicle-model prefixes used by scripts/facts/data_cards.py sub_series());
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, naming all 4 files).
+    release_value: '4 units total, confirmed in this stage by listing every bilfinger2025 unit whose name does not match
+      the five vehicle-model prefixes: VW_LG_78Ah_NMC_20deg_C50_Anode, VW_LG_78Ah_NMC_20deg_C50_Cathode_ch, VW_LG_78Ah_NMC_20deg_C50_Cathode_dch,
+      VW_LG_78Ah_NMC_20deg_CC_C50. None is a vehicle file (kind "vehicle"), and none has any cell_voltage_* column (these
+      are single-cell or half-cell reference curves, not packs).'
+    paper_value: ''
+    claims: []
+  - item: Temperature channels and units
+    value: Not established in this stage. bilfinger2024's analogous lab files carry a `T1[C]` column read as 20.0 degC with no stated chamber temperature in that paper; bilfinger2025's own 4 files were not opened to check for the same column.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2024_SCHEMA.md ("Laboratory files" section, "T1[C] column reads 20.0; the paper gives no chamber temperature").
+    release_value: Not established in this stage. bilfinger2024's analogous lab files carry a `T1[C]` column read as
+      20.0 degC with no stated chamber temperature in that paper; bilfinger2025's own 4 files were not opened to check
+      for the same column.
+    paper_value: unsplit
+    claims: []
+  - item: SOC source
+    value: Not established in this stage for these specific files.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, no SOC-column statement).
+    release_value: Not established in this stage for these specific files.
+    paper_value: ''
+    claims: []
+  - item: Pack-voltage meaning
+    value: These are single-cell and half-cell reference curves, not packs, so no pack voltage applies by definition of the unit kind.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section, "C/50 reference curves of the VW cell ... and its electrodes. They are held but are not field units").
+    release_value: These are single-cell and half-cell reference curves, not packs, so no pack voltage applies by definition
+      of the unit kind.
+    paper_value: ''
+    claims: []
+  - item: Missing-value placeholders
+    value: None documented for bilfinger2025 generally ("clean=True changes nothing" in the loader docstring, release-wide); not independently checked for these 4 files in this or any earlier stage.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring (release-wide statement, not file-specific).
+    release_value: None documented for bilfinger2025 generally ("clean=True changes nothing" in the loader docstring,
+      release-wide); not independently checked for these 4 files in this or any earlier stage.
+    paper_value: ''
+    claims: []
+  - item: Chemistry
+    value: NMC532, stated, for the underlying VW cell and its electrodes (the same chemistry as the VW ID.3 and Cupra Born vehicle packs, which use this cell).
+    status: Stated
+    source: "arXiv 2508.15517v1, p. 20, Table 1 (VW cell NMC532); fielddata/loaders/bilfinger2025_SCHEMA.md (\"the VW cell (LG 78 Ah NMC532) and its electrodes\")."
+    release_value: NMC532, stated, for the underlying VW cell and its electrodes (the same chemistry as the VW ID.3
+      and Cupra Born vehicle packs, which use this cell).
+    paper_value: unsplit
+    claims: []
+  - item: Pack configuration (series x parallel)
+    value: Not applicable; these are single-cell or half-cell reference measurements, not multi-cell packs, so no series x parallel configuration exists for this card.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section).
+    release_value: Not applicable; these are single-cell or half-cell reference measurements, not multi-cell packs,
+      so no series x parallel configuration exists for this card.
+    paper_value: ''
+    claims: []
+  - item: Nominal pack voltage
+    value: Not stated. Not applicable as a pack rating, since this card covers laboratory cell and half-cell reference curves, not a pack.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, Laboratory files; reports/candidates/bilfinger2025/NOTES.md.
+    release_value: Not stated. Not applicable as a pack rating, since this card covers laboratory cell and half-cell reference curves, not a pack.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated as pack Ah or kWh. The named LG 78 Ah NMC532 reference is a cell, and the electrode curves are half-cells. No pack capacity applies to this card.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, Laboratory files (VW_LG_78Ah_NMC and electrode curves).
+    release_value: Not stated as pack Ah or kWh. The named LG 78 Ah NMC532 reference is a cell, and the electrode curves are half-cells. No pack capacity applies to this card.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      4 laboratory files, not vehicles; they are excluded from fielddata.counting.py's bilfinger2025 vehicle count
+      and from the cross-release vehicle-overlap table built in this stage (which lists only kind "vehicle" units).
+      No comparable laboratory file exists in bilfinger2024 or bilfinger2026 by this exact name, though both of
+      those releases hold their own separate VW-cell laboratory files (bilfinger2024_SCHEMA.md, bilfinger2026_SCHEMA.md,
+      "Laboratory files" sections); whether any of those files are themselves duplicates of bilfinger2025's 4 was not
+      tested in this stage.
+    status: Measured
+    source: >-
+      fielddata/counting.py (bilfinger2025 rule counts only "vehicle" units); reports/checks/validation/bilfinger_stage3a.csv/.md
+      (this stage, vehicle_overlap table covers kind "vehicle" only, so these 4 units are outside its scope by
+      construction); fielddata/loaders/bilfinger2024_SCHEMA.md and bilfinger2026_SCHEMA.md ("Laboratory files" sections).
+    release_value: 4 laboratory files, not vehicles; they are excluded from fielddata.counting.py's bilfinger2025 vehicle
+      count and from the cross-release vehicle-overlap table built in this stage (which lists only kind "vehicle" units).
+      No comparable laboratory file exists in bilfinger2024 or bilfinger2026 by this exact name, though both of those
+      releases hold their own separate VW-cell laboratory files (bilfinger2024_SCHEMA.md, bilfinger2026_SCHEMA.md, "Laboratory
+      files" sections); whether any of those files are themselves duplicates of bilfinger2025's 4 was not tested in
+      this stage.
+    paper_value: unsplit
+    claims: []
+  - item: Window and snippet structure
+    value: One continuous recording per file, no windows (consistent with every other bilfinger2025 unit); row counts and durations for these specific 4 files were not measured in this stage (data_cards.py reports "0 of 4 measured" for this card, since the standard view is blocked for laboratory units).
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv (data_cards.csv row for bilfinger2025,other: "units_measured 0" of 4);
+      docs/DATA_CARDS.md ("## bilfinger2025 (other)", "Units measured: 0 of 4 in the loader").
+    release_value: One continuous recording per file, no windows (consistent with every other bilfinger2025 unit); row
+      counts and durations for these specific 4 files were not measured in this stage (data_cards.py reports "0 of 4
+      measured" for this card, since the standard view is blocked for laboratory units).
+    paper_value: ''
+    claims: []
+  - item: Label definitions and provenance
+    value: No label column and no reported fault; these are laboratory reference curves, not field units, and carry no fault-paper label.
+    status: Stated
+    source: docs/descriptor/TABLE3_faults.md (bilfinger2025's one listed fault is the second VW ID.3 vehicle only); fielddata/loaders/bilfinger2025_SCHEMA.md ("Laboratory files" section).
+    release_value: No label column and no reported fault; these are laboratory reference curves, not field units, and
+      carry no fault-paper label.
+    paper_value: unsplit
+    claims: []
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. These are laboratory reference curves, not vehicles.
+    status: Stated
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md, Laboratory files.
+    release_value: >-
+      Not applicable. These are laboratory reference curves, not vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: None documented. "clean=True changes nothing" for the bilfinger2025 release generally; not independently checked for these 4 files.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring.
+    release_value: None documented. "clean=True changes nothing" for the bilfinger2025 release generally; not independently
+      checked for these 4 files.
+    paper_value: ''
+    claims: []

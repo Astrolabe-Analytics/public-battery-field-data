@@ -1,0 +1,50 @@
+dataset: alpha
+items:
+  - item: Channel order and indexing
+    value: 'Current, voltage | temperature <native>.'
+    status: Agree
+    source: README columns.
+    release_value: 'Current, voltage | temperature <native>.'
+    paper_value: ''
+    claims:
+      - Table 2
+  - item: Unit identity and overlaps with other releases
+    value: 'Release holds 4 units. Paper states 5.'
+    status: Conflict
+    source: Saved holdings table.
+    release_value: Release holds 4 units.
+    paper_value: Paper states 5.
+    claims:
+      - Table 1
+      - 'unresolved: Section 4.1.'
+  - item: Current units
+    value: Amperes by inference.
+    status: Inferred
+    source: Author equation.
+    release_value: Amperes by inference.
+    paper_value: unsplit
+    claims:
+      - a_estimate_share
+  - item: SOC source
+    value: No SOC channel.
+    status: Not logged
+    source: README columns.
+    release_value: No SOC channel.
+    paper_value: ''
+    claims: []
+  - item: Pack-voltage meaning
+    value: Measurement point not established.
+    status: Unknown
+    source: README voltage field.
+    release_value: Measurement point not established.
+    paper_value: ''
+    claims:
+      - 'unresolved: No map reference recorded.'
+  - item: Publisher alterations
+    value: 'Publisher says filtered. Sentinel values remain.'
+    status: Conflict
+    source: Saved sentinel table.
+    release_value: 'Publisher says filtered. Sentinel values remain.'
+    paper_value: ''
+    claims:
+      - Figure 3

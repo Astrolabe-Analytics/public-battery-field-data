@@ -1,5 +1,8 @@
 """giu_ebike candidate loader on a synthetic zip shaped like the release."""
 import zipfile
+import pandas as pd
+import pandas.testing as pdt
+import pytest
 
 from fielddata.registry import CANDIDATES, PACKAGES
 
@@ -39,3 +42,36 @@ def test_giu_ebike_reads_zip_as_released(monkeypatch, tmp_path):
 def test_giu_ebike_was_admitted_in_v13():
     assert "giu_ebike" in PACKAGES and "giu_ebike" not in CANDIDATES
     assert "status" not in PACKAGES["giu_ebike"]
+
+
+def test_standard_pack_combines_recordings_without_changing_raw(monkeypatch):
+    import fielddata
+    from fielddata.loaders import giu_ebike as eb
+
+    frames = {
+        name: pd.DataFrame({"recording": [name], "time": [pd.Timestamp("2026-11-06 21:20:05")],
+                            "current_A": [16.], "jk_soc_pct": [50.], "cell01": [3.8],
+                            "t_edge_C": [25.], "t_center_C": [26.], "t_amb_C": [24.]})
+        for name in eb.CLEAN
+    }
+    frames[eb.RAW] = pd.DataFrame({"recording": [eb.RAW],
+                                  "utc_time": [pd.Timestamp("2026-10-29 23:15:08", tz="UTC")],
+                                  "current_A": [-4.], "jk_soc_pct": [96.], "cell01": [0.],
+                                  "jk_t1_C": [21.7], "t_pack_C": [21.4]})
+    before = {name: frame.copy(deep=True) for name, frame in frames.items()}
+    monkeypatch.setattr(eb, "load", lambda recording, **kwargs: frames[recording])
+    result = fielddata.standard("giu_ebike", "pack")
+    assert result.unit.unique().tolist() == ["pack"]
+    assert result.recording.tolist() == eb.RECORDINGS
+    assert result.time.iloc[0] == pd.Timestamp("2026-11-06 19:20:05", tz="UTC")
+    assert result.time.iloc[-1] == pd.Timestamp("2026-10-29 23:15:08", tz="UTC")
+    assert result.pack_current.tolist() == [-16.] * 5 + [4.]
+    assert result.cell_v_001.iloc[-1] == 0.
+    assert result.soc.tolist() == [50.] * 5 + [96.]
+    assert result.temp_001.iloc[0] == 25. and result.temp_003.iloc[-1] == 21.7
+    assert pd.isna(result.temp_001.iloc[-1]) and pd.isna(result.temp_003.iloc[0])
+    assert fielddata.standard_systems("giu_ebike").standard_status.tolist() == ["supported"]
+    for name in frames:
+        pdt.assert_frame_equal(frames[name], before[name])
+    with pytest.raises(ValueError, match="six recordings"):
+        fielddata.standard("giu_ebike", "1_capacity_test")

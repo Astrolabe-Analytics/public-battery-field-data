@@ -116,3 +116,64 @@ def snippet_batch(records) -> pd.DataFrame:
     for key in keys:
         frame[key] = np.repeat([meta.get(key, np.nan) for _, _, meta in records], lengths)
     return frame
+
+
+def standard_time(raw, name):
+    """Standard time of the snippet releases: seconds from each snippet's start on the publisher clock."""
+    return ({"source_time_s": raw["timestamp"],
+             "elapsed_time_s": raw["timestamp"] - raw.groupby("snippet", sort=False)["timestamp"].transform("first")},
+            {"timestamp"}, "relative to snippet start, publisher clock, no calendar dates")
+
+
+def standard_stream(package, unit, *, archive, chunksize, clean, signal):
+    """Stream complete snippets of one archive, scanning it once."""
+    import fielddata
+    from fielddata._standard import standardize
+    if unit is not None or archive is None:
+        raise ValueError(f"{package}: specify archive, not unit, to scan once")
+    loader = fielddata._loader(package)
+    if archive not in set(loader.systems()["archive"]):
+        raise ValueError(f"{package}: unknown archive {archive}")
+    for member, array, meta in loader.iter_snippets(archive):
+        name = f"{archive.removesuffix('.tar.gz')}:{int(meta['car'])}"
+        raw = snippet_frame(member, array, meta)
+        raw.attrs["clean"] = clean
+        yield standardize(package, name, raw)
+
+
+def copy_build(package, table, pending, *, sources, version, record, chunksize):
+    """Build the pending copies archive by archive, scanning each archive once."""
+    from fielddata.processed import _assert_unchanged, _Writer, from_raw
+    for archive in table["archive"].unique():
+        active = {unit for unit in pending if unit.startswith(archive.removesuffix(".tar.gz") + ":")}
+        if not active:
+            continue
+        writers = {unit: _Writer(package, unit, sources, version) for unit in active}
+        buffers = {unit: [] for unit in active}
+        buffered_rows = 0
+
+        def flush():
+            for name, records in buffers.items():
+                if records:
+                    raw = snippet_batch(records)
+                    writers[name].append(from_raw(package, name, raw))
+                    records.clear()
+
+        try:
+            for member, array, meta in iter_snippets(package, archive):
+                unit = f"{archive.removesuffix('.tar.gz')}:{int(meta['car'])}"
+                if unit not in active:
+                    continue
+                buffers[unit].append((member, array, meta))
+                buffered_rows += len(array)
+                if buffered_rows >= chunksize:
+                    flush()
+                    buffered_rows = 0
+            flush()
+            _assert_unchanged(package, sources)
+            for unit in sorted(active):
+                manifest = writers[unit].finish()
+                record(unit, "built", manifest["rows"])
+        except Exception as error:
+            record(archive, "failed", reason=str(error))
+            raise

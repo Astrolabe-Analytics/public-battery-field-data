@@ -1,5 +1,6 @@
 """Synthetic mapping and sign regressions for every layer-1 release."""
 from pathlib import Path
+import re
 
 import numpy as np
 import pandas as pd
@@ -18,13 +19,16 @@ CURRENT_SIGNS = {
     "ku_leuven_bev": ("1", -1), "li2026": ("1", -1), "m5bat-2023-04": ("1", -1),
     "m5bat-pbacid": ("Pb1:bms", -1), "pnnl_epri": ("1", -1), "rwth-home": ("1", 1),
     "rwth-android": ("1", 1), "tsukuba": ("1", -1), "zhou2026": ("1", -1),
+    "tum_id3_2022": ("ID3", 1), "shenzhen_charging": ("1", 1), "cell_to_pack": ("Pack_field#1", -1),
 }
 
 
 @pytest.mark.parametrize("package", CURRENT_SIGNS)
 def test_roundtrip_and_charging_sign(package, monkeypatch):
     unit, native_charge_sign = CURRENT_SIGNS[package]
-    values = {column: [2.0, 3.0, np.nan] for column in MAPPINGS[package]}
+    # A Pb1:bms unit carries only BMS columns; the Pb1:bsc columns are covered in test_standard_view_lane.py.
+    values = {column: [2.0, 3.0, np.nan] for column in MAPPINGS[package]
+              if not (package == "m5bat-pbacid" and column.endswith("_bsc"))}
     current_target = "current_c_rate" if package == "pnnl_epri" else "pack_current"
     current, _ = next((source, factor) for source, (target, factor) in MAPPINGS[package].items()
                       if target == current_target)
@@ -74,7 +78,8 @@ def test_roundtrip_and_charging_sign(package, monkeypatch):
 def test_every_release_mapping_round_trips(package):
     unit = CURRENT_SIGNS.get(package, (None,))[0]
     if unit is None:
-        unit = {"ppl": "E_W_Brown_BESS", "m5bat-pbacid": "Pb1:bms", "fei_bus": "vin1"}.get(package, "1")
+        unit = {"ppl": "E_W_Brown_BESS", "m5bat-pbacid": "Pb1:bms", "fei_bus": "vin1",
+                "rise_conbat": "H400788-1"}.get(package, "1")
     raw = pd.DataFrame({column: [2.0, 3.0, np.nan] for column in MAPPINGS[package]})
     if package == "schaeffer":
         raw["Timestamp"] = pd.date_range("2024-01-01", periods=3, freq="s")
@@ -92,6 +97,9 @@ def test_every_release_mapping_round_trips(package):
         raw["snippet"] = "synthetic"
     elif package == "rwth-android":
         raw["manufacturer"] = "Google"
+    elif package == "giu_ebike":
+        unit = "pack"
+        raw["time"] = pd.date_range("2026-11-06 21:20:05", periods=3, freq="s")
     original = raw.copy(deep=True)
     result = from_raw(package, unit, raw)
     for source, (target, factor) in mapping(package, raw, unit).items():
@@ -129,6 +137,52 @@ def test_changan_sensor_quote_artifacts_and_invalid_values_are_preserved():
     assert standard.filter(regex=r"^temp_").iloc[1].isna().all()
     assert pd.isna(standard["source__probetemperatures"].iloc[1])
     pdt.assert_frame_equal(raw, original)
+
+
+@pytest.mark.parametrize("source,count", [("batteryvoltage", 96), ("probetemperatures", 32)])
+@pytest.mark.parametrize("fields", [
+    # Every plain decimal with 1 to 3 fraction digits over the released integer parts.
+    [f"{sign}{i}.{f:0{d}d}" for sign in ("", "-") for i in (0, 3, 4, 17, 120) for d in (1, 2, 3)
+     for f in range(10 ** d)],
+    [str(i) for i in range(-60, 200)], ["22", "18.0", "-40"], ["22"] * 96 + ["18.0"] * 96, ["-0", "007", "0", "-0.0"],
+    ["123456789012345", "1"], ["1234567890123456", "1"],
+    ["3.807", "nan", "3.8"], ["3.807", "", "3.8"], ["\"3.807", "3.1", "3.8"],
+    ["1e3", "3.1", "3.8"], [" 3.807", "3.1", "3.8"], ["+3.807", "3.1"],
+])
+def test_changan_fast_cell_split_equals_general_path(fields, source, count, monkeypatch):
+    import fielddata._standard as standard
+
+    rows = ["~".join((fields * count)[i * count:(i + 1) * count]) for i in range(-(-len(fields) // count))]
+    raw = pd.DataFrame({"totalcurrent": np.arange(len(rows) + 1, dtype=float),
+                        source: rows + [None]}, index=np.arange(len(rows) + 1) + 7)
+    fast = from_raw("changan", "vin1", raw)
+    plain = all(re.fullmatch(r"-?[0-9]{1,15}(\.[0-9]+)?", field) for field in fields)
+    assert (standard._plain_decimal_cells(raw[source].astype("string"), count) is not None) == plain
+    monkeypatch.setattr(standard, "_plain_decimal_cells", lambda values, count: None)
+    general = from_raw("changan", "vin1", raw)
+    pdt.assert_frame_equal(fast, general, check_exact=True)
+
+
+@pytest.mark.parametrize("bad_last", [False, True])
+@pytest.mark.full_only  # over 5 s in quick mode
+def test_changan_fast_cell_split_combines_parallel_slices(bad_last, monkeypatch):
+    import fielddata._standard as standard
+
+    rows = ["~".join(str(20 + (i + j) % 7) for j in range(32)) for i in range(45_000)]
+    rows[-1] = rows[-1].replace("20", "18.5" if not bad_last else "1e1", 1)
+    raw = pd.DataFrame({"totalcurrent": np.ones(45_002), "probetemperatures": [None] + rows + [None]})
+    fast = from_raw("changan", "vin1", raw)
+    assert (standard._plain_decimal_cells(raw["probetemperatures"].astype("string"), 32) is None) == bad_last
+    monkeypatch.setattr(standard, "_plain_decimal_cells", lambda values, count: None)
+    pdt.assert_frame_equal(fast, from_raw("changan", "vin1", raw), check_exact=True)
+    assert {str(t) for t in fast.filter(regex="^temp_").dtypes} == {"Int64", "Float64"}
+
+
+@pytest.mark.parametrize("fields", [31, 33])
+def test_changan_wrong_sensor_count_still_rejected(fields):
+    raw = pd.DataFrame({"totalcurrent": [1.0], "probetemperatures": ["~".join(["22"] * fields)]})
+    with pytest.raises(ValueError, match="unexpected sensor count"):
+        from_raw("changan", "vin1", raw)
 
 
 def test_stanford_stream_uses_session_start_and_selected_signal(monkeypatch):
@@ -188,7 +242,8 @@ def test_ppl_timezone_and_schema_epochs():
     new = pd.DataFrame({"DCCurrent": [3.0]}, index=pd.to_datetime(["2024-01-01"], utc=True))
     a = from_raw("ppl", "E_W_Brown_BESS", old)
     b = from_raw("ppl", "E_W_Brown_BESS", new)
-    assert a["time"].dt.tz is None
+    assert str(a["time"].dt.tz) == "UTC"
+    assert a["time"].iloc[0] == old.index[0]
     assert "pack_current" not in a and "cell_v_max" not in b
     assert a["data_tier"].iloc[0] == "max-min" and b["data_tier"].iloc[0] == "pack-only"
 
@@ -221,16 +276,19 @@ def test_ppl_combined_view_preserves_each_input_schema_tier(monkeypatch, years):
     assert "data_tier" not in result.attrs
 
 
+@pytest.mark.full_only
 def test_ppl_empty_year_selection_is_explicit():
     with pytest.raises(ValueError, match="no annual ESS files selected"):
         fielddata.standard("ppl", years=[])
 
 
+@pytest.mark.full_only
 def test_cao_gis_error_names_unit_and_reason():
     with pytest.raises(UnsupportedStandard, match="cao GIS:4: column meanings not established"):
         fielddata.standard("cao", "GIS:4")
 
 
+@pytest.mark.full_only
 def test_cao_model_outputs_are_not_mapped_as_telemetry():
     with pytest.raises(ValueError, match="vin_2 telemetry only"):
         fielddata.standard("cao", "QAS:0", which="vin_3")
@@ -394,6 +452,7 @@ def test_stream_propagates_loader_read_error(monkeypatch):
 
 
 @pytest.mark.parametrize("units", [[], ["a", "a"]])
+@pytest.mark.full_only
 def test_xie_bulk_invalid_selection_is_error(units):
     with pytest.raises(ValueError, match="nonempty list of distinct units"):
         fielddata.standard("xie", units)

@@ -27,9 +27,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+import fielddata  # noqa: E402
 from fielddata import counting  # noqa: E402
-from fielddata.registry import PACKAGES  # noqa: E402
+from fielddata.registry import PACKAGES, V14_REBUILD_PENDING  # noqa: E402
 
+# Admitted releases waiting for the shared v1.4 rebuild have no rows in the published facts and totals yet
+# (docs/DECISIONS.md V3); the counting checks cover the published releases only, as tests/test_totals.py does.
+PUBLISHED = [p for p in PACKAGES if p not in V14_REBUILD_PENDING]
 COUNTING_FIELDS = {"units_released", "cells_liion", "cells_leadacid", "cell_channels_measured", "energy_mwh", "span_unit_years", "obs_hours"}
 
 
@@ -78,7 +82,7 @@ def check_overlaps(led, rows, t3) -> list[str]:
     ids = {o["id"] for o in led["overlaps"]}
     if ids != {"O1", "O2", "O3", "O4", "O5", "O6"}:
         fail("ledger", f"expected overlaps O1 to O6, found {sorted(ids)}")
-    units = {p: num(rows[(p, "units_released")]["value"]) for p in PACKAGES}
+    units = {p: num(rows[(p, "units_released")]["value"]) for p in PUBLISHED}
 
     # O1 zhang2023 / evbattery: evbattery row net of the 49, hours over datasets 1 and 2 only, faults net of the 16
     ev = facts_json("evbattery")
@@ -115,7 +119,7 @@ def check_overlaps(led, rows, t3) -> list[str]:
 
     # O3 bilfinger2024 and 2026 / bilfinger2025: row holds only the new vehicles
     b25 = facts_json("bilfinger2025")
-    if units["bilfinger2025"] != b25["units_gross"]["value"] - 7 or len(counting.BILFINGER_HELD) != 7:
+    if units["bilfinger2025"] != b25["units_gross"]["value"] - 7 or len(fielddata._loader("bilfinger2025").BILFINGER_HELD) != 7:
         fail("O3", f"bilfinger2025 units {units['bilfinger2025']} is not its gross {b25['units_gross']['value']} less the 7 held vehicles")
     if num(rows[("bilfinger2025", "cells_liion")]["value"]) != 9840 or abs(num(rows[("bilfinger2025", "energy_mwh")]["value"]) - 0.3726) > 1e-9:
         fail("O3", "bilfinger2025 cells or energy are not those of its 5 new vehicles (9,840 cells, 0.3726 MWh)")
@@ -168,11 +172,11 @@ def check_totals(led, rows) -> list[str]:
         if got != round(float(head[key]), places):
             bad.append(f"totals: {key} is {got:,} in reports/totals.json but {head[key]:,} in docs/DECISIONS.md")
     # every total is net: the totals equal the row sums less the overlap_* facts the ledger names
-    units = sum(num(rows[(p, "units_released")]["value"]) or 0 for p in PACKAGES)
+    units = sum(num(rows[(p, "units_released")]["value"]) or 0 for p in PUBLISHED)
     sub = sum(facts_json(p).get("overlap_identifiers", {}).get("value") or 0 for p in ("bilfinger2026", "m5bat-2023-04"))
     if units - sub != totals["released_units_total"]:
         bad.append(f"totals: units {totals['released_units_total']} is not the row sum {units:.0f} less {sub} (bilfinger2026, m5bat-2023-04)")
-    cells = sum(num(rows[(p, "cells_liion")]["value"]) or 0 for p in PACKAGES)
+    cells = sum(num(rows[(p, "cells_liion")]["value"]) or 0 for p in PUBLISHED)
     dup = sum(o.get("cells", 0) for o in led["overlaps"])
     if cells - dup != totals["cells_liion"]:
         bad.append(f"totals: Li-ion cells {totals['cells_liion']:.0f} is not the row sum {cells:.0f} less the ledger's {dup} shared cells")

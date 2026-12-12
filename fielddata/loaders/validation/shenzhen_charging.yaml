@@ -1,0 +1,396 @@
+# Validation source for the shenzhen_charging data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Record: Yang, Tian, Mai and Chung, Mendeley Data, doi:10.17632/c7gg94tmvz.3 (CC BY 4.0), the data of Yang et al.,
+# "Privacy-preserving collaborative battery fault warning for massive electric vehicles by heterogeneous data from
+# charging stations", Nature Communications 17, 974 (2026), doi:10.1038/s41467-025-67703-7.
+# Check outputs: reports/checks/v12/shenzhen_vs_paper_*.csv, shenzhen_lp_*.csv/.png (scripts/checks/shenzhen_vs_paper.py,
+# shenzhen_lp_chemistry.py). This card reuses those saved checks (shenzhen_charging.py) and does not rescan released
+# data this stage: another validation task held the data-read lock at the time of this pass.
+dataset: shenzhen_charging
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive, measured, not stated in Readme.txt. Measured on raw values (distinct session minutes of
+      processed_data.xlsx): in 27,400 of the 27,422 sessions whose SOC changes by at least 2 % and whose mean
+      charginga exceeds 0.5, charginga is positive while SOC rises (22 sessions disagree). charginga is never negative
+      (0 to 392.2). chargingv x charginga / 1000 equals out_power (median ratio 1.0001, 1st to 99th percentile 0.9996
+      to 1.0010), consistent with V, A and kW. The standard view maps pack_current from charginga unchanged
+      (multiplier 1).
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/shenzhen_charging.json;
+      data/Readme.txt (charginga: current charging current); fielddata/loaders/shenzhen_charging_SCHEMA.md, Standard
+      view.
+    release_value: >-
+      Native: charge positive, measured, not stated in Readme.txt. Measured on raw values (distinct session minutes of
+      processed_data.xlsx): in 27,400 of the 27,422 sessions whose SOC changes by at least 2 % and whose mean
+      charginga exceeds 0.5, charginga is positive while SOC rises (22 sessions disagree). charginga is never negative
+      (0 to 392.2). chargingv x charginga / 1000 equals out_power (median ratio 1.0001, 1st to 99th percentile 0.9996
+      to 1.0010), consistent with V, A and kW. The standard view maps pack_current from charginga unchanged
+      (multiplier 1).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that assigns a specific sign convention to `charginga`'
+      - 'unresolved: charge/discharge direction is not at issue since every released row is already a charging sample.'
+  - item: Current units
+    value: >-
+      Amperes, by the Readme's own column naming ("charginga (A)"), read directly from `Readme.txt` by this card's
+      loader schema. Not independently re-measured this stage.
+    status: Stated
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns (as released) ("chargingv (V), charginga (A)"), citing
+      the release's `Readme.txt`.
+    release_value: Amperes, by the Readme's own column naming ("charginga (A)"), read directly from `Readme.txt` by
+      this card's loader schema. Not independently re-measured this stage.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any ampere-based reading of `charginga`.'
+  - item: Voltage units
+    value: >-
+      Volts, by the Readme's own column naming ("chargingv (V)"), read directly from `Readme.txt` by this card's
+      loader schema. Not independently re-measured this stage.
+    status: Stated
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns (as released); the release's `Readme.txt`.
+    release_value: Volts, by the Readme's own column naming ("chargingv (V)"), read directly from `Readme.txt` by this
+      card's loader schema. Not independently re-measured this stage.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any volt-based reading of `chargingv`, including the plausibility check under Pack-voltage
+        meaning below.'
+  - item: Sampling interval
+    value: >-
+      One row per minute of charging (`end_time`, described as "current sampling time"), measured at 60.0 s by the
+      data-card script across cached units.
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv, shenzhen_charging data_card_sampling_interval_s (60.0, basis measured,
+      scripts/facts/data_cards.py); fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns.
+    release_value: One row per minute of charging (`end_time`, described as "current sampling time"), measured at 60.0
+      s by the data-card script across cached units.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any per-minute or per-session rate statement for shenzhen_charging.'
+  - item: Timestamps and time zone
+    value: >-
+      `begin_time` and `end_time` are absolute calendar timestamps (data_card_timestamps "absolute", measured), the
+      release's `end_time` running 2020-07-01 to 2024-03-13. No time zone is stated by the release or the paper; the
+      30 charging stations are named as being in Shenzhen, China, so China Standard Time (UTC+8) is plausible but not
+      confirmed by any source read for this card.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, shenzhen_charging data_card_timestamps; fielddata/loaders/shenzhen_charging_SCHEMA.md,
+      Columns (end_time range); Yang et al. 2026 (station location, Shenzhen) and Readme.txt (silent on time zone).
+    release_value: '`begin_time` and `end_time` are absolute calendar timestamps (data_card_timestamps "absolute", measured),
+      the release''s `end_time` running 2020-07-01 to 2024-03-13. No time zone is stated by the release or the paper;
+      the 30 charging stations are named as being in Shenzhen, China, so China Standard Time (UTC+8) is plausible but
+      not confirmed by any source read for this card.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that aligns shenzhen_charging timestamps to a specific civil time zone or compares
+        them against another release''s local clock.'
+  - item: Channel order and indexing
+    value: >-
+      Not applicable: the release is a fixed-column, one-row-per-minute session table (id, transaction_id, begin_time,
+      end_time, total_charging_kwh, total_charging_min, current_soc, current_energy_meter_value, chargingv, charginga,
+      out_power, charging_gun_temperature1, charging_gun_temperature2, types, class_judge, label), not an indexed
+      multi-channel array such as a per-cell voltage tensor. There is no cell-channel order to establish.
+    status: Not logged
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns (as released); fielddata/loaders/shenzhen_charging.py
+      COLUMNS.
+    release_value: 'Not applicable: the release is a fixed-column, one-row-per-minute session table (id, transaction_id,
+      begin_time, end_time, total_charging_kwh, total_charging_min, current_soc, current_energy_meter_value, chargingv,
+      charginga, out_power, charging_gun_temperature1, charging_gun_temperature2, types, class_judge, label), not an
+      indexed multi-channel array such as a per-cell voltage tensor. There is no cell-channel order to establish.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No per-channel or per-cell-position claim is supported for this release.'
+  - item: Temperature channels and units
+    value: >-
+      Two probes, `charging_gun_temperature1` and `charging_gun_temperature2` (data_card_temperature "2 probes",
+      measured), explicitly named in the Readme as the charging gun's temperature, not the battery's. Units are not
+      stated; degrees Celsius is assumed by convention, not confirmed.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, shenzhen_charging data_card_temperature; fielddata/loaders/shenzhen_charging_SCHEMA.md,
+      Columns ("the charging gun, not the battery").
+    release_value: Two probes, `charging_gun_temperature1` and `charging_gun_temperature2` (data_card_temperature "2
+      probes", measured), explicitly named in the Readme as the charging gun's temperature, not the battery's. Units
+      are not stated; degrees Celsius is assumed by convention, not confirmed.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that charging_gun_temperature1/2 measure cell or pack temperature'
+      - 'unresolved: these are a charger-side signal and should not be substituted for battery temperature in any
+        cross-release temperature comparison.'
+  - item: SOC source
+    value: >-
+      `current_soc` (0 to 100, raw, measured) exists in every row. The release does not state whether this is the
+      vehicle BMS's own SOC estimate relayed through the charger, or a value derived by the charging station itself
+      from the metered energy. The standard view maps it to soc in percent, unchanged, without settling its origin.
+    status: Unknown
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns and Standard view;
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/shenzhen_charging.json
+      (current_soc range).
+    release_value: >-
+      `current_soc` (0 to 100, raw, measured) exists in every row. The release does not state whether this is the
+      vehicle BMS's own SOC estimate relayed through the charger, or a value derived by the charging station itself
+      from the metered energy. The standard view maps it to soc in percent, unchanged, without settling its origin.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that current_soc is a BMS-native SOC reading rather than a station-side derived figure,
+        or vice versa.'
+  - item: Pack-voltage meaning
+    value: >-
+      `chargingv` is the charging voltage measured by the charger (Readme.txt: "current charging voltage"), not a
+      vehicle BMS reading. No cell voltages are released, so no sum-of-cells check is possible. Measured on raw
+      values: 1st to 99th percentile 305.7 to 491.4 V, a DC pack-level range, and chargingv x charginga / 1000 equals
+      out_power (median ratio 1.0001). The standard view maps pack_voltage from chargingv unchanged, with the note
+      that it is the charger-side voltage during charging and includes the cable between charger and pack. Single rows
+      as low as 1.0 V stay unmasked.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/shenzhen_charging.json;
+      data/Readme.txt; fielddata/loaders/shenzhen_charging_SCHEMA.md, Standard view.
+    release_value: >-
+      `chargingv` is the charging voltage measured by the charger (Readme.txt: "current charging voltage"), not a
+      vehicle BMS reading. No cell voltages are released, so no sum-of-cells check is possible. Measured on raw
+      values: 1st to 99th percentile 305.7 to 491.4 V, a DC pack-level range, and chargingv x charginga / 1000 equals
+      out_power (median ratio 1.0001). The standard view maps pack_voltage from chargingv unchanged, with the note
+      that it is the charger-side voltage during charging and includes the cable between charger and pack. Single rows
+      as low as 1.0 V stay unmasked.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that chargingv is a verified pack voltage'
+      - 'unresolved: it remains an inference from plausible magnitude only.'
+  - item: Missing-value placeholders
+    value: No sentinel convention is documented by the release or stated in the public data record.
+    status: Stated
+    source: >-
+      fielddata/package_facts.csv, shenzhen_charging sentinels_documented ("no", basis stated); Mendeley record
+      doi:10.17632/c7gg94tmvz.3.
+    release_value: No sentinel convention is documented by the release or stated in the public data record.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Raw-data basis for any shenzhen_charging statistic'
+      - 'unresolved: clean=True masks nothing for this release.'
+  - item: Chemistry
+    value: >-
+      Special attention (05/07 type-code swap). The Readme states five battery-type codes: 03 LFP, 06 NMC, 04 LMO,
+      05 LCO, 07 LP (lithium polymer, LiPo, a cell format rather than a chemistry in itself). The maintainer's view
+      (2026-10-16, docs/DECISIONS.md ledger S2) is that codes 05 and 07 are swapped relative to the Readme: code 05 is
+      actually LiPo and code 07 is actually LCO. The evidence is a row-share match to the paper's own stated battery-type
+      shares (Yang et al. 2026, Fig. 1a: LCO 0.19%, LiPo 0.07%) against the released data's row shares by code,
+      reread this stage from the already-computed `reports/checks/v12/shenzhen_vs_paper_types.csv`: in the
+      over-30-minutes workbook, the Readme-labelled "07 LP" code has a 0.20% row share and the Readme-labelled
+      "05 LCO" code has a 0.05% row share (0.22% and 0.09% by session count respectively). Matching value to value
+      (not name to name) pairs the paper's 0.19% LCO with the data's code 07 and the paper's 0.07% LiPo with the
+      data's code 05, i.e. the reverse of what the Readme states for these two codes. A charging-voltage-shape check
+      (`reports/checks/v12/shenzhen_lp_summary.csv`, `scripts/checks/shenzhen_lp_chemistry.py`) finds both codes 05
+      and 07 have a steep mid-SOC slope (0.150 and 0.225 percent of V55 per SOC point) far from LFP's flat plateau
+      (0.031), which is consistent with neither code being LFP but does not by itself discriminate LCO from LiPo,
+      so it only weakly supports, and cannot confirm or refute, the swap. The set of five chemistry labels in
+      docs/descriptor/TABLE2_packages.md is unaffected either way. The loader's own `TYPES` mapping
+      (fielddata/loaders/shenzhen_charging.py) still returns the Readme's as-printed code-to-chemistry mapping,
+      unswapped; a caller wanting the maintainer's corrected mapping must apply the swap itself.
+    status: Conflict
+    source: >-
+      Readme.txt (05 LCO, 07 LP); Yang et al. 2026, Fig. 1a (LCO 0.19%, LiPo 0.07%); docs/DECISIONS.md ledger S2;
+      reports/checks/v12/shenzhen_vs_paper_types.csv (row/session shares by code, scripts/checks/shenzhen_vs_paper.py);
+      reports/checks/v12/shenzhen_lp_summary.csv (voltage-shape check, scripts/checks/shenzhen_lp_chemistry.py);
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns; fielddata/loaders/shenzhen_charging.py TYPES.
+    release_value: 'Special attention (05/07 type-code swap). The Readme states five battery-type codes: 03 LFP, 06
+      NMC, 04 LMO, 05 LCO, 07 LP (lithium polymer, LiPo, a cell format rather than a chemistry in itself). The maintainer''s
+      view (2026-10-16, docs/DECISIONS.md ledger S2) is that codes 05 and 07 are swapped relative to the Readme: code
+      05 is actually LiPo and code 07 is actually LCO. The evidence is a row-share match to the paper''s own stated
+      battery-type shares (Yang et al. 2026, Fig. 1a: LCO 0.19%, LiPo 0.07%) against the released data''s row shares
+      by code, reread this stage from the already-computed `reports/checks/v12/shenzhen_vs_paper_types.csv`: in the
+      over-30-minutes workbook, the Readme-labelled "07 LP" code has a 0.20% row share and the Readme-labelled "05 LCO"
+      code has a 0.05% row share (0.22% and 0.09% by session count respectively). Matching value to value (not name
+      to name) pairs the paper''s 0.19% LCO with the data''s code 07 and the paper''s 0.07% LiPo with the data''s code
+      05, i.e. the reverse of what the Readme states for these two codes. A charging-voltage-shape check (`reports/checks/v12/shenzhen_lp_summary.csv`,
+      `scripts/checks/shenzhen_lp_chemistry.py`) finds both codes 05 and 07 have a steep mid-SOC slope (0.150 and 0.225
+      percent of V55 per SOC point) far from LFP''s flat plateau (0.031), which is consistent with neither code being
+      LFP but does not by itself discriminate LCO from LiPo, so it only weakly supports, and cannot confirm or refute,
+      the swap. The set of five chemistry labels in docs/descriptor/TABLE2_packages.md is unaffected either way. The
+      loader''s own `TYPES` mapping (fielddata/loaders/shenzhen_charging.py) still returns the Readme''s as-printed
+      code-to-chemistry mapping, unswapped; a caller wanting the maintainer''s corrected mapping must apply the swap
+      itself.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s chemistry label set (unaffected)'
+      - 'unresolved: any statement that names a chemistry for an individual code-05 or code-07 session should use
+        the maintainer''s swapped mapping, and should note that the loader''s own systems()["chemistry"] column
+        still returns the Readme''s unswapped mapping for these two codes.'
+  - item: Pack configuration (series x parallel)
+    value: No series count, parallel count, cell count or any pack-topology channel is released.
+    status: Not logged
+    source: fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns (as released); fielddata/package_facts.csv, shenzhen_charging cells_liion (not_in_release).
+    release_value: No series count, parallel count, cell count or any pack-topology channel is released.
+    paper_value: ''
+    claims:
+      - 'unresolved: No per-cell or pack-configuration claim is supported for this release.'
+  - item: Nominal pack voltage
+    value: Not stated. Sessions lack vehicle identity and series counts. Charger voltage and type codes do not establish nominal pack voltage, including for LMO, LCO and polymer-labelled sessions.
+    status: Unknown
+    source: fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns; reports/candidates/shenzhen_charging/NOTES.md, Units and battery signals; doi:10.17632/c7gg94tmvz.3.
+    release_value: Not stated. Sessions lack vehicle identity and series counts. Charger voltage and type codes do not establish nominal pack voltage, including for LMO, LCO and polymer-labelled sessions.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. No pack Ah/kWh rating or identified cell model is supplied. Charging-session energy is not a pack rating, and no new SOC-based estimate is computed.
+    status: Unknown
+    source: fielddata/loaders/shenzhen_charging_SCHEMA.md, Columns; reports/candidates/shenzhen_charging/NOTES.md, Phase 3 (sessions without vehicle identity, not counted in MWh).
+    release_value: Not stated. No pack Ah/kWh rating or identified cell model is supplied. Charging-session energy is not a pack rating, and no new SOC-based estimate is computed.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Special attention (no vehicle identifier). The release carries no column that identifies a vehicle or battery
+      across sessions. The maintainer's decision (2026-10-13, docs/DECISIONS.md ledger S1 and D1) is that the unit is
+      the charging session (`transaction_id`, a 32-digit id kept as text): 31,449 distinct sessions in
+      `processed_data.xlsx`, not counted as systems in any release total (`units_released` 0;
+      docs/descriptor/TABLE2_packages.md shows sessions, not units, for this release). 4,538 sessions repeat across
+      Sheet1 and Sheet7 with identical rows, begin time, battery type and owner code; `load()` returns both copies as
+      released (with a `sheet` column) while `systems()` de-duplicates on (transaction_id, id) so each session counts
+      once. As indirect evidence of repeated use by the same small set of real vehicles, the already-computed
+      per-owner signature table (`reports/checks/v12/shenzhen_vs_paper_hints.csv`) shows, for example, owner 1's 655
+      LFP sessions collapse to only 108 distinct rounded apparent-pack-energy values and 133 distinct rounded peak
+      charging voltages, far fewer distinct (energy, voltage) signatures than sessions; this is consistent with a
+      modest number of real vehicles returning repeatedly without a released linking id, but the method cannot give
+      an exact vehicle count (different vehicles of the same model and pack size would collide on the same rounded
+      signature, and one vehicle's own apparent energy varies with charge depth and state of health). Separately, the
+      record's own description does not reconcile with the measured data: the record states the longer file holds
+      21,175 charging sequences, 1,547,432 sampling points and 10,154 EVs from October 2020 to October 2023, while the
+      measured longer file holds 18,531 distinct sessions and 1,382,319 rows from September 2020 to March 2024; the
+      vehicle count cannot be checked at all since no vehicle id is released. Cross-release overlap with other EV
+      releases in this catalog was not tested (there is no vehicle id to test it against).
+    status: Conflict
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Units and Record and data disagree; docs/DECISIONS.md ledgers
+      S1 and D1; fielddata/package_facts.csv, shenzhen_charging units_released and charging_sessions;
+      reports/checks/v12/shenzhen_vs_paper_hints.csv (scripts/checks/shenzhen_vs_paper.py, already computed, not
+      rerun this stage); docs/descriptor/TABLE2_packages.md.
+    release_value: 'Special attention (no vehicle identifier). The release carries no column that identifies a vehicle
+      or battery across sessions. The maintainer''s decision (2026-10-13, docs/DECISIONS.md ledger S1 and D1) is that
+      the unit is the charging session (`transaction_id`, a 32-digit id kept as text): 31,449 distinct sessions in `processed_data.xlsx`,
+      not counted as systems in any release total (`units_released` 0; docs/descriptor/TABLE2_packages.md shows sessions,
+      not units, for this release). 4,538 sessions repeat across Sheet1 and Sheet7 with identical rows, begin time,
+      battery type and owner code; `load()` returns both copies as released (with a `sheet` column) while `systems()`
+      de-duplicates on (transaction_id, id) so each session counts once. As indirect evidence of repeated use by the
+      same small set of real vehicles, the already-computed per-owner signature table (`reports/checks/v12/shenzhen_vs_paper_hints.csv`)
+      shows, for example, owner 1''s 655 LFP sessions collapse to only 108 distinct rounded apparent-pack-energy values
+      and 133 distinct rounded peak charging voltages, far fewer distinct (energy, voltage) signatures than sessions;
+      this is consistent with a modest number of real vehicles returning repeatedly without a released linking id, but
+      the method cannot give an exact vehicle count (different vehicles of the same model and pack size would collide
+      on the same rounded signature, and one vehicle''s own apparent energy varies with charge depth and state of health).
+      Separately, the record''s own description does not reconcile with the measured data: the record states the longer
+      file holds 21,175 charging sequences, 1,547,432 sampling points and 10,154 EVs from October 2020 to October 2023,
+      while the measured longer file holds 18,531 distinct sessions and 1,382,319 rows from September 2020 to March
+      2024; the vehicle count cannot be checked at all since no vehicle id is released. Cross-release overlap with other
+      EV releases in this catalog was not tested (there is no vehicle id to test it against).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any statement of a shenzhen_charging vehicle count (the record''s 10,154 cannot be checked,
+        and no release count exists)'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s "31,449 charging sessions" row (already correctly scoped
+        to sessions, not vehicles)'
+      - 'unresolved: any fleet-level or per-vehicle fault-rate statistic, which this release cannot support without
+        a vehicle id.'
+  - item: Window and snippet structure
+    value: >-
+      31,449 distinct sessions in `processed_data.xlsx` (1,288,719 distinct session-minutes after de-duplicating the
+      4,538 sessions shared by Sheet1 and Sheet7); the `processed_data_longer_than_30.xlsx` subset holds 18,531
+      distinct sessions (a stated subset of the first file, sessions longer than 30 minutes). Session length is the
+      natural duration of one charging event (`total_charging_min`), not a fixed-length snippet window as in, for
+      example, xie or EVBattery.
+    status: Measured
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Files and Units; fielddata/package_facts.csv, shenzhen_charging
+      charging_sessions and obs_hours.
+    release_value: 31,449 distinct sessions in `processed_data.xlsx` (1,288,719 distinct session-minutes after de-duplicating
+      the 4,538 sessions shared by Sheet1 and Sheet7); the `processed_data_longer_than_30.xlsx` subset holds 18,531
+      distinct sessions (a stated subset of the first file, sessions longer than 30 minutes). Session length is the
+      natural duration of one charging event (`total_charging_min`), not a fixed-length snippet window as in, for example,
+      xie or EVBattery.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any record-length or session-count statement for shenzhen_charging.'
+  - item: Label definitions and provenance
+    value: >-
+      `label` is 1 on every row of a faulty session (5,680 of 31,449 sessions), 0 otherwise. The Readme describes two
+      kinds of fault pooled into this one binary flag without saying which applies to a given session: faults
+      reported by engineering personnel (thermal runaway, unbalanced cell voltages, short circuit, or others), or a
+      station disconnection from excessive temperature. Stage 3e found an internal documentation conflict while
+      validating this card: `fielddata/loaders/shenzhen_charging_SCHEMA.md`'s own "Faults" section still reads
+      "Maintainer's decision (2026-10-13): all 5,680 count as battery faults, per session", but `docs/DECISIONS.md`
+      ledger S1 records that this was changed on 2026-11-24 to **not** count them as battery faults, because the
+      labels mix station disconnections with reported faults without saying which, and cannot be tied to a specific
+      battery without a vehicle id; `docs/descriptor/TABLE3_faults.md` already reflects the newer, not-counted
+      decision (shenzhen_charging contributes 0 to the fault total, reported beside it). This validation pass
+      does not edit shenzhen_charging_SCHEMA.md itself; the "Faults" paragraph there needs the same 2026-11-24 update
+      TABLE3_faults.md already carries.
+    status: Conflict
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Faults (stale, pre-2026-11-24 wording); docs/DECISIONS.md ledger
+      S1; docs/descriptor/TABLE3_faults.md (Label-file audit notes and Fault count); fielddata/package_facts.csv,
+      shenzhen_charging charging_fault_labels (carries the 2026-11-24 reasoning) and reports/checks/v12/shenzhen_charging_deltas.json
+      (fault_basis text not yet updated to the 2026-11-24 wording, though its count of 0 is already correct).
+    release_value: '`label` is 1 on every row of a faulty session (5,680 of 31,449 sessions), 0 otherwise. The Readme
+      describes two kinds of fault pooled into this one binary flag without saying which applies to a given session:
+      faults reported by engineering personnel (thermal runaway, unbalanced cell voltages, short circuit, or others),
+      or a station disconnection from excessive temperature. Stage 3e found an internal documentation conflict while
+      validating this card: `fielddata/loaders/shenzhen_charging_SCHEMA.md`''s own "Faults" section still reads "Maintainer''s
+      decision (2026-10-13): all 5,680 count as battery faults, per session", but `docs/DECISIONS.md` ledger S1 records
+      that this was changed on 2026-11-24 to **not** count them as battery faults, because the labels mix station disconnections
+      with reported faults without saying which, and cannot be tied to a specific battery without a vehicle id; `docs/descriptor/TABLE3_faults.md`
+      already reflects the newer, not-counted decision (shenzhen_charging contributes 0 to the fault total, reported
+      beside it). This validation pass does not edit shenzhen_charging_SCHEMA.md itself; the "Faults" paragraph
+      there needs the same 2026-11-24 update TABLE3_faults.md already carries.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md''s fault count (0 for shenzhen_charging, already correct)'
+      - 'unresolved: any sentence that cites shenzhen_charging_SCHEMA.md''s "Faults" paragraph for whether these
+        labels count as battery faults should instead follow docs/DECISIONS.md ledger S1 and TABLE3_faults.md, since
+        the schema note is superseded.'
+  - item: Labels
+    value: >-
+      Code to meaning: label 1 faulty charging session, 0 otherwise; the kind of fault is not released. Unit: per charging session (processed_data.xlsx, column label), with no vehicle identifier. Basis (Stated, release Readme.txt): faults reported by engineering personnel (such as thermal runaway, unbalanced cell voltages and short circuit) or disconnection by the charging station for excessively high temperature, pooled in one flag.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, shenzhen_charging rows and audit notes; release Readme.txt; docs/DECISIONS.md, ledger S1.
+    release_value: >-
+      Code to meaning: label 1 faulty charging session, 0 otherwise; the kind of fault is not released. Unit: per charging session (processed_data.xlsx, column label), with no vehicle identifier.
+    paper_value: >-
+      Basis (Stated, release Readme.txt): faults reported by engineering personnel (such as thermal runaway, unbalanced cell voltages and short circuit) or disconnection by the charging station for excessively high temperature, pooled in one flag.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper says the charging sequences come from "over 10,000 vehicles across 30 authentic charging stations" and span "a wide range of vehicle and battery types" (p. 1). The release has no vehicle identifier or vehicle type per session.
+    status: Unknown
+    source: >-
+      Yang et al. (2026), Nat. Commun., https://doi.org/10.1038/s41467-025-67703-7, p. 1.
+    release_value: >-
+      Not stated. The paper says the charging sequences come from "over 10,000 vehicles across 30 authentic charging stations" and span "a wide range of vehicle and battery types" (p. 1). The release has no vehicle identifier or vehicle type per session.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None stated or found. `clean=True` masks nothing (fielddata/loaders/shenzhen_charging.py). The record's own
+      summary figures do not match the measured released files (sequence count, sampling-point count and date span;
+      see Unit identity and overlaps above), but this was not traced to a specific publisher-side transformation,
+      only noted as an unreconciled discrepancy between the record text and the released workbooks.
+    status: Stated
+    source: >-
+      fielddata/loaders/shenzhen_charging_SCHEMA.md, Cleaning and Record and data disagree; fielddata/package_facts.csv,
+      shenzhen_charging sentinels_documented.
+    release_value: None stated or found. `clean=True` masks nothing (fielddata/loaders/shenzhen_charging.py). The record's
+      own summary figures do not match the measured released files (sequence count, sampling-point count and date span;
+      see Unit identity and overlaps above), but this was not traced to a specific publisher-side transformation, only
+      noted as an unreconciled discrepancy between the record text and the released workbooks.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Raw-versus-cleaned basis for any shenzhen_charging statistic (there is no cleaned variant to
+        compare against).'

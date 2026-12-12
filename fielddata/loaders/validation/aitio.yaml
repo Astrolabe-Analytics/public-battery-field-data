@@ -1,0 +1,281 @@
+# Validation source for the aitio data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Aitio and Howey, Joule (2021), accepted manuscript, doi:10.1016/j.joule.2021.11.006, cited "paper"; the
+# released readme.md.txt, cited "readme"; meta_data.csv, released with the data. aitio is not part of the Cao
+# fault-detection paper reproduced elsewhere in reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims
+# affected" are the catalog's own descriptor tables (docs/descriptor/TABLE2_packages.md, TABLE3_faults.md) and the
+# data card text (docs/DATA_CARDS.md).
+# Lead-acid, not lithium: this release is 1,027 valve-regulated lead-acid (VRLA) 12 V batteries (BBOXX solar home
+# systems), each 6 cells in series; "cell" items below are answered for that architecture, and a lithium-ion cell
+# count does not apply (fielddata/package_facts.csv aitio cells_liion: not_in_release, "This package is lead-acid").
+# Check outputs: reports/checks/aitio_lifetime.csv, aitio_sub1v.csv (scripts/checks/aitio_lifetime.py); scripts/checks/aitio_units.py.
+dataset: aitio
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge negative. Stated directly by the readme ("negative current is charging"), item 1. The loader
+      keeps this native sign; the standard view reverses it to charge positive.
+    status: Stated
+    source: >-
+      fielddata/loaders/aitio.py module docstring (readme quote); fielddata/loaders/aitio_SCHEMA.md, Standard view
+      table (SIGN_INFO in scripts/facts/data_cards.py: "stated as negative charging current in the publisher README").
+    release_value: 'Native: charge negative. Stated directly by the readme ("negative current is charging"), item 1.
+      The loader keeps this native sign; the standard view reverses it to charge positive.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md aitio row (no sign-dependent figure).'
+  - item: Current units
+    value: >-
+      Amperes (current_A), stated in the readme's description of the released array's columns (a full reread of the
+      held readme, not an inference from value ranges).
+    status: Stated
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table and Standard view table ("Full held README reread, item 1").
+    release_value: Amperes (current_A), stated in the readme's description of the released array's columns (a full reread
+      of the held readme, not an inference from value ranges).
+    paper_value: ''
+    claims: []
+  - item: Voltage units
+    value: >-
+      Volts (voltage_V), stated in the readme. Measured median about 12.75 V, consistent with a 12 V lead-acid
+      battery at rest or light load.
+    status: Agree
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table ("12 V lead-acid; median about 12.75 V").
+    release_value: Volts (voltage_V), stated in the readme. Measured median about 12.75 V, consistent with a 12 V lead-acid
+      battery at rest or light load.
+    paper_value: ''
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: "the recording frequency is non-uniform in time" (readme). Measured: median interval about 60 s across
+      the release (fielddata/package_facts.csv data_card_sampling_interval_s: 60.0). The two facts are consistent:
+      irregular logging with a 60 s typical cadence, not a strict fixed-rate grid.
+    status: Agree
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table (readme quote); fielddata/package_facts.csv aitio data_card_sampling_interval_s.
+    release_value: 'Stated: "the recording frequency is non-uniform in time" (readme). Measured: median interval about
+      60 s across the release (fielddata/package_facts.csv data_card_sampling_interval_s: 60.0). The two facts are consistent:
+      irregular logging with a 60 s typical cadence, not a strict fixed-rate grid.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any aitio figure assuming a fixed sampling grid (none currently does; the release is not evenly
+        spaced).'
+  - item: Timestamps and time zone
+    value: >-
+      UNIX time (time_s), which is UTC by definition (no separate zone statement is needed or given); the loader's
+      `time` index parses it as UTC.
+    status: Stated
+    source: fielddata/loaders/aitio.py module docstring and `load()`; fielddata/loaders/aitio_SCHEMA.md, Standard view table.
+    release_value: UNIX time (time_s), which is UTC by definition (no separate zone statement is needed or given); the
+      loader's `time` index parses it as UTC.
+    paper_value: ''
+    claims: []
+  - item: Channel order and indexing
+    value: >-
+      Each `<id>.npz` holds one array, arr_0, N x 4 float64, in this column order, stated by the readme: a UNIX
+      timestamp, then measured current, voltage and temperature. No per-cell channel exists; see Pack configuration
+      for what one battery's released channel represents physically.
+    status: Stated
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table; fielddata/loaders/aitio.py `COLUMNS`.
+    release_value: 'Each `<id>.npz` holds one array, arr_0, N x 4 float64, in this column order, stated by the readme:
+      a UNIX timestamp, then measured current, voltage and temperature. No per-cell channel exists; see Pack configuration
+      for what one battery''s released channel represents physically.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md aitio cell column (not_in_release for a per-cell channel;
+        see cells_leadacid for the derived total).'
+  - item: Temperature channels and units
+    value: Battery temperature (temperature_degC), degrees Celsius, stated in the readme.
+    status: Stated
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table and Standard view table.
+    release_value: Battery temperature (temperature_degC), degrees Celsius, stated in the readme.
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: No SOC channel is released and none is computed by the loader (confirmed; the readme's four columns do not include one).
+    status: Not logged
+    source: fielddata/loaders/aitio.py `COLUMNS`; fielddata/package_facts.csv aitio data_card_soc (no).
+    release_value: No SOC channel is released and none is computed by the loader (confirmed; the readme's four columns
+      do not include one).
+    paper_value: ''
+    claims: []
+  - item: Pack-voltage meaning
+    value: >-
+      voltage_V is the one released battery (12 V lead-acid) voltage, stated as "battery voltage" by the readme; the
+      exact measurement point (overall terminal voltage of the 6-cell-series 12 V battery, not an internal tap) is
+      not further specified, consistent with a single-channel lead-acid monitoring system.
+    status: Stated
+    source: fielddata/loaders/aitio_SCHEMA.md, "Columns of each battery" table.
+    release_value: voltage_V is the one released battery (12 V lead-acid) voltage, stated as "battery voltage" by the
+      readme; the exact measurement point (overall terminal voltage of the 6-cell-series 12 V battery, not an internal
+      tap) is not further specified, consistent with a single-channel lead-acid monitoring system.
+    paper_value: ''
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      No placeholder code is documented by the publisher. Measured: 168 rows in 91 batteries read below 1 V (median
+      0.015 V), all brief blips inside otherwise normal readings (121 single rows with voltage above 10 V on both
+      sides; 47 rows form 22 pairs and one run of three, each under a minute). A 12 V lead-acid battery cannot read
+      below 1 V and recover within a minute, so these are judged not to be measurements; `clean=True` masks these
+      voltage values only (one value each, rows kept). Nothing else is masked: other low voltage, high temperature or
+      large current can be real fault data for a degrading lead-acid battery and is kept.
+    status: Agree
+    source: >-
+      fielddata/loaders/aitio_SCHEMA.md, "Rows below 1 V and clean=True" section; fielddata/loaders/aitio.py
+      `CLEAN_RULES`; reports/checks/aitio_sub1v.csv (scripts/checks/aitio_lifetime.py).
+    release_value: 'No placeholder code is documented by the publisher. Measured: 168 rows in 91 batteries read below
+      1 V (median 0.015 V), all brief blips inside otherwise normal readings (121 single rows with voltage above 10
+      V on both sides; 47 rows form 22 pairs and one run of three, each under a minute). A 12 V lead-acid battery cannot
+      read below 1 V and recover within a minute, so these are judged not to be measurements; `clean=True` masks these
+      voltage values only (one value each, rows kept). Nothing else is masked: other low voltage, high temperature or
+      large current can be real fault data for a degrading lead-acid battery and is kept.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any aitio voltage-minimum statistic on raw (unclean) data will include these 168 implausible
+        blip values.'
+  - item: Chemistry
+    value: >-
+      Valve-regulated lead-acid (VRLA), stated directly: "12 V, 6 cells in series" (paper accepted manuscript p. 3).
+      Not lithium-ion; a lithium-ion cell count does not apply to this release.
+    status: Stated
+    source: fielddata/package_facts.csv aitio chemistry; fielddata/loaders/aitio.py module docstring.
+    release_value: 'Valve-regulated lead-acid (VRLA), stated directly: "12 V, 6 cells in series" (paper accepted manuscript
+      p. 3). Not lithium-ion; a lithium-ion cell count does not apply to this release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md aitio chemistry column (lead-acid).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      6 cells in series per battery (300s1p-style single string, no parallel branching stated), 12 V nominal, stated
+      directly by the paper (p. 3). 1,027 batteries x 6 cells = 6,162 lead-acid cells total, derived. The released
+      voltage channel is the whole 6-cell string's terminal voltage, not an individual cell voltage; there is no
+      released per-cell channel to distinguish a weak cell within a string (the same caveat as giu_ebike's parallel-group
+      channels, but here the aggregation is a whole series string rather than a parallel group).
+    status: Stated
+    source: >-
+      fielddata/package_facts.csv aitio cells_leadacid (6,162, derived: "1027 batteries x 6 cells") and cell_channels_measured
+      (not_in_release, "Each battery file has one battery voltage; no cell voltages are released.").
+    release_value: 6 cells in series per battery (300s1p-style single string, no parallel branching stated), 12 V nominal,
+      stated directly by the paper (p. 3). 1,027 batteries x 6 cells = 6,162 lead-acid cells total, derived. The released
+      voltage channel is the whole 6-cell string's terminal voltage, not an individual cell voltage; there is no released
+      per-cell channel to distinguish a weak cell within a string (the same caveat as giu_ebike's parallel-group channels,
+      but here the aggregation is a whole series string rather than a parallel group).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md aitio cell column (6,162 lead-acid).'
+  - item: Nominal pack voltage
+    value: 12 V nominal per battery, stated.
+    status: Stated
+    source: reports/candidates/aitio/NOTES.md, Nominal rating (paper), citing accepted manuscript pp. 3 and 22, doi:10.1016/j.joule.2021.11.006.
+    release_value: 12 V nominal per battery, stated.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 20 Ah nominal per battery, stated.
+    status: Stated
+    source: reports/candidates/aitio/NOTES.md, Nominal rating (paper), citing accepted manuscript pp. 3 and 22, doi:10.1016/j.joule.2021.11.006.
+    release_value: 20 Ah nominal per battery, stated.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      1,027 independent batteries (BBOXX solar home systems, sub-Saharan Africa), 11 zips (set_0 to set_10) with 100
+      files each except set_10's 27, matching the readme's stated 1,027. No physical overlap with any other release
+      is recorded in docs/DECISIONS.md: the one note naming aitio alongside another release (`brazil_star`) is
+      explicitly logged as "mentions-not-overlap" (an application-category note, both packages sharing the
+      "distributed storage" classification requiring a brief justification), not a shared-unit finding.
+    status: Agree
+    source: >-
+      fielddata/loaders/aitio_SCHEMA.md, "Files" section; fielddata/package_facts.csv aitio units_released (1,027)
+      and application (derived, "classification mapping required by the facts audit brief"); docs/DECISIONS.md
+      "mentions-not-overlap" block (`[["brazil_star", "aitio", "application"]]`).
+    release_value: '1,027 independent batteries (BBOXX solar home systems, sub-Saharan Africa), 11 zips (set_0 to set_10)
+      with 100 files each except set_10''s 27, matching the readme''s stated 1,027. No physical overlap with any other
+      release is recorded in docs/DECISIONS.md: the one note naming aitio alongside another release (`brazil_star`)
+      is explicitly logged as "mentions-not-overlap" (an application-category note, both packages sharing the "distributed
+      storage" classification requiring a brief justification), not a shared-unit finding.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md aitio units column (1,027).'
+  - item: Window and snippet structure
+    value: >-
+      One continuous record per battery, not windows or snippets. Total span 1,664.98 unit-years across 1,027
+      batteries. The release does not stop logging at the authors' own defined lifetime boundary (see Publisher
+      alterations): for the 491 failed batteries, logging continues after the repair date in 485 of 491 (a median of
+      88.6 days, up to a 90th percentile of several months more); for the 536 live batteries, logging continues to a
+      median of about 21 days past the metadata's fixed 2020-09-15 cutoff, to about 2020-10-05.
+    status: Measured
+    source: >-
+      fielddata/package_facts.csv aitio span_unit_years (1,664.98, "The release keeps telemetry after the repair
+      date for failed batteries"); reports/checks/aitio_lifetime.csv (scripts/checks/aitio_lifetime.py, "failed:
+      logging continues after repair" and "days_logged_after_repair" fields).
+    release_value: 'One continuous record per battery, not windows or snippets. Total span 1,664.98 unit-years across
+      1,027 batteries. The release does not stop logging at the authors'' own defined lifetime boundary (see Publisher
+      alterations): for the 491 failed batteries, logging continues after the repair date in 485 of 491 (a median of
+      88.6 days, up to a 90th percentile of several months more); for the 536 live batteries, logging continues to a
+      median of about 21 days past the metadata''s fixed 2020-09-15 cutoff, to about 2020-10-05.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any aitio record-length figure must say it includes post-repair telemetry the authors'' own
+        paper does not analyse (see Publisher alterations).'
+  - item: Label definitions and provenance
+    value: >-
+      One per-battery label, meta_data.csv: STILL_ALIVE (FALSE for 491 batteries) with IN_REPAIR_SYSTEM, the repair
+      date. "Capacity loss, diagnosed by the operator at repair", stated by the paper (accepted manuscript p. 22,
+      step 3). This is a repair date, not a fault-onset timestamp, and the authors chose a roughly balanced 491
+      failed / 536 healthy split deliberately, so it is not a fleet failure rate.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md aitio row; fielddata/loaders/aitio_SCHEMA.md, "meta_data.csv" section;
+      fielddata/package_facts.csv aitio fault_onset_timestamp (no).
+    release_value: 'One per-battery label, meta_data.csv: STILL_ALIVE (FALSE for 491 batteries) with IN_REPAIR_SYSTEM,
+      the repair date. "Capacity loss, diagnosed by the operator at repair", stated by the paper (accepted manuscript
+      p. 22, step 3). This is a repair date, not a fault-onset timestamp, and the authors chose a roughly balanced 491
+      failed / 536 healthy split deliberately, so it is not a fleet failure rate.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md aitio row (491 batteries; "not a fleet failure rate").'
+  - item: Labels
+    value: >-
+      Code to meaning: STILL_ALIVE FALSE means the battery entered repair (491 batteries), with the repair date in IN_REPAIR_SYSTEM; TRUE means it had not. Unit: per battery (meta_data.csv). Basis (Stated, accepted manuscript p. 22, step 3): capacity loss, diagnosed by the operator at repair (lead-acid). The authors chose a roughly balanced 491 failed / 536 healthy set, so the split is not a fleet failure rate.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, aitio row; Aitio and Howey (2021), https://doi.org/10.1016/j.joule.2021.11.006, accepted manuscript p. 22, step 3; fielddata/loaders/aitio_SCHEMA.md, meta_data.csv.
+    release_value: >-
+      Code to meaning: STILL_ALIVE FALSE means the battery entered repair (491 batteries), with the repair date in IN_REPAIR_SYSTEM; TRUE means it had not. Unit: per battery (meta_data.csv).
+    paper_value: >-
+      Basis (Stated, accepted manuscript p. 22, step 3): capacity loss, diagnosed by the operator at repair (lead-acid). The authors chose a roughly balanced 491 failed / 536 healthy set, so the split is not a fleet failure rate.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The paper's own analysis (p. 23, step 8) truncates each failed battery's time series "to only include data up
+      to the repair date", but the released files are NOT truncated this way: telemetry continues after the repair
+      date for 485 of 491 failed batteries (median 88.6 days, as under Window and snippet structure). This is the
+      reverse of the usual "values the authors removed before release" case (as in pnnl_epri): here the authors
+      describe a cut they made for their own analysis, but did not apply to what was released. `load(...,
+      truncate_at_repair=True)` reproduces the paper's cut on request; the default (also with clean=True) returns the
+      release as held, uncut.
+    status: Conflict
+    source: >-
+      fielddata/loaders/aitio_SCHEMA.md, "Lifetime, the repair cut and truncate_at_repair" section (paper p. 22 step
+      3, p. 23 step 8 quotes); fielddata/loaders/aitio.py `load()` docstring and `truncate_at_repair` parameter;
+      reports/checks/aitio_lifetime.csv.
+    release_value: 'The paper''s own analysis (p. 23, step 8) truncates each failed battery''s time series "to only
+      include data up to the repair date", but the released files are NOT truncated this way: telemetry continues after
+      the repair date for 485 of 491 failed batteries (median 88.6 days, as under Window and snippet structure). This
+      is the reverse of the usual "values the authors removed before release" case (as in pnnl_epri): here the authors
+      describe a cut they made for their own analysis, but did not apply to what was released. `load(..., truncate_at_repair=True)`
+      reproduces the paper''s cut on request; the default (also with clean=True) returns the release as held, uncut.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any aitio figure built on raw (untruncated) post-repair telemetry represents a different population
+        than the paper''s own end-of-life analysis, which used the truncated series.'

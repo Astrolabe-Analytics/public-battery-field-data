@@ -1,0 +1,34 @@
+dataset: beta
+subset: Set A
+items:
+  - item: Channel order and indexing
+    value: One released voltage series.
+    status: Measured
+    source: Saved profile.
+    release_value: One released voltage series.
+    paper_value: ''
+    claims:
+      - Table 2
+  - item: Temperature channels and units
+    value: No temperature channel.
+    status: Not logged
+    source: Column list.
+    release_value: No temperature channel.
+    paper_value: ''
+    claims: []
+  - item: Label definitions and provenance
+    value: Labels are not documented.
+    status: Unknown
+    source: README.
+    release_value: Labels are not documented.
+    paper_value: ''
+    claims:
+      - 'unresolved: PAPER_MAP.md row 4.'
+  - item: Missing-value placeholders
+    value: 'No documented codes. Measured placeholders remain.'
+    status: Conflict
+    source: Saved profile.
+    release_value: 'No documented codes. Measured placeholders remain.'
+    paper_value: unsplit
+    claims:
+      - Table 2

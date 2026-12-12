@@ -18,3 +18,19 @@ _processed/
 
 # derived from changan (CC BY-NC-SA 4.0): local cache only, not published
 reports/facts/_cache/changan_fleet_meta.csv
+
+# Cleanup inventory: pytest fixtures and confirmed script-generated outputs.
+/.pytest-work/
+/reports/checks/v12/stanford_ev_timeline_months.csv
+/reports/checks/v12/stanford_ev_timeline_sessions.csv
+/reports/checks/xie_current_sign.csv
+/reports/facts/_cache/data_cards_units.csv
+/reports/descriptor_out/Public Battery Field Data v1.1 draft.html
+
+# Generated outputs that scripts rebuild (2026-12-09). Already tracked files stay tracked.
+# *.pdf is ignored above.
+**/*_standalone*.html
+**/plot_data_*.json
+reports/**/*.docx
+docs/descriptor/word/*.docx
+reports/descriptor_out/

@@ -1,0 +1,416 @@
+{
+ "windows": {
+  "1. 230420-230516": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "string",
+    "module",
+    "metric",
+    "value",
+    "is_filler"
+   ],
+   "rows": 640648,
+   "metrics": {
+    "temperature": {
+     "n": 640648,
+     "min": 0.0,
+     "p01": 0.0,
+     "median": 19.21918575922658,
+     "p99": 28.346776101270013,
+     "max": 32.9855494912998
+    }
+   }
+  },
+  "2. 230517-230608": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "string",
+    "module",
+    "metric",
+    "value",
+    "is_filler"
+   ],
+   "rows": 1150800,
+   "metrics": {
+    "temperature": {
+     "n": 1150800,
+     "min": 12.5265819999499,
+     "p01": 14.92603960483385,
+     "median": 21.1373928968563,
+     "p99": 33.81618220600422,
+     "max": 38.0059607758565
+    }
+   }
+  },
+  "3. 230612-230618": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "string",
+    "module",
+    "metric",
+    "value",
+    "is_filler"
+   ],
+   "rows": 241920,
+   "metrics": {
+    "temperature": {
+     "n": 241920,
+     "min": 18.021678811385414,
+     "p01": 18.638448809438323,
+     "median": 29.367397893609137,
+     "p99": 36.726250941908205,
+     "max": 39.17935302779313
+    }
+   }
+  },
+  "4. 230622-230703": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "string",
+    "module",
+    "metric",
+    "value",
+    "is_filler"
+   ],
+   "rows": 414720,
+   "metrics": {
+    "temperature": {
+     "n": 414720,
+     "min": 19.042681265046305,
+     "p01": 20.44565452590085,
+     "median": 26.010353348376363,
+     "p99": 33.563079292582024,
+     "max": 35.41547468298
+    }
+   }
+  },
+  "5. 230911-230918": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 491008,
+   "voltage": {
+    "n": 491008,
+    "min": 38.890404,
+    "p01": 41.2648,
+    "median": 43.6216,
+    "p99": 47.5056,
+    "max": 49.5
+   },
+   "temperature": {
+    "n": 491008,
+    "min": 16.952505,
+    "p01": 17.212126,
+    "median": 19.90812,
+    "p99": 25.337891709999997,
+    "max": 28.577864
+   }
+  },
+  "6. 230919-231001": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 449280,
+   "voltage": {
+    "n": 449280,
+    "min": 37.870796,
+    "p01": 38.553916,
+    "median": 44.1433985,
+    "p99": 49.564003,
+    "max": 49.9176
+   },
+   "temperature": {
+    "n": 449280,
+    "min": 17.061295,
+    "p01": 18.08925266,
+    "median": 21.475676,
+    "p99": 32.876577000000005,
+    "max": 35.83516
+   }
+  },
+  "7. 231009-231029": {
+   "columns": [
+    "hour",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 483840,
+   "voltage": {
+    "n": 483840,
+    "min": 37.816803,
+    "p01": 39.622803,
+    "median": 43.7364,
+    "p99": 49.5232,
+    "max": 49.6792
+   },
+   "temperature": {
+    "n": 483840,
+    "min": 10.441268,
+    "p01": 16.49215281,
+    "median": 24.025646000000002,
+    "p99": 28.550853309999997,
+    "max": 31.931524
+   }
+  },
+  "8. 231202-231212": {
+   "columns": [
+    "hour",
+    "module_uuid",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 77760,
+   "voltage": {
+    "n": 77760,
+    "min": 38.9156,
+    "p01": 39.597672,
+    "median": 44.533,
+    "p99": 50.06,
+    "max": 50.2156
+   },
+   "temperature": {
+    "n": 77760,
+    "min": 6.661747,
+    "p01": 17.716446429999998,
+    "median": 24.1547985,
+    "p99": 27.43766656,
+    "max": 28.471046
+   },
+   "module_uuid_distinct": 29,
+   "module_uuid_in_module_info_ids": 29
+  },
+  "9. 240210-240215": {
+   "columns": [
+    "hour",
+    "module_uuid",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 207360,
+   "voltage": {
+    "n": 207360,
+    "min": 35.557602,
+    "p01": 37.1092,
+    "median": 44.3664,
+    "p99": 49.980797,
+    "max": 50.212402
+   },
+   "temperature": {
+    "n": 207360,
+    "min": 18.631731,
+    "p01": 19.711746820000002,
+    "median": 24.65691,
+    "p99": 28.27903237,
+    "max": 29.200045
+   },
+   "module_uuid_distinct": 24,
+   "module_uuid_in_module_info_ids": 24
+  },
+  "BESS/9. 240207-240214": {
+   "columns": [
+    "hour",
+    "module_uuid",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 11520,
+   "voltage": {
+    "n": 11520,
+    "min": 37.9852,
+    "p01": 38.013676,
+    "median": 43.8933965,
+    "p99": 50.428406,
+    "max": 50.431202
+   },
+   "temperature": {
+    "n": 11520,
+    "min": 20.034718,
+    "p01": 20.06100057,
+    "median": 20.683449500000002,
+    "p99": 22.397648349999997,
+    "max": 22.61098
+   },
+   "module_uuid_distinct": 1,
+   "module_uuid_in_module_info_ids": 1
+  },
+  "10. 240226- 240430": {
+   "columns": [
+    "hour",
+    "module_uuid",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 2246400,
+   "voltage": {
+    "n": 2246400,
+    "min": 33.0216,
+    "p01": 37.251198,
+    "median": 44.2708,
+    "p99": 49.9804,
+    "max": 50.217598
+   },
+   "temperature": {
+    "n": 2246400,
+    "min": 18.819622,
+    "p01": 20.77256794,
+    "median": 24.438814999999998,
+    "p99": 28.510618,
+    "max": 31.277822
+   },
+   "module_uuid_distinct": 24,
+   "module_uuid_in_module_info_ids": 24
+  },
+  "11. 240501-241104": {
+   "columns": [
+    "hour",
+    "module_uuid",
+    "location",
+    "rack",
+    "shelf",
+    "module",
+    "voltage",
+    "voltage_is_filler",
+    "temperature",
+    "temperature_is_filler"
+   ],
+   "rows": 6481504,
+   "voltage": {
+    "n": 6481504,
+    "min": 8.2968,
+    "p01": 9.940812,
+    "median": 43.786797,
+    "p99": 49.68,
+    "max": 52.441998
+   },
+   "temperature": {
+    "n": 6481504,
+    "min": 19.35958,
+    "p01": 21.85710709,
+    "median": 23.71005,
+    "p99": 26.807611739999988,
+    "max": 31.189789
+   },
+   "module_uuid_distinct": 24,
+   "module_uuid_in_module_info_ids": 24
+  }
+ },
+ "module_info_ids": 88,
+ "modules_with_module_uuid_rows": [
+  "H400788-1",
+  "H400788-2",
+  "H400788-3",
+  "H400788-4",
+  "H400788-5",
+  "H400788-6",
+  "H400788-7",
+  "H400788-8",
+  "H403787-2",
+  "H403787-5",
+  "H403787-6",
+  "H403787-7",
+  "H403787-8",
+  "H406450-1",
+  "H406450-2",
+  "H406450-3",
+  "H406450-4",
+  "H406450-5",
+  "H406450-6",
+  "H406450-7",
+  "H406450-8",
+  "W37824-1",
+  "W37824-2",
+  "W37824-3",
+  "W37824-4",
+  "W37824-5",
+  "W37824-6",
+  "W37824-7",
+  "W37824-8"
+ ],
+ "modules_installed_on_or_after_2023_12_02": [
+  "H400788-1",
+  "H400788-2",
+  "H400788-3",
+  "H400788-4",
+  "H400788-5",
+  "H400788-6",
+  "H400788-7",
+  "H400788-8",
+  "H403787-2",
+  "H403787-5",
+  "H403787-6",
+  "H403787-7",
+  "H403787-8",
+  "H406450-1",
+  "H406450-2",
+  "H406450-3",
+  "H406450-4",
+  "H406450-5",
+  "H406450-6",
+  "H406450-7",
+  "H406450-8",
+  "W37824-1",
+  "W37824-2",
+  "W37824-3",
+  "W37824-4",
+  "W37824-5",
+  "W37824-6",
+  "W37824-7",
+  "W37824-8"
+ ],
+ "same_sets": true,
+ "seconds": 13.7
+}

@@ -1,0 +1,400 @@
+﻿# Validation source for the tumftm data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: electric-vehicle-uds-dataset (GitHub, mediaTUM), for Schreiber, A. et al., "A large-scale dataset of real-world electric-vehicle usage over the
+#   full life cycle", eTransportation 25, 100518 (2025), doi:10.1016/j.etran.2025.100518. 7 vehicles: CUP1-CUP5 (CUPRA Born), ID1, ID2 (VW ID.3).
+# Overlap: tum_id3_2022 is ID1 (see tum_id3_2022.yaml), counted once here, under tumftm; its extra signals (pack current, 108 cell voltages) are
+#   recorded in that candidate's own validation file, not repeated as new tumftm signals.
+# Schema: fielddata/loaders/tumftm_SCHEMA.md. Facts: fielddata/package_facts.csv (tumftm rows).
+# Check outputs: scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit.py -> check_tumftm_audit_output.txt, check_tumftm_audit_signals.csv
+#   (all seven parquets read in full through fielddata.loaders.tumftm.load(), no sampling); scripts/checks/tum_id3_vs_tumftm.py -> reports/candidates/tum_id3_2022/overlap_tumftm.txt.
+dataset: tumftm
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Not established: pack current is not released at all for any of the seven vehicles (see Channel order and indexing). "Pack current not logged in the
+      released telemetry rows" (scripts/facts/data_cards.py SIGN_INFO). The paper's C-rate convention for its own histograms is negative for discharging and
+      positive for charging ("discharging occurs at -0.2 C and charging at 0.1 C", Section 4.2), but that convention cannot be checked against any released
+      current row.
+    status: Not logged
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, Section 4.2 (C-rate sign in the paper's own histograms, not a released channel); fielddata/loaders/tumftm_SCHEMA.md
+      (Sign convention paragraph: "the release has no current or C-rate rows"); fielddata/package_facts.csv (tumftm, data_card_pack_current, no).
+    release_value: 'Not established: pack current is not released at all for any of the seven vehicles (see Channel
+      order and indexing). "Pack current not logged in the released telemetry rows" (scripts/facts/data_cards.py SIGN_INFO).
+      The paper''s C-rate convention for its own histograms is negative for discharging and positive for charging ("discharging
+      occurs at -0.2 C and charging at 0.1 C", Section 4.2), but that convention cannot be checked against any released
+      current row.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No current-sign claim can be supported for tumftm'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s energy figure is stated, not derived from a released
+        current.'
+  - item: Current units
+    value: >-
+      Not applicable: no current column exists in the parquets. value_overview.csv defines 1288-1303 (cell C-rate, temperature spread, DOD, cell-voltage
+      extremes, etc.) but, measured across all seven vehicles, every one of those ids has zero rows; they appear only in the authors' own per-recording
+      histogram JSONs (data/json/), which the loader does not read.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/tumftm_SCHEMA.md ("What the parquets hold": "value_ids 1288 to 1303 ... appear only in the JSON histograms. The release therefore has
+      no pack current, no C-rate"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt ("[value_ids in value_overview.csv with no
+      rows in any vehicle] [1206, 1288, 1289, ..., 1303]").
+    release_value: 'Not applicable: no current column exists in the parquets. value_overview.csv defines 1288-1303 (cell
+      C-rate, temperature spread, DOD, cell-voltage extremes, etc.) but, measured across all seven vehicles, every one
+      of those ids has zero rows; they appear only in the authors'' own per-recording histogram JSONs (data/json/),
+      which the loader does not read.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv''s data_card_pack_current = no is confirmed directly, not merely
+        inherited from the standard-view mapping.'
+  - item: Voltage units
+    value: >-
+      Volts, by value_overview.csv's unit column for value_id 1200 (hv_battery_voltage). Measured raw range across all seven vehicles includes values far
+      outside value_overview.csv's own stated min_val/max_val for this id: several thousand volts in 0 to 25 rows per vehicle (for example CUP1 up to 8,588 V,
+      ID1 up to 8,642.5 V), which the authors do not describe and the loader does not mask by default.
+    status: Conflict
+    source: >-
+      Fielddata/loaders/tumftm_SCHEMA.md ("Values outside the stated ranges"); data/value_overview.csv (value_id 1200, hv_battery_voltage, unit V);
+      scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt (per-vehicle value_min/value_max for value_id 1200, e.g. "CUP1 1200
+      hv_battery_voltage 0.00 8588.00").
+    release_value: 'Volts, by value_overview.csv''s unit column for value_id 1200 (hv_battery_voltage). Measured raw
+      range across all seven vehicles includes values far outside value_overview.csv''s own stated min_val/max_val for
+      this id: several thousand volts in 0 to 25 rows per vehicle (for example CUP1 up to 8,588 V, ID1 up to 8,642.5
+      V), which the authors do not describe and the loader does not mask by default.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage statistic for tumftm should exclude or flag these out-of-range rows'
+      - 'unresolved: none of the current data-card figures mask them (tumftm has no pack_voltage standard mapping
+        at all, see Pack-voltage meaning).'
+  - item: Sampling interval
+    value: >-
+      Each of the 15 populated signals has its own polling interval, from 0.1 to 10 s (paper Section 2.3 and Table 3); rows of different signals are not
+      time-aligned. Measured median spacing per signal, all seven vehicles: vehicle_speed 0.22 s, hv_battery_voltage 0.11 to 0.14 s, ambient_air_temp 10.01 s,
+      hv_soc 5.01 s, ptc1_current/ptc_voltage (ID1 only) 1.04 s, hv_aux_power 1.02 s, motor/inverter temperatures 5.01 s, hv_temp_min/hv_temp_max 10 to 180 s
+      (irregular, varies by vehicle). The data card's single sampling_median_s (0.06 s) is the median time-step of the whole interleaved long-format stream
+      (dominated by the fastest signal, hv_battery_voltage), not any one signal's own interval; its p10 (0.013 s) and p90 (0.172 s) bracket the fastest
+      signals only.
+    status: Agree
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, Section 2.3 and Table 3; data/value_overview.csv (per-signal sampling interval column);
+      scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt ("[value ranges, raw, and median spacing between rows of one signal]",
+      per-vehicle per-signal median_spacing_s); fielddata/package_facts.csv (tumftm, data_card_sampling_interval_s, 0.06).
+    release_value: 'Each of the 15 populated signals has its own polling interval, from 0.1 to 10 s (paper Section 2.3
+      and Table 3); rows of different signals are not time-aligned. Measured median spacing per signal, all seven vehicles:
+      vehicle_speed 0.22 s, hv_battery_voltage 0.11 to 0.14 s, ambient_air_temp 10.01 s, hv_soc 5.01 s, ptc1_current/ptc_voltage
+      (ID1 only) 1.04 s, hv_aux_power 1.02 s, motor/inverter temperatures 5.01 s, hv_temp_min/hv_temp_max 10 to 180
+      s (irregular, varies by vehicle). The data card''s single sampling_median_s (0.06 s) is the median time-step of
+      the whole interleaved long-format stream (dominated by the fastest signal, hv_battery_voltage), not any one signal''s
+      own interval; its p10 (0.013 s) and p90 (0.172 s) bracket the fastest signals only.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any single-number "tumftm sampling interval" claim must specify which of the 15 signals it
+        refers to'
+      - 'unresolved: a rate-of-change figure spanning two different signals needs them resampled first.'
+  - item: Timestamps and time zone
+    value: >-
+      Absolute, naive. No source states the time zone; the authors' database column is `timestamp` without a zone (preprocessing/02_database_schemas/sensor.can.sql,
+      cited by the schema). Measured first/last timestamp per vehicle (2087 rows left out, see Missing-value placeholders) match the paper's stated UDS test
+      periods (Table 2) closely: ID1 2021-02-01 to 2023-06-13, ID2 2021-07-26 to 2023-10-10, CUP1 to CUP5 2022-11-10 to 2023-05-04, with CUP1 to CUP5 running
+      into April/early May 2023 beyond the paper's stated 11/22-03/23 window. The overlap check against tum_id3_2022 (which releases the same vehicle, ID1,
+      over 2021-02-11 to 2021-12-08) finds the clocks already agree at a zero-hour offset (28,185 of 28,185 hv_soc rows and 330,778 of 562,552
+      hv_battery_voltage rows pair within 2 s with zero median difference at offset +0 h, against much poorer agreement at every other whole-hour offset
+      tested, -3 to +3 h), so both releases use the same, unstated clock convention for this vehicle.
+    status: Agree
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, Table 2 (p. ~4, UDS test periods); fielddata/loaders/tumftm_SCHEMA.md ("Timestamps are naive. No source
+      states the time zone"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt ("[per-vehicle bounds, timestamps from 2030 on
+      excluded]"); reports/candidates/tum_id3_2022/overlap_tumftm.txt (offset +0 h pairing results for ID1).
+    release_value: 'Absolute, naive. No source states the time zone; the authors'' database column is `timestamp` without
+      a zone (preprocessing/02_database_schemas/sensor.can.sql, cited by the schema). Measured first/last timestamp
+      per vehicle (2087 rows left out, see Missing-value placeholders) match the paper''s stated UDS test periods (Table
+      2) closely: ID1 2021-02-01 to 2023-06-13, ID2 2021-07-26 to 2023-10-10, CUP1 to CUP5 2022-11-10 to 2023-05-04,
+      with CUP1 to CUP5 running into April/early May 2023 beyond the paper''s stated 11/22-03/23 window. The overlap
+      check against tum_id3_2022 (which releases the same vehicle, ID1, over 2021-02-11 to 2021-12-08) finds the clocks
+      already agree at a zero-hour offset (28,185 of 28,185 hv_soc rows and 330,778 of 562,552 hv_battery_voltage rows
+      pair within 2 s with zero median difference at offset +0 h, against much poorer agreement at every other whole-hour
+      offset tested, -3 to +3 h), so both releases use the same, unstated clock convention for this vehicle.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No calendar date in either tumftm or tum_id3_2022 can be assigned a confirmed UTC offset'
+      - 'unresolved: the zero-offset match only shows the two releases'' clocks agree with each other, not what
+        zone that clock is in.'
+  - item: Channel order and indexing
+    value: >-
+      No cell-voltage channel of any kind is released for any of the seven tumftm vehicles: the two candidate value_ids (1293 cell_voltage_max, 1294
+      cell_voltage_min) have zero rows in every vehicle, measured directly. (tum_id3_2022, the same vehicle as ID1, does release 108 cell-voltage channels,
+      cell_voltage_1 to cell_voltage_108, in its own separate file set; see that candidate's validation file. Those channels are not part of the tumftm
+      parquets and are not double-counted here.)
+    status: Not logged
+    source: >-
+      Fielddata/loaders/tumftm_SCHEMA.md ("The release therefore has no pack current, no C-rate and no cell-voltage channel"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt
+      ("[value_ids in value_overview.csv with no rows in any vehicle] [... 1293, 1294 ...]"); fielddata/package_facts.csv (tumftm, cell_channels_measured,
+      not_in_release; tum_id3_2022, cell_channels_measured, 108).
+    release_value: 'No cell-voltage channel of any kind is released for any of the seven tumftm vehicles: the two candidate
+      value_ids (1293 cell_voltage_max, 1294 cell_voltage_min) have zero rows in every vehicle, measured directly. (tum_id3_2022,
+      the same vehicle as ID1, does release 108 cell-voltage channels, cell_voltage_1 to cell_voltage_108, in its own
+      separate file set; see that candidate''s validation file. Those channels are not part of the tumftm parquets and
+      are not double-counted here.)'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_voltage_level ("none") and data_card_cell_voltage_channels (0.0) for tumftm in fielddata/package_facts.csv'
+      - 'unresolved: the 108 cell-voltage channels belong to tum_id3_2022''s own card, not tumftm''s.'
+  - item: Temperature channels and units
+    value: >-
+      No cell- or pack-level temperature channel of the kind "number of probes" applies: the release carries ambient_air_temp (value_id 15), motor and
+      inverter temperatures (961, 1265, 1269), hv_temp_min/hv_temp_max (1208/1209, pack extremes) and, for ID1 only, interior_temp (43), all degrees Celsius
+      by value_overview.csv's unit column. Measured out-of-range values occur in the pack inlet/outlet temperature ids (1272, 1273; these have rows despite
+      not being in the 15-signal table above the schema lists, because the schema's 15-signal count already includes them): up to 1023.98 C, mostly exactly
+      1023 or 1022, in all seven vehicles (for example CUP1: 819 of 108,803 hv_battery_temp_inlet rows), an unmasked, undocumented sentinel pattern.
+    status: Conflict
+    source: >-
+      Data/value_overview.csv (value_id units); fielddata/loaders/tumftm_SCHEMA.md ("What the parquets hold" 15-signal list; "Values outside the stated
+      ranges"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt (per-vehicle 1272/1273 out-of-range counts and top values, e.g.
+      "CUP1 1272 hv_battery_temp_inlet [-40.0, 200.0]: 819 of 108803 rows; top {1023.0: 374, 1022.0: 282 ...}"); fielddata/package_facts.csv (tumftm,
+      data_card_temperature, none).
+    release_value: 'No cell- or pack-level temperature channel of the kind "number of probes" applies: the release carries
+      ambient_air_temp (value_id 15), motor and inverter temperatures (961, 1265, 1269), hv_temp_min/hv_temp_max (1208/1209,
+      pack extremes) and, for ID1 only, interior_temp (43), all degrees Celsius by value_overview.csv''s unit column.
+      Measured out-of-range values occur in the pack inlet/outlet temperature ids (1272, 1273; these have rows despite
+      not being in the 15-signal table above the schema lists, because the schema''s 15-signal count already includes
+      them): up to 1023.98 C, mostly exactly 1023 or 1022, in all seven vehicles (for example CUP1: 819 of 108,803 hv_battery_temp_inlet
+      rows), an unmasked, undocumented sentinel pattern.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_temperature = "none" in fielddata/package_facts.csv describes the standard-view mapping
+        (which has no renamed temp_NNN/temp_max/temp_min column for tumftm), not the release''s actual temperature
+        signals, which do exist under source names'
+      - 'unresolved: any tumftm pack-temperature statistic must first mask the 1022/1023 sentinel pattern, which
+        is not documented or masked by the loader.'
+  - item: SOC source
+    value: >-
+      hv_soc (value_id 900), "the SOC reported by the battery management system, which keeps margins against the SOC shown to the driver" (paper Section
+      4.2). The paper states no SOC below 4% or above 96% was recorded except in ID1; measured, every vehicle in fact has values above 96% (maxima 96.4 to
+      98.4% for CUP1-CUP5 and ID2, 101.6% for ID1), and ID1 alone reaches 0%. ID1's share above 96% is large (281,767 of 821,873 rows, 34.3%), while the
+      other six vehicles have far fewer such rows (24 to 414).
+    status: Conflict
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, Section 4.2 ("no SOC below 4% or above 96% was recorded except in ID1"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt
+      ("[hv_soc 900: share of rows below 4% and above 96%, raw]", all seven vehicles).
+    release_value: hv_soc (value_id 900), "the SOC reported by the battery management system, which keeps margins against
+      the SOC shown to the driver" (paper Section 4.2). The paper states no SOC below 4% or above 96% was recorded except
+      in ID1; measured, every vehicle in fact has values above 96% (maxima 96.4 to 98.4% for CUP1-CUP5 and ID2, 101.6%
+      for ID1), and ID1 alone reaches 0%. ID1's share above 96% is large (281,767 of 821,873 rows, 34.3%), while the
+      other six vehicles have far fewer such rows (24 to 414).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that tumftm SOC stays within 4-96% outside ID1 should note the measured exceptions
+        (up to 414 rows per vehicle)'
+      - 'unresolved: the paper''s own "except in ID1" qualifier is confirmed but understates how much of ID1''s
+        record (34.3%) sits above 96%.'
+  - item: Pack-voltage meaning
+    value: >-
+      value_id 1200, hv_battery_voltage, "pack voltage" in V (data/value_overview.csv). For ID1 it is the same signal
+      as tum_id3_2022's hv_battery_voltage (identical at matching timestamps), whose median difference from the sum of
+      the 108 cell voltages is 0.05 V, so it is the battery's series voltage as the BMS reports it. CUP1 to CUP5 and
+      ID2 release the same value_id in the same range (1st to 99th percentile 367.0 to 458.5 V over all seven
+      vehicles, raw). The standard view writes value_id 1200 rows to pack_voltage, value_id 900 to soc and 1208 and
+      1209 to temp_min and temp_max, leaving each column empty in rows of other signals. Out-of-range spikes up to
+      8,642.5 V stay unmasked.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/tumftm.json and
+      tum_id3_2022.json; data/value_overview.csv (value_id 1200); scripts/checks/tum_id3_vs_tumftm.py (identity with
+      ID1); fielddata/loaders/tumftm_SCHEMA.md, Standard view.
+    release_value: >-
+      value_id 1200, hv_battery_voltage, "pack voltage" in V (data/value_overview.csv). For ID1 it is the same signal
+      as tum_id3_2022's hv_battery_voltage (identical at matching timestamps), whose median difference from the sum of
+      the 108 cell voltages is 0.05 V, so it is the battery's series voltage as the BMS reports it. CUP1 to CUP5 and
+      ID2 release the same value_id in the same range (1st to 99th percentile 367.0 to 458.5 V over all seven
+      vehicles, raw). The standard view writes value_id 1200 rows to pack_voltage, value_id 900 to soc and 1208 and
+      1209 to temp_min and temp_max, leaving each column empty in rows of other signals. Out-of-range spikes up to
+      8,642.5 V stay unmasked.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage = no for tumftm describes only the blocked standard mapping'
+      - 'unresolved: the release''s own hv_battery_voltage column is real and usable through the raw loader (fielddata.load("tumftm",
+        unit, value_id=1200)), just not under a renamed "pack_voltage" column.'
+  - item: Missing-value placeholders
+    value: >-
+      Two undocumented patterns, neither masked by default. (1) CUP1 carries 812 rows dated 2087-03-07 across ten signals (467 of them hv_battery_voltage),
+      observed in the data and not described by the authors; `clean=True` sets every timestamp in or after 2030 to NaT and keeps the row, and
+      `time_bounds(unit, clean=True)` leaves those timestamps out. (2) 20,863 rows across all seven vehicles sit outside value_overview.csv's own
+      min_val/max_val range for their signal (the 1023/1022 pack-temperature pattern above is the largest contributor, followed by hv_aux_power exactly
+      25,400 W in every vehicle and vehicle_speed above 254 km/h, including 803 rows of exactly 255 in ID1); none of these are masked by the loader or by
+      `clean=True`.
+    status: Conflict
+    source: >-
+      Fielddata/loaders/tumftm_SCHEMA.md ("Clean option"; "Values outside the stated ranges"); scripts/checks/source_audit/tsukuba_tumftm_ppl/check_tumftm_audit_output.txt
+      ("[2087 rows]" table; "[rows outside value_overview.csv min_val..max_val, raw; most frequent offending values]", total 20,863); fielddata/package_facts.csv
+      (tumftm, sentinels_documented, no; span_unit_years note excluding the 2087 rows).
+    release_value: Two undocumented patterns, neither masked by default. (1) CUP1 carries 812 rows dated 2087-03-07
+      across ten signals (467 of them hv_battery_voltage), observed in the data and not described by the authors; `clean=True`
+      sets every timestamp in or after 2030 to NaT and keeps the row, and `time_bounds(unit, clean=True)` leaves those
+      timestamps out. (2) 20,863 rows across all seven vehicles sit outside value_overview.csv's own min_val/max_val
+      range for their signal (the 1023/1022 pack-temperature pattern above is the largest contributor, followed by hv_aux_power
+      exactly 25,400 W in every vehicle and vehicle_speed above 254 km/h, including 803 rows of exactly 255 in ID1);
+      none of these are masked by the loader or by `clean=True`.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (6.745) in fielddata/package_facts.csv already excludes the 812 CUP1 2087-dated
+        rows'
+      - 'unresolved: no other released tumftm aggregate currently masks the 20,863 out-of-range rows.'
+  - item: Chemistry
+    value: >-
+      NMC, stated directly: "seven vehicles, 108s2p NMC pouch cells, 58 kWh net" (paper p. 3, Section 2.2). This applies to all seven vehicles uniformly (the
+      paper does not distinguish CUPRA Born from VW ID.3 chemistry, consistent with both being VW Group MEB-platform vehicles).
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, p. 3, Section 2.2; fielddata/package_facts.csv (tumftm, chemistry, NMC, basis stated).
+    release_value: 'NMC, stated directly: "seven vehicles, 108s2p NMC pouch cells, 58 kWh net" (paper p. 3, Section
+      2.2). This applies to all seven vehicles uniformly (the paper does not distinguish CUPRA Born from VW ID.3 chemistry,
+      consistent with both being VW Group MEB-platform vehicles).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tumftm row ("NMC")'
+      - 'unresolved: tum_id3_2022''s chemistry item (not_in_release there) correctly does not restate this, because
+        tum_id3_2022''s own card counts the vehicle once, under tumftm.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      108s2p, stated directly: "108s2p NMC pouch cells" (paper p. 3, Section 2.2), i.e. 216 physical cells per vehicle (1,512 over seven vehicles). This is
+      confirmed independently by tum_id3_2022's own release for the ID1 vehicle, which exposes exactly 108 cell-voltage channels (the 108 series positions);
+      tumftm's own parquets expose no cell voltage at all (see Channel order and indexing), so this configuration is read from the paper alone for tumftm's
+      card, not measured from tumftm's own data.
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, p. 3, Section 2.2 ("108s2p NMC pouch cells"); fielddata/package_facts.csv (tumftm, cells_liion, 1512, "7
+      vehicles x 216 cells"); fielddata/loaders/tum_id3_2022_SCHEMA.md ("cell_voltage_1 to cell_voltage_108").
+    release_value: '108s2p, stated directly: "108s2p NMC pouch cells" (paper p. 3, Section 2.2), i.e. 216 physical cells
+      per vehicle (1,512 over seven vehicles). This is confirmed independently by tum_id3_2022''s own release for the
+      ID1 vehicle, which exposes exactly 108 cell-voltage channels (the 108 series positions); tumftm''s own parquets
+      expose no cell voltage at all (see Channel order and indexing), so this configuration is read from the paper alone
+      for tumftm''s card, not measured from tumftm''s own data.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tumftm row ("1,512 Li-ion")'
+      - 'unresolved: tum_id3_2022''s own package_facts.csv row already subtracts these 216 cells from any combined
+        total (overlap_cells_liion, docs/DECISIONS.md decision O6) so they are not double-counted.'
+  - item: Nominal pack voltage
+    value: 'Computed: 108 x 3.6 V = 388.8 V for each of the seven vehicles, using stated 108S2P NMC topology. Not a measured or stated nominal voltage.'
+    status: Computed
+    source: doi:10.1016/j.etran.2025.100518, p. 3 Section 2.2; existing Chemistry and Pack configuration items; fielddata/package_facts.csv, tumftm chemistry.
+    release_value: 'Computed: 108 x 3.6 V = 388.8 V for each of the seven vehicles, using stated 108S2P NMC topology. Not a measured or stated nominal voltage.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 58 kWh net per vehicle, stated uniformly for all seven vehicles. Not the 406 kWh seven-vehicle sum.
+    status: Stated
+    source: doi:10.1016/j.etran.2025.100518, p. 3 Section 2.2; fielddata/package_facts.csv, tumftm energy_mwh and seven-vehicle note.
+    release_value: 58 kWh net per vehicle, stated uniformly for all seven vehicles. Not the 406 kWh seven-vehicle sum.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Seven vehicles, CUP1-CUP5 and ID1, ID2, stated and measured exactly (`fielddata.systems("tumftm")` lists seven parquets). One confirmed overlap: ID1 is
+      exactly the vehicle of the separate tum_id3_2022 candidate release (docs/DECISIONS.md decision O6), established by matching 28,185 of 28,185 hv_soc
+      readings and 330,778 of 562,552 hv_battery_voltage readings between the two releases within 2 s at a zero-hour offset, against far fewer, noisier
+      pairings at every other whole-hour offset tested. tum_id3_2022 is counted as 0 new units (its vehicle belongs to tumftm); its 216 cells are already
+      subtracted from any combined cell total (decision O6), and its 108 cell-voltage channels are new signals for that same vehicle, not a new unit.
+    status: Agree
+    source: >-
+      Fielddata/package_facts.csv (tumftm, units_released, 7; tum_id3_2022, units_released, 0, note "Same vehicle as tumftm ID1 ... counted once");
+      docs/DECISIONS.md, decision O6 (full wording); reports/candidates/tum_id3_2022/overlap_tumftm.txt (pairing counts and median differences by offset);
+      scripts/checks/tum_id3_vs_tumftm.py.
+    release_value: 'Seven vehicles, CUP1-CUP5 and ID1, ID2, stated and measured exactly (`fielddata.systems("tumftm")`
+      lists seven parquets). One confirmed overlap: ID1 is exactly the vehicle of the separate tum_id3_2022 candidate
+      release (docs/DECISIONS.md decision O6), established by matching 28,185 of 28,185 hv_soc readings and 330,778
+      of 562,552 hv_battery_voltage readings between the two releases within 2 s at a zero-hour offset, against far
+      fewer, noisier pairings at every other whole-hour offset tested. tum_id3_2022 is counted as 0 new units (its vehicle
+      belongs to tumftm); its 216 cells are already subtracted from any combined cell total (decision O6), and its 108
+      cell-voltage channels are new signals for that same vehicle, not a new unit.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md tumftm unit count (7) and tum_id3_2022''s "1 †" shared-unit
+        marker'
+      - 'unresolved: docs/DECISIONS.md D1 (gross-vs-net unit counting rule) applies here exactly as documented.'
+  - item: Window and snippet structure
+    value: >-
+      No sessions or snippets as separate files: one long-format parquet per vehicle (986,864 to 40,401,700 rows), holding only the 15 value_ids that have
+      rows (of 29 defined). Rows exist only while the vehicle was driven or charged; the authors state no data were recorded while parked, "which is 96.5 to
+      99.5% of the measurement periods" (Section 2.3/4.1), and some recordings are missing from unplugged loggers or logger faults. The CUPRA API data (SOC
+      and odometer only, 07/23 to 04/24) referenced in the paper and README are not in these parquets; the "more than 72,000 km" figure in the README
+      includes 31,627 km from that unreleased API data, against the 40,665 km the UDS campaign (these parquets) actually covers.
+    status: Agree
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, Section 2.3 and Section 4.1 (parked-time exclusion share; CUPRA API data and km figures);
+      fielddata/loaders/tumftm_SCHEMA.md ("Coverage" section); fielddata/package_facts.csv (tumftm, data_card_record_length, "4,943,471 rows median").
+    release_value: 'No sessions or snippets as separate files: one long-format parquet per vehicle (986,864 to 40,401,700
+      rows), holding only the 15 value_ids that have rows (of 29 defined). Rows exist only while the vehicle was driven
+      or charged; the authors state no data were recorded while parked, "which is 96.5 to 99.5% of the measurement periods"
+      (Section 2.3/4.1), and some recordings are missing from unplugged loggers or logger faults. The CUPRA API data
+      (SOC and odometer only, 07/23 to 04/24) referenced in the paper and README are not in these parquets; the "more
+      than 72,000 km" figure in the README includes 31,627 km from that unreleased API data, against the 40,665 km the
+      UDS campaign (these parquets) actually covers.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_record_length in fielddata/package_facts.csv describes only the UDS parquet data,
+        not the unreleased CUPRA API extension mentioned in the paper and README'
+      - 'unresolved: no km or odometer claim beyond 40,665 km is supportable from the release itself.'
+  - item: Label definitions and provenance
+    value: >-
+      One documented event, not a released field: "Company vehicle intentionally discharged until shutdown for experimental purposes", reported in the paper
+      (p. 10) as repeated events for vehicle ID1, with no released event-label column or timestamp marking these discharges in the parquets. docs/descriptor/TABLE3_faults.md
+      lists this as the release's one entry, explicitly "not released as an event label"; fielddata/package_facts.csv already records fault_onset_timestamp
+      = no.
+    status: Stated
+    source: >-
+      https://doi.org/10.1016/j.etran.2025.100518, p. 10; docs/descriptor/TABLE3_faults.md (tumftm row, "Reported in paper; not released as an event label";
+      "a vehicle discharged to shutdown on purpose. An experiment, not a fault."); fielddata/package_facts.csv (tumftm, fault_onset_timestamp, no).
+    release_value: 'One documented event, not a released field: "Company vehicle intentionally discharged until shutdown
+      for experimental purposes", reported in the paper (p. 10) as repeated events for vehicle ID1, with no released
+      event-label column or timestamp marking these discharges in the parquets. docs/descriptor/TABLE3_faults.md lists
+      this as the release''s one entry, explicitly "not released as an event label"; fielddata/package_facts.csv already
+      records fault_onset_timestamp = no.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md''s tumftm row and its "no" fault_onset_timestamp column are
+        both confirmed'
+      - 'unresolved: any row-level identification of these discharge events would need new evidence (for example
+        a low-SOC, zero-speed signature search), not a released label.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: two Volkswagen ID.3 Pro Performance and five CUPRA Born (p. 3). ID1 "is a company car utilized by multiple drivers" (p. 3), and the five CUPRA Born "served as family vehicles" (p. 4).
+    status: Stated
+    source: >-
+      Schreiber et al. (2025), https://doi.org/10.1016/j.etran.2025.100518, pp. 3 and 4.
+    release_value: >-
+      Stated: two Volkswagen ID.3 Pro Performance and five CUPRA Born (p. 3). ID1 "is a company car utilized by multiple drivers" (p. 3), and the five CUPRA Born "served as family vehicles" (p. 4).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: the authors' export query selects the raw UDS rows for the 29 value_ids of value_overview.csv directly ("Raw UDS data", README), with no
+      described cleaning, interpolation or resampling of the parquets themselves; the README's 15 populated value_ids match the raw CAN polling rates
+      verbatim (not resampled to a common grid, unlike ku_leuven_bev). The project's own `clean=True` option (timestamps from 2030 on set to NaT) is this
+      repository's addition, not a publisher alteration.
+    status: Stated
+    source: >-
+      Fielddata/loaders/tumftm_SCHEMA.md ("the README calls uds_data 'Raw UDS data'"; "Clean option"); https://github.com/tumftm/electric-vehicle-uds-dataset
+      (README, preprocessing/03_export/sql/can_export.sql).
+    release_value: 'Stated: the authors'' export query selects the raw UDS rows for the 29 value_ids of value_overview.csv
+      directly ("Raw UDS data", README), with no described cleaning, interpolation or resampling of the parquets themselves;
+      the README''s 15 populated value_ids match the raw CAN polling rates verbatim (not resampled to a common grid,
+      unlike ku_leuven_bev). The project''s own `clean=True` option (timestamps from 2030 on set to NaT) is this repository''s
+      addition, not a publisher alteration.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every tumftm statistic in the data card and docs/descriptor/TABLE2_packages.md is computed
+        on unresampled, per-signal-rate raw rows'
+      - 'unresolved: no claim of a fixed-grid tumftm sampling interval is supportable (see Sampling interval).'

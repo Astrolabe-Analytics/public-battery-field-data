@@ -37,15 +37,16 @@ None. The `is_filler` flags (README: "synthetic or gap-filled values") are retur
 
 ## Standard view
 
-`fielddata.standard("rise_conbat", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `assigned per unit by standard_systems()` by default; call `fielddata.standard_systems("rise_conbat")` for each unit's recorded tier and status.
+`fielddata.standard("rise_conbat", module_id)` joins one module's module-level rows from the exports whose rows carry `module_uuid`: windows 8 to 11 and `BESS/9. 240207-240214` (a `window` column says which). It converts raw loader values without cleaning, resampling, or filling absent measurements; `is_filler` flags stay as `source__voltage_is_filler` and `source__temperature_is_filler` for the caller. `time` is `hour`, which the README gives with a UTC offset. Cell-level and string-level files are not part of this view.
 
-This release is not built into Layer 2. Module identities rotate through telemetry positions across collection windows, so a module-only unit view needs an explicit time-window and position selection before a stable standard mapping is possible.
+Measured: `module_uuid` values occur in these windows for exactly the 29 modules whose installation is current on or after 2023-12-02 (all of them are module-info ids), so `standard_systems` lists those 29 as supported. The other 59 modules have telemetry only in windows 1 to 7. Their rows carry no `module_uuid`, module positions rotate between modules, and windows 1 to 4 have no module voltage (module files hold only the `temperature` metric). Selecting their rows by position and installation dates is not established, so those modules stay blocked with that reason.
 
-Native current sign: not established in the available sources. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
+Native current sign: not applicable. No module current is released; `dc-current` is a string-level metric and is not in this view.
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
 |---|---|---|---|
-| ? | ? | No physical mapping is enabled | The release-specific loader/schema limitations above are not resolved by inference; standard units are explicitly blocked or not telemetry. |
+| `voltage` (module files, windows 8 to 11 and BESS) | `pack_voltage` | unchanged (V) | README: module-level `voltage`, no unit stated. Measured median 43.6 to 44.5 V per window, about 3.7 V per cell for the 12 cells in series, so volts; the module is the unit, [evidence](../../reports/checks/standard_view_evidence/rise_conbat.json) from `scripts/checks/standard_view_evidence.py`. |
+| `temperature` (same files) | `temperature` | unchanged (degC); text values parsed as numbers, an unparsable value is an error | README: `temperature`, "string-typed in sample DB", no unit stated. Measured medians 19.2 to 29.4 per window (29.4 in June 2023), which fit degrees Celsius and rule out kelvin and Fahrenheit for an operating indoor system, [evidence](../../reports/checks/standard_view_evidence/rise_conbat.json) from `scripts/checks/standard_view_evidence.py`. |
 
 Other released fields retain their source names or a `source__` prefix with values unchanged; metadata identifiers retain their documented names. A round trip checks value preservation and does not establish an undocumented sensor meaning.

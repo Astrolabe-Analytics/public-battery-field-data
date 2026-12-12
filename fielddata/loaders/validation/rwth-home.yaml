@@ -1,0 +1,289 @@
+# Validation source for the rwth-home data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: the Nature Energy paper (doi:10.1038/s41560-024-01620-9) and its Supplementary Information (SI Notes
+# 1-6), cited "paper" and "SI"; Zenodo record 10.5281/zenodo.12091223; Metadata_Systems.xlsx and Capacity_Tests.xlsx,
+# released with the data. rwth-home is not part of the Cao fault-detection paper reproduced elsewhere in
+# reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims affected" are the catalog's own descriptor
+# tables (docs/descriptor/TABLE2_packages.md) and the data card text (docs/DATA_CARDS.md). Not to be confused with
+# rwth-android (mobile-phone battery telemetry), a separate release from the same lab.
+# Check outputs: scripts/checks/source_audit/deng_kul_rwth/rh_checks.py and its out_rh/ outputs.
+dataset: rwth-home
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive (I_in_A). Stated directly: "Positive currents correspond to charging, negative
+      currents represent the discharge" (SI Note 4, p. 7; paper Fig. 1e). Measured (raw, March and October 2018, 16
+      systems): mean current at 10:00-13:00 is positive in 31 of 32 system-months and at 20:00-23:00 negative in 30
+      of 32 (exceptions: ID 18 in March, ID 01 evenings in October at +0.06 A).
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, Columns table (I_in_A row); scripts/checks/source_audit/deng_kul_rwth/rh_checks.py
+      output (out_rh/rh_dst.csv, mar_I_mean / oct_I_mean columns).
+    release_value: 'Native: charge positive (I_in_A). Stated directly: "Positive currents correspond to charging, negative
+      currents represent the discharge" (SI Note 4, p. 7; paper Fig. 1e). Measured (raw, March and October 2018, 16
+      systems): mean current at 10:00-13:00 is positive in 31 of 32 system-months and at 20:00-23:00 negative in 30
+      of 32 (exceptions: ID 18 in March, ID 01 evenings in October at +0.06 A).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-home row (no sign-dependent figure).'
+  - item: Current units
+    value: Amperes, column name I_in_A, consistent with the SI's "A" unit suffix convention used across its columns.
+    status: Stated
+    source: fielddata/loaders/rwth_home_SCHEMA.md, Columns table.
+    release_value: Amperes, column name I_in_A, consistent with the SI's "A" unit suffix convention used across its
+      columns.
+    paper_value: unsplit
+    claims: []
+  - item: Voltage units
+    value: Volts, column name V_in_V, "Battery (system-level) voltage".
+    status: Stated
+    source: fielddata/loaders/rwth_home_SCHEMA.md, Columns table.
+    release_value: Volts, column name V_in_V, "Battery (system-level) voltage".
+    paper_value: ''
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: 1 s rows (SI Note 2 gives the timestamp format only, not the rate explicitly, but every monthly CSV is
+      read at 1 s by the loader and this matches package_facts.csv's measured value). Measured: data_card_sampling_interval_s
+      is 1.0 across the two cached units checked; the DST test confirms full 3,600-row hours (60 x 60 one-second
+      rows) on both sides of the March and October 2018 transitions for 14 of 16 systems tested.
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, "Measurement and processing before release" section; rh_checks.py output
+      (out_rh/rh_dst.csv, mar25_rows_h01/h02/h03 = 3,600 for most systems); fielddata/package_facts.csv rwth-home
+      data_card_sampling_interval_s (1.0).
+    release_value: 'Stated: 1 s rows (SI Note 2 gives the timestamp format only, not the rate explicitly, but every
+      monthly CSV is read at 1 s by the loader and this matches package_facts.csv''s measured value). Measured: data_card_sampling_interval_s
+      is 1.0 across the two cached units checked; the DST test confirms full 3,600-row hours (60 x 60 one-second rows)
+      on both sides of the March and October 2018 transitions for 14 of 16 systems tested.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv rwth-home span_unit_years.'
+  - item: Timestamps and time zone
+    value: >-
+      Not stated: SI Note 2 gives only the timestamp format (dd-MMM-yyyy HH:mm:ss), no zone. Measured: the clock does
+      not follow daylight saving time. On 2018-03-25 (spring-forward day), 14 of 16 tested systems log the full
+      3,600 rows in each of hours 01, 02 and 03 (no hour is skipped, as a DST-observing clock would skip 02:00-02:59);
+      on 2018-10-28 (fall-back day) no timestamp is duplicated in any of the 16 systems (`oct28_duplicated_ts` and
+      `oct_month_duplicated_ts` are 0 for every system), as a DST-observing clock would repeat 02:00-02:59. The clock
+      is therefore UTC or a fixed, non-daylight-saving offset, not German civil time (CET/CEST); which one is not
+      established. (System 18 logs no rows in this window at all; system 07 shows interpolated rows h01-h03 on 25
+      March, its own gap, not a DST artefact.)
+    status: Measured
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, "Time zone" paragraph; rh_checks.py output (out_rh/rh_dst.csv, full
+      columns).
+    release_value: 'Not stated: SI Note 2 gives only the timestamp format (dd-MMM-yyyy HH:mm:ss), no zone. Measured:
+      the clock does not follow daylight saving time. On 2018-03-25 (spring-forward day), 14 of 16 tested systems log
+      the full 3,600 rows in each of hours 01, 02 and 03 (no hour is skipped, as a DST-observing clock would skip 02:00-02:59);
+      on 2018-10-28 (fall-back day) no timestamp is duplicated in any of the 16 systems (`oct28_duplicated_ts` and `oct_month_duplicated_ts`
+      are 0 for every system), as a DST-observing clock would repeat 02:00-02:59. The clock is therefore UTC or a fixed,
+      non-daylight-saving offset, not German civil time (CET/CEST); which one is not established. (System 18 logs no
+      rows in this window at all; system 07 shows interpolated rows h01-h03 on 25 March, its own gap, not a DST artefact.)'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rwth-home time-of-day claim (for example comparing charging hours against German local
+        solar time) must not assume the released clock is CET/CEST.'
+  - item: Channel order and indexing
+    value: >-
+      Six columns per system, no cell-level channel: P_in_W, V_in_V, I_in_A, T_Bat_in_C, T_Room_in_C, Interpolated.
+      All 12,036 released cell counts (across 21 systems) come from Metadata_Systems.xlsx, a separate per-system
+      metadata table, not from a per-cell data channel in the monthly CSVs.
+    status: Stated
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, Columns table; fielddata/package_facts.csv rwth-home cell_channels_measured
+      (not_in_release) and cells_liion (12,036, stated from Metadata_Systems.xlsx).
+    release_value: 'Six columns per system, no cell-level channel: P_in_W, V_in_V, I_in_A, T_Bat_in_C, T_Room_in_C,
+      Interpolated. All 12,036 released cell counts (across 21 systems) come from Metadata_Systems.xlsx, a separate
+      per-system metadata table, not from a per-cell data channel in the monthly CSVs.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-home cell column (12,036 Li-ion, sourced from metadata,
+        not telemetry).'
+  - item: Temperature channels and units
+    value: >-
+      Two channels, both degrees Celsius, stated: T_Bat_in_C, a PT100 "attached to the outside of the battery pack or
+      in the HSS housing", explicitly "not the cell but the pack housing temperature" and "not comparable for
+      different manufacturers" (SI Notes 2-3); T_Room_in_C, the installation room's air temperature.
+    status: Stated
+    source: fielddata/loaders/rwth_home_SCHEMA.md, Columns table (SI Notes 2-3 quotes).
+    release_value: 'Two channels, both degrees Celsius, stated: T_Bat_in_C, a PT100 "attached to the outside of the
+      battery pack or in the HSS housing", explicitly "not the cell but the pack housing temperature" and "not comparable
+      for different manufacturers" (SI Notes 2-3); T_Room_in_C, the installation room''s air temperature.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rwth-home figure that treats T_Bat_in_C as a cell temperature or compares it across manufacturers.'
+  - item: SOC source
+    value: No SOC channel is released at all (confirmed; the loader's six released columns do not include one).
+    status: Not logged
+    source: fielddata/loaders/rwth_home.py `load()` (column list); fielddata/package_facts.csv rwth-home data_card_soc (no).
+    release_value: No SOC channel is released at all (confirmed; the loader's six released columns do not include one).
+    paper_value: ''
+    claims: []
+  - item: Pack-voltage meaning
+    value: "V_in_V, \"Battery (system-level) voltage\", stated directly."
+    status: Stated
+    source: fielddata/loaders/rwth_home_SCHEMA.md, Columns table.
+    release_value: V_in_V, "Battery (system-level) voltage", stated directly.
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      Stated mechanism, undocumented thresholds: "invalid values ... outside the regular operation limits, such as a
+      battery voltage of 0 V ... are filtered" by datasheet limits and manual inspection (not published), and "The
+      filtered outliers are changed to 'not a number' (NaN)" (SI Note 2). Gaps of up to 5 minutes are linearly
+      interpolated onto the 1 s grid and flagged by `Interpolated` = 1; longer gaps remain gaps. No sentinel code is
+      documented beyond NaN (package_facts.csv sentinels_documented: no). `clean=True` changes nothing, since the
+      authors already performed this filtering.
+    status: Stated
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, "Measurement and processing before release" section (SI Note 2 quotes);
+      fielddata/package_facts.csv rwth-home sentinels_documented.
+    release_value: 'Stated mechanism, undocumented thresholds: "invalid values ... outside the regular operation limits,
+      such as a battery voltage of 0 V ... are filtered" by datasheet limits and manual inspection (not published),
+      and "The filtered outliers are changed to ''not a number'' (NaN)" (SI Note 2). Gaps of up to 5 minutes are linearly
+      interpolated onto the 1 s grid and flagged by `Interpolated` = 1; longer gaps remain gaps. No sentinel code is
+      documented beyond NaN (package_facts.csv sentinels_documented: no). `clean=True` changes nothing, since the authors
+      already performed this filtering.'
+    paper_value: unsplit
+    claims: []
+  - item: Chemistry
+    value: >-
+      Per system, from Metadata_Systems.xlsx: LFP (8 systems), "LMO" per its own Chemistry column for 6 systems (IDs
+      1-6) but "LMO/NMC" per the same file's Chemistry_detail column and the paper's own text, which calls them "a
+      blend of lithium manganese oxide (LMO) and NMC (simply referred to as 'LMO' in this paper)" (p. 1439) -- a
+      terminology shorthand the paper itself resolves, not a real contradiction; and NMC (7 systems), of which "two
+      ... have a high nickel share" and "are sometimes classified as NCA" (paper p. 1439, SI Note 1).
+    status: Stated
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, "Metadata and events" section; fielddata/package_facts.csv rwth-home chemistry.
+    release_value: 'Per system, from Metadata_Systems.xlsx: LFP (8 systems), "LMO" per its own Chemistry column for
+      6 systems (IDs 1-6) but "LMO/NMC" per the same file''s Chemistry_detail column and the paper''s own text, which
+      calls them "a blend of lithium manganese oxide (LMO) and NMC (simply referred to as ''LMO'' in this paper)" (p.
+      1439) -- a terminology shorthand the paper itself resolves, not a real contradiction; and NMC (7 systems), of
+      which "two ... have a high nickel share" and "are sometimes classified as NCA" (paper p. 1439, SI Note 1).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-home chemistry column (LFP, LMO/NMC, NMC).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Total cell count is stated (12,036 across 21 systems, from Metadata_Systems.xlsx's Cell_number column), but the
+      per-system series x parallel wiring is explicitly not available: "the interconnection scheme is not accessible"
+      (SI Note 1, p. 2), and the metadata were "gathered by the authors from labels, datasheets, interviews and
+      teardowns", with "the obtained values ... not guaranteed to be correct" (SI Note 1).
+    status: Unknown
+    source: fielddata/loaders/rwth_home_SCHEMA.md, "Metadata and events" section (SI Note 1 quotes); fielddata/package_facts.csv rwth-home cells_liion.
+    release_value: 'Total cell count is stated (12,036 across 21 systems, from Metadata_Systems.xlsx''s Cell_number
+      column), but the per-system series x parallel wiring is explicitly not available: "the interconnection scheme
+      is not accessible" (SI Note 1, p. 2), and the metadata were "gathered by the authors from labels, datasheets,
+      interviews and teardowns", with "the obtained values ... not guaranteed to be correct" (SI Note 1).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rwth-home per-system series/parallel claim beyond the total cell count.'
+  - item: Nominal pack voltage
+    value: 'Stated per-system nominal voltages: IDs 1 to 6 146.7 V, 7 and 9 48.1 V, 8 and 10 46.8 V, 11 and 12 50.4 V, 13 51.8 V, 14 to 18 51.2 V, 19 to 21 46 V. These are author-assembled metadata, explicitly not guaranteed by the authors, not measured voltage extrema or chemistry-based calculations.'
+    status: Stated
+    source: doi:10.1038/s41560-024-01620-9, Supplementary Table 1 printed p. 18 (PDF p. 19), all 21 IDs; Supplementary Note 1 printed p. 2 (metadata uncertainty).
+    release_value: 'Stated per-system nominal voltages: IDs 1 to 6 146.7 V, 7 and 9 48.1 V, 8 and 10 46.8 V, 11 and 12 50.4 V, 13 51.8 V, 14 to 18 51.2 V, 19 to 21 46 V. These are author-assembled metadata, explicitly not guaranteed by the authors, not measured voltage extrema or chemistry-based calculations.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Stated nominal Ah / kWh per system: IDs 1 to 6 15 / 2.2 each, 7 and 9 180 / 8.7, 8 and 10 188 / 8.8, 11 172 / 8.6, 12 229 / 11.5, 13 189 / 9.8, 14 and 16 to 18 158 / 8.1, 15 195 / 10.0, 19 and 20 200 / 9.2, 21 300 / 13.8. The SI nominal-energy column is rounded and distinct from its datasheet/warranty usable-energy column. The authors do not guarantee the assembled metadata.'
+    status: Stated
+    source: doi:10.1038/s41560-024-01620-9, Supplementary Table 1 printed p. 18 (PDF p. 19), nominal capacity and energy columns; Supplementary Note 1; fielddata/loaders/rwth_home_SCHEMA.md, Metadata and events.
+    release_value: 'Stated nominal Ah / kWh per system: IDs 1 to 6 15 / 2.2 each, 7 and 9 180 / 8.7, 8 and 10 188 / 8.8, 11 172 / 8.6, 12 229 / 11.5, 13 189 / 9.8, 14 and 16 to 18 158 / 8.1, 15 195 / 10.0, 19 and 20 200 / 9.2, 21 300 / 13.8. The SI nominal-energy column is rounded and distinct from its datasheet/warranty usable-energy column. The authors do not guarantee the assembled metadata.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      21 independent home-storage systems (Data_ID_01.zip to Data_ID_21.zip), no overlap with any other release
+      recorded in docs/DECISIONS.md. Distinct from the separate rwth-android release (mobile-phone battery telemetry
+      from the same lab, a different Zenodo record and a different measurement method, BMS-reported rather than a
+      research logger); the two must not be conflated despite the shared institution.
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md; docs/DECISIONS.md (no rwth-home row in the overlaps table);
+      fielddata/package_facts.csv rwth-home units_released (21) vs. rwth-android units_released (33, a separate package).
+    release_value: 21 independent home-storage systems (Data_ID_01.zip to Data_ID_21.zip), no overlap with any other
+      release recorded in docs/DECISIONS.md. Distinct from the separate rwth-android release (mobile-phone battery telemetry
+      from the same lab, a different Zenodo record and a different measurement method, BMS-reported rather than a research
+      logger); the two must not be conflated despite the shared institution.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-home units column (21).'
+  - item: Window and snippet structure
+    value: >-
+      Monthly CSVs, one file per system per month, not windows or sub-month snippets: the deposit holds 1,269 files
+      matching the name pattern (2015-07 to 2022-12), all correctly matching their archive's own system ID; the paper
+      (p. 1439) and SI Note 2 (p. 3) state "1,270", one more than held, and which file is missing cannot be told from
+      the gap pattern (most systems also lack 2020-10, 2020-11 and 2021-02 to 2021-08, separately explained as
+      transmission outages per SI Note 2). Measurements ended early for three systems (ID 18: owner change, 2020;
+      IDs 14 and 21: defective after the 2021 western-Germany flood, SI Note 1).
+    status: Conflict
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, opening paragraph and "Metadata and events" section; rh_checks.py output
+      (out_rh/rh_summary.txt, "csv members in all archives: 1269 ... non-matching: none"); fielddata/package_facts.csv
+      rwth-home files (22, "1,269 monthly CSVs held vs 1,270 stated").
+    release_value: 'Monthly CSVs, one file per system per month, not windows or sub-month snippets: the deposit holds
+      1,269 files matching the name pattern (2015-07 to 2022-12), all correctly matching their archive''s own system
+      ID; the paper (p. 1439) and SI Note 2 (p. 3) state "1,270", one more than held, and which file is missing cannot
+      be told from the gap pattern (most systems also lack 2020-10, 2020-11 and 2021-02 to 2021-08, separately explained
+      as transmission outages per SI Note 2). Measurements ended early for three systems (ID 18: owner change, 2020;
+      IDs 14 and 21: defective after the 2021 western-Germany flood, SI Note 1).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rwth-home statement that repeats the paper''s "1,270 monthly files" as the held file count.'
+  - item: Label definitions and provenance
+    value: >-
+      No per-row fault, event or capacity-test label is released in the monthly telemetry. A separate file,
+      Capacity_Tests.xlsx, lists the start time and system ID of 60 field capacity tests (SI Notes 2 and 6), but it
+      is not read by the loader by default and is not a per-row field inside the monthly CSVs.
+    status: Not logged
+    source: >-
+      fielddata/loaders/rwth_home_SCHEMA.md, "Metadata and events" section (Capacity_Tests.xlsx paragraph);
+      docs/descriptor/TABLE3_faults.md (no rwth-home row).
+    release_value: No per-row fault, event or capacity-test label is released in the monthly telemetry. A separate file,
+      Capacity_Tests.xlsx, lists the start time and system ID of 60 field capacity tests (SI Notes 2 and 6), but it
+      is not read by the loader by default and is not a per-row field inside the monthly CSVs.
+    paper_value: unsplit
+    claims: []
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: outlier values "outside the regular operation limits" are replaced with NaN before release (datasheet
+      limits and manual inspection, filters not published), and "A linear interpolation was used for gaps of up to 5
+      min" onto the 1 s grid, flagged by the released Interpolated column (SI Note 2). Software updates over time
+      "changed control behaviour, power derating and EOD/EOC voltages" (SI Note 5, p. 8), affecting cross-year
+      capacity comparisons but not a per-row release field. `clean=True` changes nothing (already applied by the
+      authors).
+    status: Stated
+    source: fielddata/loaders/rwth_home_SCHEMA.md, "Measurement and processing before release" and "Metadata and events" sections.
+    release_value: 'Stated: outlier values "outside the regular operation limits" are replaced with NaN before release
+      (datasheet limits and manual inspection, filters not published), and "A linear interpolation was used for gaps
+      of up to 5 min" onto the 1 s grid, flagged by the released Interpolated column (SI Note 2). Software updates over
+      time "changed control behaviour, power derating and EOD/EOC voltages" (SI Note 5, p. 8), affecting cross-year
+      capacity comparisons but not a per-row release field. `clean=True` changes nothing (already applied by the authors).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rwth-home cross-year capacity comparison should note the stated software-driven EOD/EOC
+        drift (SI Note 5).'

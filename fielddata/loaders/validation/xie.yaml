@@ -1,0 +1,248 @@
+# Validation source for the xie data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Xie et al., Cell Reports Physical Science, 2026, 103154. Release: Zenodo 18328701.
+# Check outputs: reports/checks/validation/ (scripts in scripts/checks/validation/). Current sign reuses the saved xie_current_sign check.
+dataset: xie
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      The paper does not state a convention. On saved raw values, rest-to-load evidence supports charge positive in 5 of 271 devices, discharge positive in 0, and leaves 266 indeterminate, so a release-wide sign is not established.
+      Our Xie fault rules use only the size of the current (absolute magnitude), not its sign. There is no sign-dependent branch in those rules, so this uncertainty does not affect them.
+    status: Inferred
+    source: >-
+      reports/checks/xie_current_sign.md and xie_current_sign.csv; fielddata/loaders/xie_SCHEMA.md, Units and sign. No released-data rescan for this validation.
+    release_value: The paper does not state a convention. On saved raw values, rest-to-load evidence supports charge
+      positive in 5 of 271 devices, discharge positive in 0, and leaves 266 indeterminate, so a release-wide sign is
+      not established. Our Xie fault rules use only the size of the current (absolute magnitude), not its sign. There
+      is no sign-dependent branch in those rules, so this uncertainty does not affect them.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Xie charge/discharge state attribution and any wording that treats positive as globally charge
+        positive. Current-sign uncertainty does not affect our magnitude-only Xie rules.'
+  - item: Current units
+    value: >-
+      totalCurrent is treated as amperes by inference from scale. The unit and origin are not stated. Raw values include unexplained magnitudes above 100 A, so the unit remains an assumption.
+    status: Inferred
+    source: >-
+      Paper Table 1 and release readme; fielddata/loaders/xie_SCHEMA.md, Units and sign; reports/source_audit_2026-10-04/xie.md, Sign and ranges.
+    release_value: totalCurrent is treated as amperes by inference from scale. The unit and origin are not stated. Raw
+      values include unexplained magnitudes above 100 A, so the unit remains an assumption.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Xie ampere value, dV/dI estimate or physical load interpretation.'
+  - item: Voltage units
+    value: >-
+      The loader and paper Table 1 treat batCoreVoltage channels as mV and convert to V in the standard view. SI Fig. S9 also uses mV, but SI Fig. S3 prints V for a similar-scale signal, a documented source inconsistency.
+    status: Conflict
+    source: >-
+      Paper Table 1 p. 3; SI Figs. S3 and S9; fielddata/loaders/xie_SCHEMA.md, Standard view and Time series.
+    release_value: The loader and paper Table 1 treat batCoreVoltage channels as mV and convert to V in the standard
+      view. SI Fig. S9 also uses mV, but SI Fig. S3 prints V for a similar-scale signal, a documented source inconsistency.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: All Xie voltage thresholds and mV/V conversion'
+      - 'unresolved: the mV interpretation is retained with the SI-axis conflict stated.'
+  - item: Sampling interval
+    value: >-
+      The paper states selective event uploads every 10 to 30 seconds plus hourly periodic uploads. The saved all-device measurement agrees that the 20,509 intervals are sparse and irregular: 29.7% under 60 s, 41.3% from 60 s to 2 h, and 28.9% over 2 h.
+    status: Agree
+    source: >-
+      Paper p. 3; reports/source_audit_2026-10-04/xie.md, Data check 3; fielddata/package_facts.csv xie data_card_sampling_interval_s.
+    release_value: 'The paper states selective event uploads every 10 to 30 seconds plus hourly periodic uploads. The
+      saved all-device measurement agrees that the 20,509 intervals are sparse and irregular: 29.7% under 60 s, 41.3%
+      from 60 s to 2 h, and 28.9% over 2 h.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Sampling coverage, time resolution, and claims that the rows are event-triggered rather than
+        a continuous fixed-rate record.'
+  - item: Timestamps and time zone
+    value: >-
+      dateTime is interpreted as Unix epoch milliseconds and parsed as UTC. The paper and release do not state the time zone. The saved range aligns with 4 to 10 October 2024 in UTC+8, but that calendar reading is an inference.
+    status: Inferred
+    source: >-
+      fielddata/loaders/xie_SCHEMA.md, Time series; reports/source_audit_2026-10-04/xie.md, Data check 3.
+    release_value: dateTime is interpreted as Unix epoch milliseconds and parsed as UTC. The paper and release do not
+      state the time zone. The saved range aligns with 4 to 10 October 2024 in UTC+8, but that calendar reading is an
+      inference.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: UTC versus China local clock, exact calendar windows and any daily-boundary analysis.'
+  - item: Channel order and indexing
+    value: >-
+      batCoreVoltage1 through batCoreVoltage20 are source-order cell channels. Devices expose 16 to 20 physical positions, while unused reserved columns remain empty or zero-filled. The standard view preserves source order.
+    status: Agree
+    source: >-
+      Paper Table 1; fielddata/loaders/xie.py load(); fielddata/loaders/xie_SCHEMA.md, Time series and Standard view.
+    release_value: batCoreVoltage1 through batCoreVoltage20 are source-order cell channels. Devices expose 16 to 20
+      physical positions, while unused reserved columns remain empty or zero-filled. The standard view preserves source
+      order.
+    paper_value: ''
+    claims:
+      - 'unresolved: Cell identity, position-based findings and comparisons between devices.'
+  - item: Temperature channels and units
+    value: >-
+      Up to five batCoreTemp channels are released and treated as degrees Celsius by inference. The paper, SI and release readme do not state the unit. Saved raw values run from 0 to 57.
+    status: Inferred
+    source: >-
+      fielddata/loaders/xie_SCHEMA.md, Units and sign; reports/source_audit_2026-10-04/xie.md, Data check 4.
+    release_value: Up to five batCoreTemp channels are released and treated as degrees Celsius by inference. The paper,
+      SI and release readme do not state the unit. Saved raw values run from 0 to 57.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any temperature magnitude or threshold statement for Xie.'
+  - item: SOC source
+    value: >-
+      No SOC channel is released. High SOC and low SOC are label classes for pack-relative SOC imbalance, not logged SOC measurements.
+    status: Measured
+    source: >-
+      fielddata/loaders/xie_SCHEMA.md, Standard view and Labels; paper pp. 1 and 11 to 12.
+    release_value: No SOC channel is released. High SOC and low SOC are label classes for pack-relative SOC imbalance,
+      not logged SOC measurements.
+    paper_value: ''
+    claims:
+      - 'unresolved: SOC endpoints and any direct use of Xie BMS SOC. The high/low-SOC labels remain author labels.'
+  - item: Pack-voltage meaning
+    value: >-
+      No independent pack-voltage channel is released. Summing or averaging cell voltages is not a separately measured pack voltage.
+    status: Measured
+    source: >-
+      fielddata/loaders/xie_SCHEMA.md, Standard view and Units and sign; reports/checks/xie_current_sign.md.
+    release_value: No independent pack-voltage channel is released. Summing or averaging cell voltages is not a separately
+      measured pack voltage.
+    paper_value: ''
+    claims:
+      - 'unresolved: Pack-voltage thresholds, power and sign checks that would need independent pack voltage.'
+  - item: Missing-value placeholders
+    value: >-
+      Empty reserved slots are released as missing values in 35 devices, four zero-filled unused columns occur in 11 devices, and one device has 3,428 rows with every cell zero. No sentinel convention is stated. Clean mode masks exact-zero cell values one at a time.
+    status: Inferred
+    source: >-
+      fielddata/loaders/xie_SCHEMA.md, Zeros; reports/source_audit_2026-10-04/xie.md; fielddata/package_facts.csv sentinels_documented.
+    release_value: Empty reserved slots are released as missing values in 35 devices, four zero-filled unused columns
+      occur in 11 devices, and one device has 3,428 rows with every cell zero. No sentinel convention is stated. Clean
+      mode masks exact-zero cell values one at a time.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Cell-count and spread statistics must state raw versus cleaned basis. Zeros are not counted
+        as physical voltages after cleaning.'
+  - item: Chemistry
+    value: >-
+      LFP.
+    status: Stated
+    source: >-
+      Paper Methods; fielddata/package_facts.csv, xie chemistry.
+    release_value: LFP.
+    paper_value: ''
+    claims:
+      - 'unresolved: LFP application grouping and voltage-plateau interpretation.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      The paper states 16 to 20 cells in series. The released files expose 5,241 positive channels, while the paper and released cell table use 5,234 distinct cells after the authors' feature rule. Seven extra channels in one device are constant-voltage columns. Parallel count is not stated.
+    status: Conflict
+    source: >-
+      Paper Table 1 p. 3; fielddata/loaders/xie_SCHEMA.md, Cell count; reports/source_audit_2026-10-04/xie.md, Data check 5; fielddata/package_facts.csv xie cells_liion.
+    release_value: The paper states 16 to 20 cells in series. The released files expose 5,241 positive channels, while
+      the paper and released cell table use 5,234 distinct cells after the authors' feature rule. Seven extra channels
+      in one device are constant-voltage columns. Parallel count is not stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Cell totals, series-position counts and the wording "physical cells" versus "released cell-voltage
+        channels".'
+  - item: Nominal pack voltage
+    value: 'Computed: 16 to 20 x 3.2 V = 51.2 to 64.0 V for the stated LFP series-count range. The exact count is
+      not assigned to each device. Parallel count is not stated.'
+    status: Computed
+    source: https://doi.org/10.1016/j.xcrp.2026.103154, Table 1 (16 to 20 cells in series), Methods (LFP), Case 1
+      and Figure 5D (17.58 Ah recalled normal-cell mean); Supplementary Note S1 and Algorithm 1 (laboratory capacity
+      test); https://zenodo.org/records/18328701, Dataset Description. No nominal pack Ah/kWh or cell model is specified.
+    release_value: 'Computed: 16 to 20 x 3.2 V = 51.2 to 64.0 V for the stated LFP series-count range. The exact count
+      is not assigned to each device. Parallel count is not stated.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. The recalled normal-cell mean of 17.58 Ah is a laboratory case-study result, not a nominal
+      pack rating for the fleet.
+    status: Unknown
+    source: https://doi.org/10.1016/j.xcrp.2026.103154, Table 1 (16 to 20 cells in series), Methods (LFP), Case 1
+      and Figure 5D (17.58 Ah recalled normal-cell mean); Supplementary Note S1 and Algorithm 1 (laboratory capacity
+      test); https://zenodo.org/records/18328701, Dataset Description. No nominal pack Ah/kWh or cell model is specified.
+    release_value: Not stated. The recalled normal-cell mean of 17.58 Ah is a laboratory case-study result, not a
+      nominal pack rating for the fleet.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One released file is one swappable battery-pack device, giving 271 distinct packs. The device-label table has 291 rows because 18 devices carry two or three fault classes. Cross-release overlap was not tested.
+    status: Measured
+    source: >-
+      Paper p. 2 and Table 1; fielddata/loaders/xie_SCHEMA.md, Archive and Labels; reports/source_audit_2026-10-04/xie.md, Data check 2.
+    release_value: One released file is one swappable battery-pack device, giving 271 distinct packs. The device-label
+      table has 291 rows because 18 devices carry two or three fault classes. Cross-release overlap was not tested.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Xie unit count (271), multi-class record count and any pack-level prevalence statement. No
+        cross-release identity claim is supported.'
+  - item: Window and snippet structure
+    value: >-
+      Each device has one sparse time-series file, 10 to 5,543 rows, with 20,780 rows total and a median of 29 rows. Rows are selective cloud uploads, not bounded diagnostic windows or complete cycles.
+    status: Measured
+    source: >-
+      Paper p. 3; fielddata/loaders/xie_SCHEMA.md, Sampling; reports/source_audit_2026-10-04/xie.md, Data check 3.
+    release_value: Each device has one sparse time-series file, 10 to 5,543 rows, with 20,780 rows total and a median
+      of 29 rows. Rows are selective cloud uploads, not bounded diagnostic windows or complete cycles.
+    paper_value: ''
+    claims:
+      - 'unresolved: Observation counts, record length, time span and any claim that a device log is continuous.'
+  - item: Label definitions and provenance
+    value: >-
+      Authors' code maps 1 to micro-short circuit, 2 low capacity, 3 high SOC, 4 low SOC and 5 normal. The released CSV is a different label version from the paper's Table 1 counts: the paper reports 26/31/34/18 faulty cells, while the released distinct-cell table holds 24/28/35/29 for codes 1/2/3/4 and 14 cells with two codes.
+      The held author spreadsheet used an earlier or different version with 83 devices and nine multi-class devices; the released device CSV has 18 multi-class devices. Labels are engineering judgment or lab testing on a fault-enriched pilot subset. Do not substitute paper counts for released CSV counts.
+    status: Conflict
+    source: >-
+      Paper p. 3 Table 1; authors' dataProcess.ipynb and dataReorganization.ipynb; held DataLabel.xlsx audit; fielddata/loaders/xie_SCHEMA.md, Labels; reports/source_audit_2026-10-04/xie.md, Finding 1 and Data check 1.
+    release_value: 'Authors'' code maps 1 to micro-short circuit, 2 low capacity, 3 high SOC, 4 low SOC and 5 normal.
+      The released CSV is a different label version from the paper''s Table 1 counts: the paper reports 26/31/34/18
+      faulty cells, while the released distinct-cell table holds 24/28/35/29 for codes 1/2/3/4 and 14 cells with two
+      codes. The held author spreadsheet used an earlier or different version with 83 devices and nine multi-class devices;
+      the released device CSV has 18 multi-class devices. Labels are engineering judgment or lab testing on a fault-enriched
+      pilot subset. Do not substitute paper counts for released CSV counts.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Xie label agreement, per-class counts, fault prevalence, double-label handling and every paper
+        comparison that uses Xie labels.'
+  - item: Labels
+    value: >-
+      Code to meaning: 1 MSC (micro-short circuit), 2 LowCapacity, 3 HighSOC, 4 LowSOC, 5 normal (authors' dataProcess.ipynb, "Abnormal Conditions"). Unit: per cell (predefinedDataset/processedData/predefined_device_cell_level.csv). Basis (Stated, paper p. 3): the pilot set "is labeled based on engineering expertise or on laboratory testing of recalled battery packs".
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, xie rows; paper p. 3 (Data description); fielddata/loaders/xie_SCHEMA.md, Labels; reports/source_audit_2026-10-04/xie.md, Finding 1.
+    release_value: >-
+      Code to meaning: 1 MSC (micro-short circuit), 2 LowCapacity, 3 HighSOC, 4 LowSOC, 5 normal (authors' dataProcess.ipynb, "Abnormal Conditions"). Unit: per cell (predefinedDataset/processedData/predefined_device_cell_level.csv).
+    paper_value: >-
+      Basis (Stated, paper p. 3): the pilot set "is labeled based on engineering expertise or on laboratory testing of recalled battery packs".
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper says the data come from "the cloud platform of a commercial battery-swapping service provider" monitoring "millions of battery packs" (p. 3). It does not state which vehicles use the packs.
+    status: Unknown
+    source: >-
+      Xie et al. (2026), https://doi.org/10.1016/j.xcrp.2026.103154, p. 3.
+    release_value: >-
+      Not stated. The paper says the data come from "the cloud platform of a commercial battery-swapping service provider" monitoring "millions of battery packs" (p. 3). It does not state which vehicles use the packs.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The record readme names timestamp and voltage files and different table names, while the archive also carries totalCurrent, temperature and processed feature tables. The archive retains zero-filled reserved slots and extreme currents, and the loader preserves them unless clean=True masks exact-zero cell values. The release label files do not match the paper's table-version counts.
+    status: Conflict
+    source: >-
+      Release readme and archive members; fielddata/loaders/xie_SCHEMA.md, Archive, Zeros and Units and sign; reports/source_audit_2026-10-04/xie.md, Findings 4 to 9.
+    release_value: The record readme names timestamp and voltage files and different table names, while the archive
+      also carries totalCurrent, temperature and processed feature tables. The archive retains zero-filled reserved
+      slots and extreme currents, and the loader preserves them unless clean=True masks exact-zero cell values. The
+      release label files do not match the paper's table-version counts.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Release completeness, provenance of processed features, clean versus raw statistics and interpretation
+        of fields not documented in the record readme.'

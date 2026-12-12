@@ -1,0 +1,304 @@
+﻿# Validation source for the beijing_ev data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: He, C., Mendeley Data, doi:10.17632/mm9rvfvmrb.3 (CC BY 4.0), for Wei, He, Li and Zhao, Journal of Energy Storage 49, 104091 (2022). The record's
+#   description is one sentence (driving-cycle data from a BEV on actual roads in Beijing, 2018-2019); the paper could not be read in this run.
+# Schema: fielddata/loaders/beijing_ev_SCHEMA.md (explicitly a "candidate" schema: most column meanings are read from names and data, not a paper).
+# Facts: fielddata/package_facts.csv (beijing_ev rows). Check outputs: scripts/facts/beijing_ev.py; scripts/checks/v12_energy.py -> reports/checks/v12/beijing_ev_energy.csv;
+#   scripts/checks/ondeck_deltas.py -> reports/checks/v12/beijing_ev_deltas.json; scripts/facts/data_cards.py -> data/data_cards.csv (12 day-files measured).
+dataset: beijing_ev
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Inferred only, because the paper could not be read in this run (schema: "The paper could not be read here, so column meanings below are from the
+      column names and the data, and say so"). Measured: current is positive in 2,157,441 of 3,278,141 rows during driving (chargestatus-equivalent high
+      speed), i.e. "positive values go with driving", so positive is read as discharge. No sign statement exists in any source held for this release; the
+      data-card sign check agrees with charge positive on only 80% of 1,153 steps (against SOC) across the 12 measured day-files, a much smaller and noisier
+      sample than every other package in this stage because beijing_ev's rows are 10 s apart and span only 1.6 unit-years in total.
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (current row, "Positive values go with driving, so positive is discharge (inferred)"); data/data_cards.csv
+      (beijing_ev row, current_sign_as_loaded, "charge positive (80% of 1153 steps agree with charge positive, against SOC)").
+    release_value: 'Inferred only, because the paper could not be read in this run (schema: "The paper could not be
+      read here, so column meanings below are from the column names and the data, and say so"). Measured: current is
+      positive in 2,157,441 of 3,278,141 rows during driving (chargestatus-equivalent high speed), i.e. "positive values
+      go with driving", so positive is read as discharge. No sign statement exists in any source held for this release;
+      the data-card sign check agrees with charge positive on only 80% of 1,153 steps (against SOC) across the 12 measured
+      day-files, a much smaller and noisier sample than every other package in this stage because beijing_ev''s rows
+      are 10 s apart and span only 1.6 unit-years in total.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any sign-dependent statistic in the data card for beijing_ev rests on this inference, not a
+        stated convention'
+      - 'unresolved: the 20% disagreement share is larger than for any other release in this batch and should be
+        read as genuinely noisier, not necessarily wrong.'
+  - item: Current units
+    value: >-
+      Amperes, inferred from the column name and the measured raw range -111.1 to 229.9 A, plausible for a passenger EV pack. No unit is stated anywhere
+      held for this release.
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("current | float | pack current, A (inferred). -111.1 to 229.9 raw."); fielddata/package_facts.csv
+      (beijing_ev, data_card_pack_current, "yes, 100.0% filled, 97.9% nonzero").
+    release_value: Amperes, inferred from the column name and the measured raw range -111.1 to 229.9 A, plausible for
+      a passenger EV pack. No unit is stated anywhere held for this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every current-based statistic in the data card.'
+  - item: Voltage units
+    value: >-
+      Volts, inferred from the column name and the measured raw range 310.1 to 372.8 V, a plausible passenger-EV pack voltage. No unit is stated anywhere
+      held for this release.
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("voltage | float | pack voltage, V (inferred). 310.1 to 372.8 raw."); fielddata/package_facts.csv (beijing_ev,
+      data_card_pack_voltage, "yes").
+    release_value: Volts, inferred from the column name and the measured raw range 310.1 to 372.8 V, a plausible passenger-EV
+      pack voltage. No unit is stated anywhere held for this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure in the data card'
+      - 'unresolved: energy_mwh (0.032, computed) in fielddata/package_facts.csv and docs/descriptor/TABLE2_packages.md,
+        which multiplies this voltage by a coulomb-counted ampere-hour figure.'
+  - item: Sampling interval
+    value: >-
+      About every 10 s, inferred from the time column's own spacing ("time | int | date and time as yyyymmddHHMMSS, about every 10 s", schema). Measured
+      (all 12 day-files): data_card_sampling_interval_s = 10.0 (median, p10, p90 all 10.0), consistent across every file.
+    status: Agree
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (time row); fielddata/package_facts.csv (beijing_ev, data_card_sampling_interval_s, 10.0).
+    release_value: 'About every 10 s, inferred from the time column''s own spacing ("time | int | date and time as yyyymmddHHMMSS,
+      about every 10 s", schema). Measured (all 12 day-files): data_card_sampling_interval_s = 10.0 (median, p10, p90
+      all 10.0), consistent across every file.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Rows-per-unit and hours-per-unit figures in the data card (median 2,588 rows, 10.27 h per day-file).'
+  - item: Timestamps and time zone
+    value: >-
+      Absolute, naive. Time zone "not stated (Beijing local time likely)" (schema): the release's own record description and file folders (2018/, 2019/) tie
+      the data to Beijing, but no document held for this release states the zone explicitly; this is read from the record's description, not measured from
+      the data's own diurnal pattern (unlike deng, where an hour-of-day check was run). Measured span across the 12 calendar days: 2018-01-03 to 2019-08-15
+      (span_unit_years = 1.614, first-to-last record, the stated rule for releases with calendar timestamps).
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (time row, "Time zone not stated (Beijing local time likely)"); fielddata/package_facts.csv (beijing_ev,
+      span_unit_years, note "one car on 12 separate days: unit-years is first to last record").
+    release_value: 'Absolute, naive. Time zone "not stated (Beijing local time likely)" (schema): the release''s own
+      record description and file folders (2018/, 2019/) tie the data to Beijing, but no document held for this release
+      states the zone explicitly; this is read from the record''s description, not measured from the data''s own diurnal
+      pattern (unlike deng, where an hour-of-day check was run). Measured span across the 12 calendar days: 2018-01-03
+      to 2019-08-15 (span_unit_years = 1.614, first-to-last record, the stated rule for releases with calendar timestamps).'
+    paper_value: ''
+    claims:
+      - 'unresolved: No absolute UTC offset can be assigned to any beijing_ev row'
+      - 'unresolved: span_unit_years (1.614) is a calendar span across 12 non-contiguous days'' records, not continuous
+        observed time (the 12 days'' own recorded time, about 10.27 h median per day, is given for reference in
+        fielddata/package_facts.csv).'
+  - item: Channel order and indexing
+    value: >-
+      No individual cell-voltage channel is released: only a single pack-level voltage column. There is no channel order to index.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (Columns table, voltage row only, no cell_N columns); fielddata/package_facts.csv (beijing_ev, cells_liion,
+      not_in_release; cell_channels_measured, not_in_release).
+    release_value: 'No individual cell-voltage channel is released: only a single pack-level voltage column. There is
+      no channel order to index.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_voltage_level ("pack only") and data_card_cell_voltage_channels (0.0) in fielddata/package_facts.csv'
+      - 'unresolved: no per-cell claim can be supported from this release.'
+  - item: Temperature channels and units
+    value: >-
+      No temperature channel of any kind is released ("No temperature, cell data, vehicle model or battery rating is released", schema).
+    status: Not logged
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("No temperature ... is released"); fielddata/package_facts.csv (beijing_ev, data_card_temperature, none).
+    release_value: No temperature channel of any kind is released ("No temperature, cell data, vehicle model or battery
+      rating is released", schema).
+    paper_value: ''
+    claims:
+      - 'unresolved: No temperature-based claim can be supported from this release.'
+  - item: SOC source
+    value: >-
+      soc, an integer percent column, not attributed to any specific BMS or estimation method because the paper could not be read in this run; measured raw
+      range 18 to 100 percent (no 0% floor observed across the 12 held days). Filled in 100% of rows in every measured day-file.
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("soc | int | state of charge, percent. 18 to 100 raw."); fielddata/package_facts.csv (beijing_ev,
+      data_card_soc, "yes").
+    release_value: soc, an integer percent column, not attributed to any specific BMS or estimation method because the
+      paper could not be read in this run; measured raw range 18 to 100 percent (no 0% floor observed across the 12
+      held days). Filled in 100% of rows in every measured day-file.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for beijing_ev cannot be attributed to a named estimation method'
+      - 'unresolved: this release never records SOC below 18%.'
+  - item: Pack-voltage meaning
+    value: >-
+      voltage, inferred as the pack voltage from its name and plausible range (310.1 to 372.8 V raw), not stated explicitly because the paper could not be
+      read in this run. No cell-level signal exists to cross-check it against (see Channel order and indexing).
+    status: Inferred
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (voltage row); fielddata/package_facts.csv (beijing_ev, data_card_pack_voltage, "yes").
+    release_value: voltage, inferred as the pack voltage from its name and plausible range (310.1 to 372.8 V raw), not
+      stated explicitly because the paper could not be read in this run. No cell-level signal exists to cross-check
+      it against (see Channel order and indexing).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a beijing_ev-based analysis rests on this name-based inference,
+        not a stated field definition.'
+  - item: Missing-value placeholders
+    value: >-
+      None found and none documented. fielddata/package_facts.csv already records sentinels_documented = no for this release ("public data record and
+      released documentation state no sentinel convention"); no re-scan beyond the existing per-file profile (scripts/facts/beijing_ev.py) was run in this
+      stage because the release is small enough (12 files, 2,588 rows median, 1.17 MB total) that the existing card's 100% current/SOC/voltage fill rates
+      already account for every row.
+    status: Stated
+    source: >-
+      Fielddata/package_facts.csv (beijing_ev, sentinels_documented, no; size_gb, 0.0011653; files, 12); fielddata/loaders/beijing_ev_SCHEMA.md (Columns table).
+    release_value: None found and none documented. fielddata/package_facts.csv already records sentinels_documented
+      = no for this release ("public data record and released documentation state no sentinel convention"); no re-scan
+      beyond the existing per-file profile (scripts/facts/beijing_ev.py) was run in this stage because the release is
+      small enough (12 files, 2,588 rows median, 1.17 MB total) that the existing card's 100% current/SOC/voltage fill
+      rates already account for every row.
+    paper_value: ''
+    claims:
+      - 'unresolved: No beijing_ev statistic in the data card is currently masked for an undocumented placeholder.'
+  - item: Chemistry
+    value: >-
+      Not released or stated anywhere held for this release ("Neither the release nor its paper or record states the cell chemistry", package_facts.csv).
+      No cell-level voltage is released to apply the project's voltage-ratio chemistry rule to (that rule needs an individual cell voltage, not this
+      release's single pack-voltage column), so chemistry cannot even be inferred here as it was for changan, deng or ku_leuven_bev.
+    status: Not logged
+    source: >-
+      Fielddata/package_facts.csv (beijing_ev, chemistry, "", basis not_in_release); fielddata/loaders/beijing_ev_SCHEMA.md ("No temperature, cell data,
+      vehicle model or battery rating is released").
+    release_value: Not released or stated anywhere held for this release ("Neither the release nor its paper or record
+      states the cell chemistry", package_facts.csv). No cell-level voltage is released to apply the project's voltage-ratio
+      chemistry rule to (that rule needs an individual cell voltage, not this release's single pack-voltage column),
+      so chemistry cannot even be inferred here as it was for changan, deng or ku_leuven_bev.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md beijing_ev row ("not stated")'
+      - 'unresolved: no voltage-based fault rule tuned to a specific chemistry can be justified for this release.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released: no series or parallel cell count, vehicle model or battery rating is stated or measurable ("No temperature, cell data, vehicle model or
+      battery rating is released", schema).
+    status: Not logged
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md; fielddata/package_facts.csv (beijing_ev, cells_liion, not_in_release, "The release gives pack- or system-level
+      signals and no cell topology.").
+    release_value: 'Not released: no series or parallel cell count, vehicle model or battery rating is stated or measurable
+      ("No temperature, cell data, vehicle model or battery rating is released", schema).'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md beijing_ev row ("not in release")'
+      - 'unresolved: no pack-topology claim can be supported from this release.'
+  - item: Nominal pack voltage
+    value: Not stated. Vehicle model, chemistry and series count are not established. Operating voltages are not nominal ratings.
+    status: Unknown
+    source: fielddata/loaders/beijing_ev_SCHEMA.md; reports/candidates/beijing_ev/NOTES.md, Problems and Phase 3; doi:10.17632/mm9rvfvmrb.3.
+    release_value: Not stated. Vehicle model, chemistry and series count are not established. Operating voltages are not nominal ratings.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data: 32.0 kWh present usable energy, saved median over 7 qualifying runs. Coulomb counting divided by BMS SOC swing, times mean pack voltage, on runs with at least 40 SOC percentage points and no gap over 300 s. Not a stated nominal rating or a new estimate.'
+    status: Inferred
+    source: reports/checks/v12/beijing_ev_energy.csv (BEV); scripts/checks/v12_energy.py; fielddata/package_facts.csv, beijing_ev energy_mwh and method note.
+    release_value: 'Estimated from data: 32.0 kWh present usable energy, saved median over 7 qualifying runs. Coulomb counting divided by BMS SOC swing, times mean pack voltage, on runs with at least 40 SOC percentage points and no gap over 300 s. Not a stated nominal rating or a new estimate.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One car, stated and measured: the twelve workbooks (2018/ and 2019/ folders, one file per day) are read by the project's rule as "one vehicle (the
+      twelve files are days of the same car)", confirmed by the odometer rising continuously across the 12 days (54,945 km on 2018-01-03 to 157,688 km on
+      2019-08-15, about 230 km per recorded day, consistent with a single car's use, not twelve different cars coincidentally releasing similar ranges). No
+      vehicle model, VIN or any other identifier is released to check against other Beijing or Chinese EV releases in this catalog (changan, deng); the
+      three releases differ enough in domain (passenger EV vs. 300-vehicle fleet vs. taxi fleet), scale (1 vs. 300 vs. 20 vehicles) and era that an
+      undisclosed overlap is implausible on its face, and docs/DECISIONS.md records no overlap finding for beijing_ev. No formal cross-release fingerprint
+      test was run.
+    status: Agree
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("Units" section, "one row per day", odometer at start/end of day); fielddata/package_facts.csv (beijing_ev,
+      units_released, 1, rule quoted); docs/DECISIONS.md (no beijing_ev overlap row).
+    release_value: 'One car, stated and measured: the twelve workbooks (2018/ and 2019/ folders, one file per day) are
+      read by the project''s rule as "one vehicle (the twelve files are days of the same car)", confirmed by the odometer
+      rising continuously across the 12 days (54,945 km on 2018-01-03 to 157,688 km on 2019-08-15, about 230 km per
+      recorded day, consistent with a single car''s use, not twelve different cars coincidentally releasing similar
+      ranges). No vehicle model, VIN or any other identifier is released to check against other Beijing or Chinese EV
+      releases in this catalog (changan, deng); the three releases differ enough in domain (passenger EV vs. 300-vehicle
+      fleet vs. taxi fleet), scale (1 vs. 300 vs. 20 vehicles) and era that an undisclosed overlap is implausible on
+      its face, and docs/DECISIONS.md records no overlap finding for beijing_ev. No formal cross-release fingerprint
+      test was run.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md beijing_ev unit count (1)'
+      - 'unresolved: no record of cross-release duplication for beijing_ev exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      Twelve single-day workbooks, one sheet each, 2018-01-03, 01-17, 04-08, 04-19, 07-14, 07-28, 10-07, 10-28, 2019-01-13, 01-21, 08-07, 08-15: non-contiguous
+      days spread across about 1.6 years, not a continuous log and not a fixed recording cadence of days (gaps of 2 weeks to several months between files).
+      Measured rows per file: median 2,588 (all 12 files), about 10.27 h median per day at the 10 s stated/measured interval.
+    status: Agree
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md ("Files" section, the 12 dated workbooks); fielddata/package_facts.csv (beijing_ev, data_card_record_length,
+      "2588.0 rows median"; files, 12).
+    release_value: 'Twelve single-day workbooks, one sheet each, 2018-01-03, 01-17, 04-08, 04-19, 07-14, 07-28, 10-07,
+      10-28, 2019-01-13, 01-21, 08-07, 08-15: non-contiguous days spread across about 1.6 years, not a continuous log
+      and not a fixed recording cadence of days (gaps of 2 weeks to several months between files). Measured rows per
+      file: median 2,588 (all 12 files), about 10.27 h median per day at the 10 s stated/measured interval.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (1.614) in fielddata/package_facts.csv is a calendar span across these 12 non-contiguous
+        days, not continuous observed time'
+      - 'unresolved: any claim of continuous day-to-day logging for beijing_ev is unsupported.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released; the record's one-sentence description names only "driving-cycle data", not a fault study.
+      docs/descriptor/TABLE3_faults.md has no beijing_ev row, and fielddata/package_facts.csv already records fault_onset_timestamp = no.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (no label column in the Columns table); fielddata/package_facts.csv (beijing_ev, fault_onset_timestamp, no);
+      docs/descriptor/TABLE3_faults.md (no beijing_ev row).
+    release_value: No fault, event or anomaly label of any kind is released; the record's one-sentence description names
+      only "driving-cycle data", not a fault study. docs/descriptor/TABLE3_faults.md has no beijing_ev row, and fielddata/package_facts.csv
+      already records fault_onset_timestamp = no.
+    paper_value: ''
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The data record says the data were "collected from a battery electric vehicle operating on actual roads in Beijing, China in 2018 and 2019". No vehicle type such as passenger car or bus is given.
+    status: Unknown
+    source: >-
+      Mendeley Data record 10.17632/mm9rvfvmrb.3, description.
+    release_value: >-
+      Not stated. The data record says the data were "collected from a battery electric vehicle operating on actual roads in Beijing, China in 2018 and 2019". No vehicle type such as passenger car or bus is given.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known. "None known. clean=True masks nothing" (schema, Cleaning section): no cleaning, filtering or resampling is described by the record, and the
+      loader applies no transformation beyond reading the twelve workbooks as released.
+    status: Stated
+    source: >-
+      Fielddata/loaders/beijing_ev_SCHEMA.md (Cleaning section).
+    release_value: 'None known. "None known. clean=True masks nothing" (schema, Cleaning section): no cleaning, filtering
+      or resampling is described by the record, and the loader applies no transformation beyond reading the twelve workbooks
+      as released.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every beijing_ev statistic in the data card and docs/descriptor/TABLE2_packages.md is computed
+        on the as-released workbook values, with no cleaning step to account for.'

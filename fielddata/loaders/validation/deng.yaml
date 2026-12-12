@@ -1,0 +1,364 @@
+﻿# Validation source for the deng data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: data record https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles (README), for the "on-road EV charging data" paper
+#   (p. 2 and p. 11, Data availability); 20 pack archives, #1.rar to #20.rar.
+# Schema: fielddata/loaders/deng_SCHEMA.md. Facts: fielddata/package_facts.csv (deng rows).
+# Check outputs: scripts/checks/source_audit/deng_kul_rwth/deng_checks.py -> out_deng/deng_packs.csv, deng_hours.csv, deng_monthly.csv, deng_summary.txt
+#   (2026-10-04, all 20 held archives read in full through the loader).
+dataset: deng
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge negative. The paper's capacity equation states "I is the battery current with negative value for charging process" (p. 3). Measured
+      on all 20 packs, 16,100,728 rows: charge_current is below 0 in 15,897,589 rows, exactly 0 in 203,105 and above 0 in only 34; those 34 positive rows are
+      not explained and are not masked (no documented sentinel). Because every row is a charging session (the release has no driving or rest rows), a true
+      charge-positive/discharge-negative check against SOC direction is not meaningful here; the authors' own equation is the basis. The standard view
+      reverses the sign to charge positive.
+    status: Agree
+    source: >-
+      Deng et al., paper p. 3, Eq. (1) ("I is the battery current with negative value for charging process"); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt
+      ("charge_current rows < 0: 15897589, = 0: 203105, > 0: 34"); fielddata/loaders/deng_SCHEMA.md (charge_current row).
+    release_value: 'Native: charge negative. The paper''s capacity equation states "I is the battery current with negative
+      value for charging process" (p. 3). Measured on all 20 packs, 16,100,728 rows: charge_current is below 0 in 15,897,589
+      rows, exactly 0 in 203,105 and above 0 in only 34; those 34 positive rows are not explained and are not masked
+      (no documented sentinel). Because every row is a charging session (the release has no driving or rest rows), a
+      true charge-positive/discharge-negative check against SOC direction is not meaningful here; the authors'' own
+      equation is the basis. The standard view reverses the sign to charge positive.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any sign-dependent statistic in the data card (current_sign_as_loaded)'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s energy figure, which uses the negative-current integral
+        as charge.'
+  - item: Current units
+    value: >-
+      Amperes, by the paper's charging-current equation and the plausible measured magnitudes (per-pack capacity figures of 120 to 136 Ah derived from this
+      field are consistent with a 145 Ah-rated pack). No unit cell is quoted verbatim in paper Table 1 for charge_current, so the unit is read from the
+      equation's physical role, not an explicit label.
+    status: Inferred
+    source: >-
+      Deng et al., paper p. 3, Eq. (1); data-record README, section "battery pack information update" (145 Ah nominal capacity); fielddata/loaders/deng_SCHEMA.md
+      (charge_current row; BMS health and capacity fields section, 120.5 to 136.16 Ah figures).
+    release_value: Amperes, by the paper's charging-current equation and the plausible measured magnitudes (per-pack
+      capacity figures of 120 to 136 Ah derived from this field are consistent with a 145 Ah-rated pack). No unit cell
+      is quoted verbatim in paper Table 1 for charge_current, so the unit is read from the equation's physical role,
+      not an explicit label.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every current-based statistic in the data card'
+      - 'unresolved: the Q/dSOC and available_capacity cross-checks in the schema''s BMS health section.'
+  - item: Voltage units
+    value: >-
+      Volts, stated in paper Table 1 (p. 2) for pack_voltage, max_cell_voltage and min_cell_voltage, with resolutions 0.1 V (pack) and 0.001 V (cell). Measured:
+      pack_voltage / 90 at 45-55% SOC has a median of 3.762 V over the 20 packs (range 3.759 to 3.768 V), and the released (max_cell_voltage +
+      min_cell_voltage) / 2 at the same SOC band has median 3.766 V, i.e. the two are mutually consistent and both plausible NMC cell voltages, not an
+      independent coincidence.
+    status: Agree
+    source: >-
+      Deng et al., paper Table 1 (p. 2); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt ("pack_voltage/90 at SOC 45-55%: median over
+      packs 3.762 V"; "(max+min cell)/2 at SOC 45-55%: median over packs 3.766 V"); fielddata/loaders/deng_SCHEMA.md (Columns table).
+    release_value: 'Volts, stated in paper Table 1 (p. 2) for pack_voltage, max_cell_voltage and min_cell_voltage, with
+      resolutions 0.1 V (pack) and 0.001 V (cell). Measured: pack_voltage / 90 at 45-55% SOC has a median of 3.762 V
+      over the 20 packs (range 3.759 to 3.768 V), and the released (max_cell_voltage + min_cell_voltage) / 2 at the
+      same SOC band has median 3.766 V, i.e. the two are mutually consistent and both plausible NMC cell voltages, not
+      an independent coincidence.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure in the data card'
+      - 'unresolved: the 3.65 V cell-voltage assumption behind energy_mwh in fielddata/package_facts.csv, which
+        this measurement shows is 0.10 to 0.11 V below the measured mid-SOC cell voltage (see Chemistry/energy note
+        below).'
+  - item: Sampling interval
+    value: >-
+      Stated: "the recoding frequency of the charging data is 8 s" (paper p. 3). Measured per pack (all 20, full archives): 16 packs have an 8 s median step,
+      4 packs (#7, #9, #11, #18, #19 in the per-pack table) have a 10 s median step; the data-card median across packs is 8.0 s, p10 8.0, p90 10.0. The
+      release's own `record_time` is rounded to whole seconds, so the stated 8 s is not uniformly realized across packs.
+    status: Conflict
+    source: >-
+      Deng et al., paper p. 3 ("the recoding frequency of the charging data is 8 s"); fielddata/loaders/deng_SCHEMA.md (Files and measured coverage table,
+      "median cadence" column, 8 s for 16 packs and 10 s for packs #7, #9, #11, #18, #19); fielddata/package_facts.csv (deng, data_card_sampling_interval_s, 8.0).
+    release_value: 'Stated: "the recoding frequency of the charging data is 8 s" (paper p. 3). Measured per pack (all
+      20, full archives): 16 packs have an 8 s median step, 4 packs (#7, #9, #11, #18, #19 in the per-pack table) have
+      a 10 s median step; the data-card median across packs is 8.0 s, p10 8.0, p90 10.0. The release''s own `record_time`
+      is rounded to whole seconds, so the stated 8 s is not uniformly realized across packs.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rows-per-hour or rate-of-change figure assuming a single 8 s step for every pack'
+      - 'unresolved: data_card_record_length and hours_per_unit figures in the card.'
+  - item: Timestamps and time zone
+    value: >-
+      Absolute, naive (no stated zone). Format `yyyy-mm-dd hh:mm:ss` (paper Table 1, p. 2), released as `yyyymmddhhmmss` integers; `load()` parses them to
+      naive timestamps. No source states the zone. The hour-of-day distribution of session starts (fewest 07:00-10:00, a rise at 23:00, measured across all
+      packs) fits local Chinese clock time (the vehicles are taxis "in the same city", paper p. 9, city not named) better than UTC; this is an inference from
+      the pattern, not a stated fact. Measured earliest timestamp 2019-07-22 16:35:17 (pack #12), latest 2021-11-16 01:05:42 (pack #12); calendar span per
+      pack 842 to 847 days, against the paper's "around 29 months" (abstract), i.e. released span (27.6 to 27.8 months) is somewhat shorter than stated.
+    status: Inferred
+    source: >-
+      Deng et al., paper Table 1 (p. 2, time format); paper abstract and data-record README ("around 29 months"); fielddata/loaders/deng_SCHEMA.md (Time zone
+      paragraph; Files and measured coverage table, all 20 packs' first/last timestamp and span days); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_hours.csv
+      and deng_summary.txt (session-start hour histogram).
+    release_value: 'Absolute, naive (no stated zone). Format `yyyy-mm-dd hh:mm:ss` (paper Table 1, p. 2), released as
+      `yyyymmddhhmmss` integers; `load()` parses them to naive timestamps. No source states the zone. The hour-of-day
+      distribution of session starts (fewest 07:00-10:00, a rise at 23:00, measured across all packs) fits local Chinese
+      clock time (the vehicles are taxis "in the same city", paper p. 9, city not named) better than UTC; this is an
+      inference from the pattern, not a stated fact. Measured earliest timestamp 2019-07-22 16:35:17 (pack #12), latest
+      2021-11-16 01:05:42 (pack #12); calendar span per pack 842 to 847 days, against the paper''s "around 29 months"
+      (abstract), i.e. released span (27.6 to 27.8 months) is somewhat shorter than stated.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (46.19) in fielddata/package_facts.csv assumes the naive clock is a true calendar
+        clock (plausible, inferred, not independently confirmed)'
+      - 'unresolved: any claim that converts a deng hour-of-day to a specific UTC offset.'
+  - item: Channel order and indexing
+    value: >-
+      No individual cell-voltage channels are released; only max_cell_voltage and min_cell_voltage (the pack's two extreme cells per row, not a fixed physical
+      position: the same physical cell is not necessarily the maximum from one row to the next). There is therefore no channel order to index.
+    status: Not logged
+    source: >-
+      Deng et al., paper Table 1 (p. 2, max_cell_voltage, min_cell_voltage only); fielddata/loaders/deng_SCHEMA.md (Columns table); fielddata/package_facts.csv
+      (deng, cell_channels_measured, not_in_release, "The charging CSVs expose pack extrema, not individual cell channels.").
+    release_value: 'No individual cell-voltage channels are released; only max_cell_voltage and min_cell_voltage (the
+      pack''s two extreme cells per row, not a fixed physical position: the same physical cell is not necessarily the
+      maximum from one row to the next). There is therefore no channel order to index.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_voltage_level ("highest and lowest only") and data_card_cell_voltage_channels (0.0)
+        in fielddata/package_facts.csv'
+      - 'unresolved: any claim that deng can localize a weak cell to a fixed series position (it cannot, by release
+        design).'
+  - item: Temperature channels and units
+    value: >-
+      Only the maximum and minimum of 32 onboard temperature sensors are released (max_temperature, min_temperature), degrees Celsius, integer resolution 1
+      (paper Table 1; data-record README, "32 temperature sensors inside the pack"). No per-sensor channel, and no stated mapping from a released extremum
+      to a physical sensor position.
+    status: Stated
+    source: >-
+      Data-record README, section "battery pack information update" ("90 battery cells connected in series and 32 temperature sensors inside the pack");
+      Deng et al., paper Table 1 (p. 2, max_temperature, min_temperature); fielddata/loaders/deng_SCHEMA.md (What the release is; Columns table).
+    release_value: Only the maximum and minimum of 32 onboard temperature sensors are released (max_temperature, min_temperature),
+      degrees Celsius, integer resolution 1 (paper Table 1; data-record README, "32 temperature sensors inside the pack").
+      No per-sensor channel, and no stated mapping from a released extremum to a physical sensor position.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_temperature ("highest and lowest") in fielddata/package_facts.csv'
+      - 'unresolved: no probe-level temperature claim can be supported from this release.'
+  - item: SOC source
+    value: >-
+      soc, the BMS's own estimate, resolution 0.1 (paper Table 1, p. 2). The paper itself cautions that "the inevitable estimation error of SOC could cause a
+      large error in battery capacity" (p. 2) and that its own capacity equation "depends on high-precision estimation of battery SOC" (p. 3). Measured:
+      available_capacity and available_energy (two undocumented BMS fields, see Publisher alterations) both rise with soc inside charging sessions at
+      Pearson r = 1.000 (median per pack, 51,853 sessions of at least 100 rows and SOC swing at least 10 points), so soc moves consistently with the BMS's own
+      remaining-charge and remaining-energy bookkeeping, not merely plausibly.
+    status: Stated
+    source: >-
+      Deng et al., paper p. 2 ("the inevitable estimation error of SOC"), p. 3, Eq. (1) and Sec. 2.1; paper Table 1 (p. 2, soc resolution 0.1);
+      scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt ("available_capacity vs soc within sessions ...: median r per pack 1.000 to 1.000").
+    release_value: 'soc, the BMS''s own estimate, resolution 0.1 (paper Table 1, p. 2). The paper itself cautions that
+      "the inevitable estimation error of SOC could cause a large error in battery capacity" (p. 2) and that its own
+      capacity equation "depends on high-precision estimation of battery SOC" (p. 3). Measured: available_capacity and
+      available_energy (two undocumented BMS fields, see Publisher alterations) both rise with soc inside charging sessions
+      at Pearson r = 1.000 (median per pack, 51,853 sessions of at least 100 rows and SOC swing at least 10 points),
+      so soc moves consistently with the BMS''s own remaining-charge and remaining-energy bookkeeping, not merely plausibly.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for deng inherits the paper''s own documented SOC estimation-error
+        caveat, not an independently verified SOC.'
+  - item: Pack-voltage meaning
+    value: >-
+      pack_voltage, stated in paper Table 1 (p. 2) with resolution 0.1 V. Measured: pack_voltage / 90 at 45-55% SOC (median 3.762 V over the 20 packs) agrees
+      closely with the released cell-voltage extrema at the same SOC band (median (max+min)/2 = 3.766 V), so the released pack voltage and the released
+      cell-extrema voltages describe the same physical pack, not two unrelated channels.
+    status: Agree
+    source: >-
+      Deng et al., paper Table 1 (p. 2, pack_voltage); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt (pack_voltage/90 and (max+min
+      cell)/2 medians at SOC 45-55%).
+    release_value: 'pack_voltage, stated in paper Table 1 (p. 2) with resolution 0.1 V. Measured: pack_voltage / 90
+      at 45-55% SOC (median 3.762 V over the 20 packs) agrees closely with the released cell-voltage extrema at the
+      same SOC band (median (max+min)/2 = 3.766 V), so the released pack voltage and the released cell-extrema voltages
+      describe the same physical pack, not two unrelated channels.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a deng-based analysis'
+      - 'unresolved: the chemistry call below, which uses this cross-check.'
+  - item: Missing-value placeholders
+    value: >-
+      None found and none documented. fielddata/package_facts.csv already records sentinels_documented = no for this release. The one anomaly found in this
+      run is not a missing-value placeholder but a sign anomaly: 34 of 16,100,728 charge_current rows are positive although the release holds charging-only
+      sessions (see Current sign); these are not masked by `clean=True` because no documented or inferred sentinel magnitude explains them, and they could be
+      genuine brief regenerative events during a charging session's drive-up or drive-away.
+    status: Stated
+    source: >-
+      Data-record README; fielddata/package_facts.csv (deng, sentinels_documented, no); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt
+      ("charge_current rows ... > 0: 34").
+    release_value: 'None found and none documented. fielddata/package_facts.csv already records sentinels_documented
+      = no for this release. The one anomaly found in this run is not a missing-value placeholder but a sign anomaly:
+      34 of 16,100,728 charge_current rows are positive although the release holds charging-only sessions (see Current
+      sign); these are not masked by `clean=True` because no documented or inferred sentinel magnitude explains them,
+      and they could be genuine brief regenerative events during a charging session''s drive-up or drive-away.'
+    paper_value: ''
+    claims:
+      - 'unresolved: No deng statistic in the data card is currently masked for an undocumented placeholder'
+      - 'unresolved: the 34 anomalous rows are too few to change any released aggregate.'
+  - item: Chemistry
+    value: >-
+      NMC, stated by the data record, not the paper: "equipped with CATL NCM batteries" (data-record README, section "battery pack information update"). The
+      paper itself does not name the chemistry. The cell nominal voltage is not stated in any source; energy_mwh in fielddata/package_facts.csv assumes 3.65 V,
+      but the measured mid-SOC cell voltage in this release is 3.71 V at low current (|I| <= 10 A, 9,696 rows) and 3.76 V across all mid-SOC rows, both above
+      the 3.65 V assumption; at the measured 3.71 V the energy figure would be 0.966 MWh rather than 0.953 MWh, a 1.4% increase.
+    status: Stated
+    source: >-
+      Data-record README, section "battery pack information update" ("equipped with CATL NCM batteries"); fielddata/package_facts.csv (deng, chemistry, NMC,
+      basis stated, note "The paper does not name it."; energy_mwh note quoting the 3.71/3.76 V measurement);
+      scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt (vcell_mid_all_median, vcell_mid_lowI_median).
+    release_value: 'NMC, stated by the data record, not the paper: "equipped with CATL NCM batteries" (data-record README,
+      section "battery pack information update"). The paper itself does not name the chemistry. The cell nominal voltage
+      is not stated in any source; energy_mwh in fielddata/package_facts.csv assumes 3.65 V, but the measured mid-SOC
+      cell voltage in this release is 3.71 V at low current (|I| <= 10 A, 9,696 rows) and 3.76 V across all mid-SOC
+      rows, both above the 3.65 V assumption; at the measured 3.71 V the energy figure would be 0.966 MWh rather than
+      0.953 MWh, a 1.4% increase.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md deng row ("NMC")'
+      - 'unresolved: energy_mwh (0.953 MWh) in fielddata/package_facts.csv and TABLE2_packages.md, which would read
+        0.966 MWh at the measured 3.71 V cell voltage instead of the assumed 3.65 V.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      90 cells in series, stated directly: "90 battery cells connected in series" (data-record README). No parallel count is stated anywhere; following the
+      project's rule (package_facts.csv note C1), the released number (90) is used per pack, giving 1,800 cells over 20 packs, a lower bound if any series
+      position in fact holds more than one physical cell.
+    status: Stated
+    source: >-
+      Data-record README, section "battery pack information update" ("90 battery cells connected in series"); fielddata/package_facts.csv (deng, cells_liion,
+      1800, "20 release packs x 90 series cells stated in the release metadata"); docs/DECISIONS.md, rule C1.
+    release_value: '90 cells in series, stated directly: "90 battery cells connected in series" (data-record README).
+      No parallel count is stated anywhere; following the project''s rule (package_facts.csv note C1), the released
+      number (90) is used per pack, giving 1,800 cells over 20 packs, a lower bound if any series position in fact holds
+      more than one physical cell.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md deng row ("1,800 Li-ion")'
+      - 'unresolved: no stated parallel count means no higher physical cell count can be claimed from this release.'
+  - item: Nominal pack voltage
+    value: 'Computed: 90 x 3.6 V = 324 V, using stated CATL NCM chemistry and 90 series cells. This convention does not reuse the older energy calculation''s assumed 3.65 V or a measured mid-SOC voltage.'
+    status: Computed
+    source: fielddata/loaders/deng_SCHEMA.md, pack description quoting release README, battery pack information update; https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles.
+    release_value: 'Computed: 90 x 3.6 V = 324 V, using stated CATL NCM chemistry and 90 series cells. This convention does not reuse the older energy calculation''s assumed 3.65 V or a measured mid-SOC voltage.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 145 Ah nominal pack capacity, stated. Remaining-charge fields and charge/SOC estimates are not substituted for this rating.
+    status: Stated
+    source: fielddata/loaders/deng_SCHEMA.md, release README quotation, battery pack information update (CATL NCM, 145 Ah, 90 series cells); https://github.com/BatICM/battery-charging-data-of-on-road-electric-vehicles.
+    release_value: 145 Ah nominal pack capacity, stated. Remaining-charge fields and charge/SOC estimates are not substituted for this rating.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      20 packs, one archive per pack (#1.rar to #20.rar), matching `fielddata.systems("deng")`'s 20 rows exactly; each archive's `number` column is a 0..n-1
+      row counter in file order in all 20 packs (measured, not a vehicle id, confirmed re-reading every archive), so pack identity rests on the archive name
+      alone. The vehicles "are used as commercial taxis in the same city" (paper p. 9, city not named); no other release in this catalog is a 20-vehicle
+      Chinese taxi-fleet NMC release, and docs/DECISIONS.md records no overlap finding for deng. No formal cross-release fingerprint test was run, because no
+      other release shares deng's domain (commercial taxi charging-only logs), scale or time window closely enough to make an undisclosed overlap plausible
+      on its face.
+    status: Agree
+    source: >-
+      Deng et al., paper p. 9 ("commercial taxis in the same city"); fielddata/package_facts.csv (deng, units_released, 20, "one archive per pack");
+      scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt ("number is 0..n-1 in file order: 20 of 20 packs; file rows time-sorted: 20");
+      docs/DECISIONS.md (no deng overlap row).
+    release_value: '20 packs, one archive per pack (#1.rar to #20.rar), matching `fielddata.systems("deng")`''s 20 rows
+      exactly; each archive''s `number` column is a 0..n-1 row counter in file order in all 20 packs (measured, not
+      a vehicle id, confirmed re-reading every archive), so pack identity rests on the archive name alone. The vehicles
+      "are used as commercial taxis in the same city" (paper p. 9, city not named); no other release in this catalog
+      is a 20-vehicle Chinese taxi-fleet NMC release, and docs/DECISIONS.md records no overlap finding for deng. No
+      formal cross-release fingerprint test was run, because no other release shares deng''s domain (commercial taxi
+      charging-only logs), scale or time window closely enough to make an undisclosed overlap plausible on its face.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md deng unit count (20)'
+      - 'unresolved: no record of cross-release duplication for deng exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      No sessions or snippets as separate files: one continuous per-pack CSV, but rows exist only during charging ("the data are collected though charging
+      devices ... during the charging process", paper p. 3): driving and rest are not recorded at all. Charging sessions, split at gaps over 10 s as the
+      authors' own capacity_extract.py does, number 86,625 across the 20 packs (54,921 with at least 100 rows). Because only charging is recorded, first-to-last
+      calendar spans (used for span_unit_years) are calendar spans, not observed/logged time, as the schema states explicitly.
+    status: Agree
+    source: >-
+      Deng et al., paper p. 3 ("the recoding frequency of the charging data is 8 s... during the charging process"); fielddata/loaders/deng_SCHEMA.md ("Rows
+      exist only during charging sessions"); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt ("sessions (gap > 10 s): 86625, with >= 100
+      rows: 54921").
+    release_value: 'No sessions or snippets as separate files: one continuous per-pack CSV, but rows exist only during
+      charging ("the data are collected though charging devices ... during the charging process", paper p. 3): driving
+      and rest are not recorded at all. Charging sessions, split at gaps over 10 s as the authors'' own capacity_extract.py
+      does, number 86,625 across the 20 packs (54,921 with at least 100 rows). Because only charging is recorded, first-to-last
+      calendar spans (used for span_unit_years) are calendar spans, not observed/logged time, as the schema states explicitly.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: obs_hours is deliberately not_in_release in fielddata/package_facts.csv for exactly this reason
+        ("Calendar spans are measurable; sampled rows are charging-only and not continuous watched time")'
+      - 'unresolved: any claim of continuous driving/rest coverage for deng is unsupported.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released; the CSVs hold only telemetry and two undocumented BMS-derived fields (available_capacity,
+      available_energy, see Publisher alterations). docs/descriptor/TABLE3_faults.md has no deng row, and fielddata/package_facts.csv already records
+      fault_onset_timestamp = no for this release.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/deng_SCHEMA.md (Columns table, no label column); fielddata/package_facts.csv (deng, fault_onset_timestamp, no);
+      docs/descriptor/TABLE3_faults.md (no deng row).
+    release_value: No fault, event or anomaly label of any kind is released; the CSVs hold only telemetry and two undocumented
+      BMS-derived fields (available_capacity, available_energy, see Publisher alterations). docs/descriptor/TABLE3_faults.md
+      has no deng row, and fielddata/package_facts.csv already records fault_onset_timestamp = no for this release.
+    paper_value: ''
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect'
+      - 'unresolved: the BMS capacity-fade cross-check in the schema (dropping monthly median capacity) is a health
+        trend, not a fault label.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: commercial taxis. The paper says "these vehicles are used as commercial taxis in the same city" (p. 9).
+    status: Stated
+    source: >-
+      Deng et al., paper p. 9.
+    release_value: >-
+      Stated: commercial taxis. The paper says "these vehicles are used as commercial taxis in the same city" (p. 9).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated: the release is published "with sensitive information removing" (paper p. 11, Data availability); which fields were changed is not stated. Two
+      undocumented BMS fields are carried through unmodified by the loader: available_capacity and available_energy, named only in the authors' own extraction
+      code, not in paper Table 1. Measured: both rise with soc inside charging sessions (Pearson r = 1.000 median per pack), so they are remaining-charge and
+      remaining-energy readings, not capacity or state-of-health estimates; `available_capacity / (soc/100)` behaves like a BMS full-capacity figure (126.4 to
+      133.9 Ah median per pack) that falls from about 133-135 Ah in each pack's first recorded month to 107-118 Ah in its last, a capacity-fade signature not
+      labeled as such anywhere in the release.
+    status: Stated
+    source: >-
+      Deng et al., paper p. 11, Data availability ("with sensitive information removing"); fielddata/loaders/deng_SCHEMA.md (Processing before release; BMS
+      health and capacity fields); scripts/checks/source_audit/deng_kul_rwth/out_deng/deng_summary.txt (available_capacity/(soc/100) medians per pack;
+      Pearson r figures; monthly Q/dSOC comparison).
+    release_value: 'Stated: the release is published "with sensitive information removing" (paper p. 11, Data availability);
+      which fields were changed is not stated. Two undocumented BMS fields are carried through unmodified by the loader:
+      available_capacity and available_energy, named only in the authors'' own extraction code, not in paper Table 1.
+      Measured: both rise with soc inside charging sessions (Pearson r = 1.000 median per pack), so they are remaining-charge
+      and remaining-energy readings, not capacity or state-of-health estimates; `available_capacity / (soc/100)` behaves
+      like a BMS full-capacity figure (126.4 to 133.9 Ah median per pack) that falls from about 133-135 Ah in each pack''s
+      first recorded month to 107-118 Ah in its last, a capacity-fade signature not labeled as such anywhere in the
+      release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any deng statistic that treats available_capacity or available_energy as a released state-of-health
+        field rather than a remaining-charge/energy reading'
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s deng row is unaffected because it uses the stated 1,800-cell,
+        145 Ah configuration, not these fields.'

@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==80.10.2"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "public-battery-field-data"
-version = "1.0.0"
+version = "1.4.0"
 requires-python = ">=3.12"
 dependencies = [
-  "numpy==2.5.3",
-  "pandas==3.0.5",
-  "pyarrow==25.0.1",
-  "certifi==2026.07.22",
+  "numpy==2.4.2",
+  "pandas==2.3.3",
+  "pyarrow==23.0.0",
+  "certifi==2026.1.4",
 ]
 
 [project.optional-dependencies]
@@ -21,8 +21,11 @@ archives = [
   "inflate64==1.0.4",
   "openpyxl==3.1.5",
   "py7zr",  # ved candidate: the weekly data are solid 7z archives
-  "scipy",  # stanford_ev candidate: MATLAB v5 files
+  "scipy==1.17.0",  # stanford_ev candidate: MATLAB v5 files
 ]
 
 [tool.setuptools.packages.find]
 include = ["fielddata*"]
+
+[tool.setuptools.package-data]
+fielddata = ["copy_policy.csv", "processed_inputs.json"]

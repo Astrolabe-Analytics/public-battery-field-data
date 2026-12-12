@@ -1,33 +1,33 @@
 package,year_first_appeared,application
-ved,2019,Passenger EV
+ved,2019,Passenger car
 tsukuba,2019,Distributed storage
 brazil_star,2020,Distributed storage
 aitio,2021,Distributed storage
-beijing_ev,2022,Passenger EV
-evbattery,2022,Passenger EV
-tum_id3_2022,2022,Passenger EV
+tum_id3_2022,2022,Passenger car
+beijing_ev,2022,"EV, type not disclosed"
+evbattery,2022,"EV, type not disclosed"
 cloverleaf,2022,Distributed storage
 birds_cubesat,2022,Satellite
-deng,2023,Passenger EV
-zhang2023,2023,Passenger EV
+deng,2023,Passenger car
+zhang2023,2023,"EV, type not disclosed"
 flashbattery-agv,2023,Industrial and robotics
-bilfinger2024,2024,Passenger EV
+bilfinger2024,2024,Passenger car
 fei_bus,2024,Bus
 m5bat-2023-04,2024,Grid-scale storage
 rwth-home,2024,Distributed storage
 schaeffer,2024,Distributed storage
-bilfinger2025,2025,Passenger EV
-cao,2025,Passenger EV
-changan,2025,Passenger EV
-ku_leuven_bev,2025,Passenger EV
-shenzhen_charging,2025,Passenger EV
-tongji_rest,2025,Passenger EV
-tumftm,2025,Passenger EV
+bilfinger2025,2025,Passenger car
+ku_leuven_bev,2025,Passenger car
+tumftm,2025,Passenger car
+cao,2025,"EV, type not disclosed"
+changan,2025,"EV, type not disclosed"
+shenzhen_charging,2025,"EV, type not disclosed"
+tongji_rest,2025,"EV, type not disclosed"
 rise_conbat,2025,Grid-scale storage
-bilfinger2026,2026,Passenger EV
-li2026_evfault,2026,Passenger EV
-stanford_ev,2026,Passenger EV
-zhou2026,2026,Passenger EV
+bilfinger2026,2026,Passenger car
+stanford_ev,2026,Passenger car
+zhou2026,2026,Passenger car
+li2026_evfault,2026,"EV, type not disclosed"
 giu_ebike,2026,Light electric mobility
 xie,2026,Light electric mobility
 cell_to_pack,2026,Grid-scale storage
@@ -35,4 +35,5 @@ li2026,2026,Grid-scale storage
 m5bat-pbacid,2026,Grid-scale storage
 pnnl_epri,2026,Grid-scale storage
 ppl,2026,Grid-scale storage
+cornejo_stabl,2026,Distributed storage
 rwth-android,2026,Consumer electronics

@@ -1,0 +1,74 @@
+{
+ "current_sign": {
+  "pieces": 87,
+  "same_sign": 87,
+  "opposite_sign": 0,
+  "rule": "per drive with |SOC change| >= 2 % and |integrated current| > 0.5 Ah; same sign means positive current raises SOC (charge positive)",
+  "apparent_capacity_Ah_median": 149.4,
+  "apparent_capacity_Ah_p10_p90": [
+   127.88000000000001,
+   191.68
+  ],
+  "paper_pack_capacity_Ah": "2 x 78 Ah = 156 Ah (paper Eq. 1, as quoted in tumftm_SCHEMA.md)"
+ },
+ "pack_voltage_minus_cell_sum_V": {
+  "n": 53435,
+  "min": -17.929999999999552,
+  "p01": -2.659999999999759,
+  "median": 0.05000000000040927,
+  "p99": 2.7465999999998165,
+  "max": 17.969999999999914
+ },
+ "cell_voltage_V": {
+  "n": 5770980,
+  "min": 3.4,
+  "p01": 3.5,
+  "median": 4.01,
+  "p99": 4.17,
+  "max": 4.2
+ },
+ "ranges": {
+  "hv_battery_current": {
+   "n": 1479769,
+   "min": -474.78,
+   "p01": -315.46,
+   "median": -7.82,
+   "p99": 103.3,
+   "max": 292.92
+  },
+  "hv_battery_voltage": {
+   "n": 1188950,
+   "min": 327.0,
+   "p01": 365.75,
+   "median": 409.5,
+   "p99": 449.75,
+   "max": 455.75
+  },
+  "hv_soc": {
+   "n": 1498232,
+   "min": 5.2,
+   "p01": 7.2,
+   "median": 61.2,
+   "p99": 97.2,
+   "max": 99.6
+  },
+  "hv_temp_min": {
+   "n": 142239,
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 16.1,
+   "p99": 35.5,
+   "max": 37.4
+  },
+  "hv_temp_max": {
+   "n": 121686,
+   "min": 0.0,
+   "p01": 7.6,
+   "median": 20.5,
+   "p99": 36.1,
+   "max": 38.2
+  }
+ },
+ "drives": 119,
+ "seconds": 19.8
+}

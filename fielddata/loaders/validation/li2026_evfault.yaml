@@ -1,0 +1,238 @@
+# Validation source for the li2026_evfault data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Li et al., Energy Storage Materials 105638 (2026); Supplementary Notes 1 and 2; release readme and held author code.
+# Check outputs: reports/checks/validation/ (scripts in scripts/checks/validation/). This card reuses saved checks and does not rescan released data.
+dataset: li2026_evfault
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      No current channel exists in the release at all (stage 3e reclassification, 2026-12-04): the snapshots carry
+      only cell voltages, so there is no sign to measure or infer, native or otherwise.
+    status: Not logged
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots ("Not released: current"); scripts/facts/li2026_evfault.py saved profile.
+    release_value: 'No current channel exists in the release at all (stage 3e reclassification, 2026-12-04): the snapshots
+      carry only cell voltages, so there is no sign to measure or infer, native or otherwise.'
+    paper_value: ''
+    claims:
+      - 'unresolved: No current-dependent calculation is supported for this release.'
+  - item: Current units
+    value: >-
+      No current channel exists in the release at all (stage 3e reclassification, 2026-12-04), so no current unit is
+      released or implied.
+    status: Not logged
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots; paper Supplementary Note 1 (withheld raw fields).
+    release_value: No current channel exists in the release at all (stage 3e reclassification, 2026-12-04), so no current
+      unit is released or implied.
+    paper_value: ''
+    claims:
+      - 'unresolved: Li cannot support ampere-based, resistance-based or charge-throughput claims.'
+  - item: Voltage units
+    value: >-
+      The 14 released cell-voltage columns are millivolts, as stated by the paper's source descriptions and measured in the release. The loader preserves mV.
+    status: Agree
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots; scripts/facts/li2026_evfault.py and reports/candidates/li2026_evfault/facts.json.
+    release_value: The 14 released cell-voltage columns are millivolts, as stated by the paper's source descriptions
+      and measured in the release. The loader preserves mV.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: All mV spread, rest-offset and 2.5 V collapse interpretations for the Li records.'
+  - item: Sampling interval
+    value: >-
+      Stated at 0.1 Hz. Each released window has 50 samples and therefore represents about 500 seconds if no samples were removed. With no timestamps, the interval cannot be measured from the files.
+      The paper says the 500-second snapshots are aligned to the end of charging.
+    status: Stated
+    source: >-
+      Paper p. 3 and p. 6, and Supplementary Fig. 3; fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots.
+    release_value: Stated at 0.1 Hz. Each released window has 50 samples and therefore represents about 500 seconds
+      if no samples were removed. With no timestamps, the interval cannot be measured from the files. The paper says
+      the 500-second snapshots are aligned to the end of charging.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Window duration, charging/rest split and any within-window timing statement.'
+  - item: Timestamps and time zone
+    value: >-
+      No sample timestamps, calendar times or time zone are released. Sample is only an index from 0 to 49 within a window.
+    status: Measured
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots and Standard view; loader load() adds only window and sample indices.
+    release_value: No sample timestamps, calendar times or time zone are released. Sample is only an index from 0 to
+      49 within a window.
+    paper_value: ''
+    claims:
+      - 'unresolved: No elapsed time, lead time or calendar chronology can be measured between windows.'
+  - item: Channel order and indexing
+    value: >-
+      V 1 through V 14 are the 14 series-cell channels in file order. The 14 label values map in the same order to cells 1 through 14.
+    status: Agree
+    source: >-
+      Paper Supplementary Note 1; fielddata/loaders/li2026_evfault.py CELLS and labels(); li2026_evfault_SCHEMA.md, Snapshots and Labels.
+    release_value: V 1 through V 14 are the 14 series-cell channels in file order. The 14 label values map in the same
+      order to cells 1 through 14.
+    paper_value: ''
+    claims:
+      - 'unresolved: Cell-position findings, including the cell 14 hotspot note.'
+  - item: Temperature channels and units
+    value: >-
+      No temperature channel is released.
+    status: Measured
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots and Standard view.
+    release_value: No temperature channel is released.
+    paper_value: ''
+    claims:
+      - 'unresolved: Li records cannot support temperature-correlated fault claims.'
+  - item: SOC source
+    value: >-
+      No SOC channel is released and SOC cannot be reconstructed from the snapshot fields.
+    status: Measured
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots and Standard view.
+    release_value: No SOC channel is released and SOC cannot be reconstructed from the snapshot fields.
+    paper_value: ''
+    claims:
+      - 'unresolved: SOC-binned rules, capacity from coulomb counting and OCV-based SOC claims are unavailable for
+        Li.'
+  - item: Pack-voltage meaning
+    value: >-
+      No pack-voltage channel is released. The only voltage measurements are the 14 cell channels.
+    status: Measured
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots and Standard view.
+    release_value: No pack-voltage channel is released. The only voltage measurements are the 14 cell channels.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Li pack-level voltage or power claim.'
+  - item: Missing-value placeholders
+    value: >-
+      No missing values or sentinel convention are documented or observed in the 3,407 released snapshots. Clean mode therefore masks nothing.
+    status: Agree
+    source: >-
+      Supplementary Note 2 states publisher removal of missing and out-of-range values; fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots and Cleaning; scripts/facts/li2026_evfault.py saved profile.
+    release_value: No missing values or sentinel convention are documented or observed in the 3,407 released snapshots.
+      Clean mode therefore masks nothing.
+    paper_value: ''
+    claims:
+      - 'unresolved: Counts based on raw Li values do not include missing placeholders, but already-filtered values
+        cannot be recovered.'
+  - item: Chemistry
+    value: >-
+      Ternary lithium-ion chemistry (NMC), stated in the paper.
+    status: Stated
+    source: >-
+      Paper Supplementary Note 1 and Discussion; fielddata/package_facts.csv, li2026_evfault chemistry.
+    release_value: Ternary lithium-ion chemistry (NMC), stated in the paper.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: NMC grouping and interpretation of the voltage-based rules.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Fourteen series-connected cells are stated, so the released voltage channels represent a 14S pack. Parallel count and individual-cell construction are not stated.
+    status: Inferred
+    source: >-
+      Paper Supplementary Note 1 ("14 series-connected ternary cells"); fielddata/package_facts.csv, li2026_evfault cells_liion.
+    release_value: Fourteen series-connected cells are stated, so the released voltage channels represent a 14S pack.
+      Parallel count and individual-cell construction are not stated.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Li cell counts describe 14 series positions per inferred car, not proven physical single-cell
+        topology.'
+  - item: Nominal pack voltage
+    value: 'Computed: 14 x 3.6 V = 50.4 V, using the stated ternary chemistry. Parallel count is not stated.'
+    status: Computed
+    source: 'https://arxiv.org/abs/2608.10825, Supplementary Note 1, p. 2 (PDF p. 19: 14 series-connected ternary
+      cells); https://doi.org/10.1016/j.ensm.2026.105638; https://zenodo.org/records/23980122, Description. No nominal
+      pack voltage or capacity is stated in the checked paper, supplementary text or record.'
+    release_value: 'Computed: 14 x 3.6 V = 50.4 V, using the stated ternary chemistry. Parallel count is not stated.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated. Neither pack Ah/kWh nor a cell model with a capacity specification is identified.
+    status: Unknown
+    source: 'https://arxiv.org/abs/2608.10825, Supplementary Note 1, p. 2 (PDF p. 19: 14 series-connected ternary
+      cells); https://doi.org/10.1016/j.ensm.2026.105638; https://zenodo.org/records/23980122, Description. No nominal
+      pack voltage or capacity is stated in the checked paper, supplementary text or record.'
+    release_value: Not stated. Neither pack Ah/kWh nor a cell model with a capacity specification is identified.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      The release gives 3,407 snapshot windows but no vehicle identifiers, while the paper states 99 vehicles. Windows cannot be reliably grouped into vehicles. The fault-paper tracking trial found local stretches of windows that look like the same battery, but it failed its three identity checks: odd and even windows tracked separately agree poorly (adjusted Rand index 0.15 to 0.37), only 22 to 29% of 200 injected near-duplicate windows rejoin their original track, and two known interleaved cell 7 shorts are each split over 2 to 5 tracks (Measured).
+      The fault paper therefore reports this release per window, with 32 fault signatures (a label code at a cell position). The earlier 87 inferred groups are withdrawn and must not be used as vehicle counts. Cross-release overlap is unknown.
+    status: Conflict
+    source: >-
+      fielddata/package_facts.csv, li2026_evfault units_released; fielddata/loaders/li2026_evfault_SCHEMA.md, Vehicles: linking attempt; reports/candidates/li2026_evfault/LINKING.md; battery-field-analysis reviews/newdata/li_tracking_v7/README.md, checks b to d (b6b_odd_even.csv, b6c_duplicates.csv, b6d_cell7.csv); battery-field-analysis reviews/newdata/catalog_evidence_2026-12-09/README.md (32 signature entries).
+    release_value: 3,407 snapshot windows with no vehicle identifiers. The fault-paper tracking trial (Measured) failed
+      its odd and even, injected-duplicate and known-track checks, so windows cannot be reliably grouped into vehicles.
+      The fault paper reports this release per window, with 32 fault signatures (a code at a cell position).
+    paper_value: 99 in-service EVs (paper p. 1; Supplementary Note 1).
+    claims:
+      - 'unresolved: Li faulty/healthy unit counts, the 150 records on 77 labeled inferred cars, 2x2 tables, confidence
+        intervals and any claim saying 87 or 99 cars.'
+  - item: Window and snippet structure
+    value: >-
+      Exactly 3,407 separate windows were released, each with 50 rows and 14 cell voltages (Measured). The files are partly grouped in file order, but no released field says which windows belong to one vehicle. There is no inter-window clock.
+      The counts disagree across sources: the readme says 3,408 labelled segments, the journal paper says 47,698 labelled samples (p. 2), and the arXiv version says 47,968 (p. 3). Since 3,407 x 14 cells = 47,698, the release is possibly the whole labelled set, not a subset. The 16.4 million records from 99 EVs (p. 1) describe the withheld raw data. The release does not state which of the 99 vehicles or the 171 vehicle-fault pairs (p. 3, Fig. 1D) each window comes from.
+    status: Conflict
+    source: >-
+      fielddata/loaders/li2026_evfault_SCHEMA.md, Archive, Vehicles and paper-versus-release notes; release readme.txt; Li et al. (2026), https://doi.org/10.1016/j.ensm.2026.105638, pp. 1 to 3; arXiv 2608.10825, p. 3; docs/descriptor/TABLE3_faults.md, Fault count; scripts/facts/li2026_evfault.py and scripts/facts/data_cards.py saved outputs.
+    release_value: Exactly 3,407 separate windows, each with 50 rows and 14 cell voltages, so 47,698 cell-snapshots
+      (Measured). The readme says 3,408 labelled segments. No released
+      field says which windows belong to one vehicle, and there is no inter-window clock.
+    paper_value: 47,698 labelled samples (journal p. 2), 47,968 (arXiv p. 3), from 16.4 million records on 99 in-service
+      EVs (p. 1), with 171 vehicle-fault pairs (p. 3, Fig. 1D).
+    claims:
+      - 'unresolved: Snapshot count, record counts, within-window structure and all lead-time claims across windows.'
+  - item: Label definitions and provenance
+    value: >-
+      Labels are per cell per snapshot: 0 fault-free, 1 excessive inconsistency, 2 abnormal self-discharge, 3 abnormal capacity degradation and 4 internal short circuit.
+      The release carries numeric codes 0 to 4, but neither the readme nor the paper numbers or defines them; this mapping is inferred from the order in which both list the faults, and tested against figure source series and residual shapes. The arXiv Fig. 5 caption order conflicts with that source data.
+      Measured behaviour, not the authors' definition: the codes appear to follow each cell's offset size. At rest, ISC cells sit at a median of -139 mV and EI cells at -27 mV, and 99.6% of EI cells are above -100 mV. At cell 14 the ASD and ACD codes follow the voltage drop after charging stops (median 17 mV against 8 mV in fault-free windows).
+    status: Inferred
+    source: >-
+      Release readme; docs/descriptor/TABLE3_faults.md, label-file audit notes; paper Fig. 5 and Supplementary Fig. 3 source data; fielddata/loaders/li2026_evfault_SCHEMA.md, Labels; reports/candidates/li2026_evfault/code_matches.csv and label_residuals.csv; battery-field-analysis reviews/newdata/li_tracking_v7/README.md, step 6e (b6e_code_vs_offset.csv); battery-field-analysis reviews/newdata/li_label_checks_2026-12-08/c14_label_vs_drop.csv.
+    release_value: 'Labels are per cell per snapshot: 0 fault-free, 1 excessive inconsistency, 2 abnormal self-discharge,
+      3 abnormal capacity degradation and 4 internal short circuit. The release carries numeric codes 0 to 4, but neither the readme nor the paper numbers or
+      defines them; this mapping is inferred from the order in which both list the faults and tested against figure source series
+      and residual shapes. The arXiv Fig. 5 caption order conflicts with that source data.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Agreement by fault class, mapping to charge imbalance/short circuit/capacity loss, and the
+        2,236 labeled snapshots.'
+  - item: Labels
+    value: >-
+      Code to meaning: 0 fault-free, 1 excessive inconsistency (EI), 2 abnormal self-discharge (ASD), 3 abnormal capacity degradation (ACD), 4 internal short circuit (ISC). Neither the readme nor the paper numbers the codes; this mapping follows the order in which both list the faults and is Inferred, checked against the paper's figure source data. Unit: per cell per window (one code for each of the 14 cells in each of the 3,407 windows, Label/<n>.csv). Basis (Stated, Li et al. (2026) p. 2 and Supplementary Note 1, arXiv 2608.10825 p. 19): labels "were determined by engineers after recalling EVs with fault logs and subsequently analyzing, testing, or even disassembling their battery packs", derived from engineering accident analysis reports, fault recall logs and disassembly test records.
+    status: Inferred
+    source: >-
+      docs/descriptor/TABLE3_faults.md, li2026_evfault rows and audit notes; Li et al. (2026), https://doi.org/10.1016/j.ensm.2026.105638, p. 2; arXiv 2608.10825, Supplementary Note 1, p. 19; scripts/checks/li2026_evfault_codes.py; fielddata/loaders/li2026_evfault_SCHEMA.md, Labels.
+    release_value: >-
+      Code to meaning: 0 fault-free, 1 excessive inconsistency (EI), 2 abnormal self-discharge (ASD), 3 abnormal capacity degradation (ACD), 4 internal short circuit (ISC). Neither the readme nor the paper numbers the codes; this mapping follows the order in which both list the faults and is Inferred, checked against the paper's figure source data. Unit: per cell per window (one code for each of the 14 cells in each of the 3,407 windows, Label/<n>.csv).
+    paper_value: >-
+      Basis (Stated, Li et al. (2026) p. 2 and Supplementary Note 1, arXiv 2608.10825 p. 19): labels "were determined by engineers after recalling EVs with fault logs and subsequently analyzing, testing, or even disassembling their battery packs", derived from engineering accident analysis reports, fault recall logs and disassembly test records.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not stated. The paper says "99 in-service EVs" (p. 1), and Supplementary Note 1 says "specific details regarding vehicle applications, operational regions, and battery electrochemical materials cannot be disclosed" (arXiv 2608.10825 p. 19).
+    status: Unknown
+    source: >-
+      Li et al. (2026), https://doi.org/10.1016/j.ensm.2026.105638, p. 1; arXiv 2608.10825, Supplementary Note 1, p. 19.
+    release_value: >-
+      Not stated. The paper says "99 in-service EVs" (p. 1), and Supplementary Note 1 says "specific details regarding vehicle applications, operational regions, and battery electrochemical materials cannot be disclosed" (arXiv 2608.10825 p. 19).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      The publisher withheld raw vehicle telemetry and identifiers, removed missing and out-of-range values, excluded terminal thermal-runaway data and released only 50-sample voltage windows plus labels. The loader applies no cleaning.
+    status: Stated
+    source: >-
+      Release readme; paper Supplementary Notes 1 and 2; fielddata/loaders/li2026_evfault_SCHEMA.md, Snapshots, Vehicles and Cleaning.
+    release_value: The publisher withheld raw vehicle telemetry and identifiers, removed missing and out-of-range values,
+      excluded terminal thermal-runaway data and released only 50-sample voltage windows plus labels. The loader applies
+      no cleaning.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any statement about fleet provenance, complete charge records, missingness, raw extrema or
+        terminal failure behavior.'

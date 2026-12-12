@@ -106,3 +106,52 @@ def features(name: str) -> pd.DataFrame:
         if not match:
             raise ValueError(f"{_PACKAGE}: no feature workbook named {name!r}")
         return pd.read_excel(io.BytesIO(archive.read(match[0])), engine="openpyxl")
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "charge negative (inferred from source data)"
+STANDARD_MAPPING = {"totalCurrent": ("pack_current", -1), "totalVoltage": ("pack_voltage", 1),
+                    "soc": ("soc", 1), "temp_mean": ("temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "NMC02", "kind": "rest"}
+QUICKSTART_PLOT = ("totalVoltage", "reqDate")
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: int((s["kind"] == "field vehicle").sum()), "the field vehicles with raw segments; feature-only vehicles and laboratory cells are not units")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"(?:cellVoltage_|cell_voltage_)(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_time(raw, name):
+    return ({"time": pd.to_datetime(raw["reqDate"], errors="coerce"), "source__reqDate": raw["reqDate"]},
+            {"reqDate"}, "released segment time, timezone not stated")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    kind = kwargs.pop("kind", None)
+    if kind is not None:
+        return fielddata.load(package, unit=name, kind=kind, **kwargs)
+    frames = []
+    for segment_kind in ("charge", "rest"):
+        frame = fielddata.load(package, unit=name, kind=segment_kind, **kwargs)
+        frame["record_type"] = segment_kind
+        frames.append(frame)
+    return pd.concat(frames, ignore_index=True)
+
+
+def standard_systems_status(table):
+    if "kind" in table:
+        non_field = table["kind"] != "field vehicle"
+        table.loc[non_field, "standard_status"] = "blocked"
+        table.loc[non_field, "standard_reason"] = "feature-only records and laboratory cells are not field units"

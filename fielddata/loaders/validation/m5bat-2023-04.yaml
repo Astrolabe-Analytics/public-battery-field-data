@@ -1,0 +1,284 @@
+# Validation source for the m5bat-2023-04 data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: M5BAT Evaluation Operation Report 04/2023 (doi:10.18154/RWTH-2024-04895), page numbers are the report's
+# slide numbers; the earlier M5BAT paper (Jacqué et al., Energies 15, 1342 (2022)) for lithium chemistry wording.
+# m5bat-2023-04 is not part of the Cao fault-detection paper reproduced elsewhere in reviews/newdata/final/ (no rows
+# in PAPER_MAP.md); its "paper claims affected" are the catalog's own descriptor tables (docs/descriptor/TABLE2_packages.md,
+# TABLE3_faults.md) and the data card text (docs/DATA_CARDS.md).
+# Check outputs: reports/checks/validation/ (none new needed; reused from scripts/checks/source_audit/m5bat/).
+dataset: m5bat-2023-04
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive (I_DC_Batt). The report does not state the sign of I_DC_Batt (only of the power
+      columns, where negative = charging). Measured (raw, April 2023, all 10 units at |P_AC| > 10 kW): positive
+      I_DC_Batt agrees with positive (discharging) P_AC in 94.0% (Batt10) to 99.95% (Batt9) of rows; corr(I_DC_Batt, P_AC)
+      is 0.945 to 0.999 per unit. The standard view reverses the sign to charge positive.
+    status: Inferred
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns section; scripts/checks/source_audit/m5bat/check_m5bat_2023_04.py
+      output (out/m5bat_2023_04_units.csv, sign_I_equals_sign_P_share and corr_I_P_active columns).
+    release_value: 'Native: discharge positive (I_DC_Batt). The report does not state the sign of I_DC_Batt (only of
+      the power columns, where negative = charging). Measured (raw, April 2023, all 10 units at |P_AC| > 10 kW): positive
+      I_DC_Batt agrees with positive (discharging) P_AC in 94.0% (Batt10) to 99.95% (Batt9) of rows; corr(I_DC_Batt,
+      P_AC) is 0.945 to 0.999 per unit. The standard view reverses the sign to charge positive.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-2023-04 row (no sign-dependent figure).'
+  - item: Current units
+    value: >-
+      0.1 A as released (a scaled integer), stated in the report's "Data Explanation Table Battery unit" (p. 7).
+      The raw loader does not rescale; the standard view multiplies by 0.1.
+    status: Stated
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns table and Standard view.
+    release_value: 0.1 A as released (a scaled integer), stated in the report's "Data Explanation Table Battery unit"
+      (p. 7). The raw loader does not rescale; the standard view multiplies by 0.1.
+    paper_value: unsplit
+    claims: []
+  - item: Voltage units
+    value: 0.1 V as released (a scaled integer), stated in the report (p. 7). The standard view multiplies by 0.1.
+    status: Stated
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns table and Standard view.
+    release_value: 0.1 V as released (a scaled integer), stated in the report (p. 7). The standard view multiplies by
+      0.1.
+    paper_value: unsplit
+    claims: []
+  - item: Sampling interval
+    value: >-
+      Stated: 1 s, "every file has one row per second with no missing or repeated timestamps" (one calendar month,
+      April 2023). Measured: 2,592,000 rows per file (10 battery units and BESS), index_steps_not_1s = 0 for every
+      file.
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md ("Raw ranges" paragraph); scripts/checks/source_audit/m5bat/check_m5bat_2023_04.py
+      output (out/m5bat_2023_04_units.csv, n_rows and index_steps_not_1s columns); fielddata/package_facts.csv
+      m5bat-2023-04 data_card_sampling_interval_s (1.0).
+    release_value: 'Stated: 1 s, "every file has one row per second with no missing or repeated timestamps" (one calendar
+      month, April 2023). Measured: 2,592,000 rows per file (10 battery units and BESS), index_steps_not_1s = 0 for
+      every file.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv m5bat-2023-04 span_unit_years (0.739).'
+  - item: Timestamps and time zone
+    value: >-
+      Stated: UTC ("UTC Timezone ('yyyy-MM-dd HH:mm:ss')", report pp. 6-7). Measured agreement: BESS `Grid_frequency`
+      against the m5bat-pbacid frequency (whose index is independently established as UTC) over April 2023 gives
+      r = 1.0000 at lag 0 and |r| < 0.05 at lags of 1 or 2 h, and the 2023-04-03 transformer-shutdown gap in
+      `Grid_frequency` (06:33:48-07:11:00 in the data) falls inside the report's stated 08:00-16:00 MESZ (06:00-14:00
+      UTC) maintenance window only if the data clock is UTC. Report event times are partly given in MESZ (CEST,
+      UTC+2) for human-readable context, not as the column's own zone.
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Time section; check_m5bat_2023_04.py output (out/m5bat_2023_04_timezone.csv,
+      out/m5bat_2023_04_freq_zero.csv).
+    release_value: 'Stated: UTC ("UTC Timezone (''yyyy-MM-dd HH:mm:ss'')", report pp. 6-7). Measured agreement: BESS
+      `Grid_frequency` against the m5bat-pbacid frequency (whose index is independently established as UTC) over April
+      2023 gives r = 1.0000 at lag 0 and |r| < 0.05 at lags of 1 or 2 h, and the 2023-04-03 transformer-shutdown gap
+      in `Grid_frequency` (06:33:48-07:11:00 in the data) falls inside the report''s stated 08:00-16:00 MESZ (06:00-14:00
+      UTC) maintenance window only if the data clock is UTC. Report event times are partly given in MESZ (CEST, UTC+2)
+      for human-readable context, not as the column''s own zone.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv m5bat-2023-04 span_unit_years basis.'
+  - item: Channel order and indexing
+    value: >-
+      No cell-voltage channel is released: unit CSVs carry unit-level voltage (U_DC_Batt), current (I_DC_Batt), power
+      and SOC only, one row per unit per second. The 12 battery-unit columns and 11 plant (BESS) columns are released
+      in the order the report's two tables give them (pp. 6-7).
+    status: Stated
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns table; fielddata/package_facts.csv m5bat-2023-04 cell_channels_measured
+      (not_in_release).
+    release_value: 'No cell-voltage channel is released: unit CSVs carry unit-level voltage (U_DC_Batt), current (I_DC_Batt),
+      power and SOC only, one row per unit per second. The 12 battery-unit columns and 11 plant (BESS) columns are released
+      in the order the report''s two tables give them (pp. 6-7).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-2023-04 cell column ("not in release" for per-unit
+        cell channels).'
+  - item: Temperature channels and units
+    value: >-
+      No temperature channel is released in any of the ten battery-unit files. The plant file (BESS.csv) has one
+      `Temperature` column, "ambient temperature at the M5BAT site (not a battery temperature)", in 0.1 degC,
+      stated by the report (p. 6). This is a site-ambient reading, not a battery probe, and is not read per unit.
+    status: Not logged
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns table (Temperature row, BESS only); fielddata/package_facts.csv
+      m5bat-2023-04 data_card_temperature (none).
+    release_value: No temperature channel is released in any of the ten battery-unit files. The plant file (BESS.csv)
+      has one `Temperature` column, "ambient temperature at the M5BAT site (not a battery temperature)", in 0.1 degC,
+      stated by the report (p. 6). This is a site-ambient reading, not a battery probe, and is not read per unit.
+    paper_value: unsplit
+    claims: []
+  - item: SOC source
+    value: >-
+      Battery-unit SOC: "BMS value" (a BMS estimate, not a measurement), stated by the report (p. 7), in 0.1% steps.
+      Plant SOC (BESS.csv): "calculated" (an estimate by the operator), in whole percent, stated (p. 6). The two SOC
+      columns use different bases and scales and must not be mixed.
+    status: Stated
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns tables (both battery-unit and BESS).
+    release_value: 'Battery-unit SOC: "BMS value" (a BMS estimate, not a measurement), stated by the report (p. 7),
+      in 0.1% steps. Plant SOC (BESS.csv): "calculated" (an estimate by the operator), in whole percent, stated (p.
+      6). The two SOC columns use different bases and scales and must not be mixed.'
+    paper_value: unsplit
+    claims: []
+  - item: Pack-voltage meaning
+    value: "U_DC_Batt, \"voltage measured at the battery unit\", stated directly by the report (p. 7), 0.1 V."
+    status: Stated
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns table.
+    release_value: U_DC_Batt, "voltage measured at the battery unit", stated directly by the report (p. 7), 0.1 V.
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      No sentinel code is documented (package_facts.csv sentinels_documented: no). `interpolated` (1 = "Value linear
+      interpolated") is 0 in every row of all eleven files (ten battery units and BESS), so no row in this release is
+      flagged as filled; the report does not say which gaps, if any, were filled. The rows are complete: every file
+      has one row per second with no missing or repeated timestamps (see Sampling interval). BESS `Grid_frequency` is
+      0 only during the documented 2023-04-03 transformer-shutdown gap (2,233 rows), which is an event, not a
+      placeholder.
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md ("interpolated is 0 in every row..."); check_m5bat_2023_04.py output
+      (out/m5bat_2023_04_units.csv, interpolated_share column; out/m5bat_2023_04_freq_zero.csv).
+    release_value: 'No sentinel code is documented (package_facts.csv sentinels_documented: no). `interpolated` (1 =
+      "Value linear interpolated") is 0 in every row of all eleven files (ten battery units and BESS), so no row in
+      this release is flagged as filled; the report does not say which gaps, if any, were filled. The rows are complete:
+      every file has one row per second with no missing or repeated timestamps (see Sampling interval). BESS `Grid_frequency`
+      is 0 only during the documented 2023-04-03 transformer-shutdown gap (2,233 rows), which is an event, not a placeholder.'
+    paper_value: ''
+    claims: []
+  - item: Chemistry
+    value: >-
+      Per unit: Pb1-Pb4 lead-acid (OCSM or OPzV gel), LMO1-LMO4 "lithium manganese oxide (LMO)" per the 2023 report's
+      own table (p. 3), LFP (Batt9), LTO (Batt10). The 2022 M5BAT paper (Jacqué et al., Energies 15, 1342, Sec. 2.1.2)
+      describes the same LMO1-4 cells as a blend of LMO and NMC, not pure LMO; the facts table and Table 2 follow the
+      2022 paper's more specific description (LMO/NMC) for those four units, a terminology difference between two
+      author documents, not a contradiction once reconciled (the 2023 report's "LMO" is shorthand).
+    status: Conflict
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Units table and chemistry paragraph; fielddata/package_facts.csv
+      m5bat-2023-04 chemistry.
+    release_value: 'Per unit: Pb1-Pb4 lead-acid (OCSM or OPzV gel), LMO1-LMO4 "lithium manganese oxide (LMO)" per the
+      2023 report''s own table (p. 3), LFP (Batt9), LTO (Batt10). The 2022 M5BAT paper (Jacqué et al., Energies 15,
+      1342, Sec. 2.1.2) describes the same LMO1-4 cells as a blend of LMO and NMC, not pure LMO; the facts table and
+      Table 2 follow the 2022 paper''s more specific description (LMO/NMC) for those four units, a terminology difference
+      between two author documents, not a contradiction once reconciled (the 2023 report''s "LMO" is shorthand).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-2023-04 chemistry column ("LMO/NMC, LFP, LTO, lead-acid").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Stated directly per unit in the report's p. 3 table: Pb1/Pb2 300s1p, Pb3 308s2p, Pb4 306s1p, LMO1-4 192s16p
+      each, LFP 240s10p, LTO 312s32p. Measured string voltages (median, April 2023) agree with this wiring: Batt1-2
+      about 626 V (300 x 2.09 V/cell for lead-acid OCSM), Batt3 653 V, Batt4 642 V, Batt5-8 about 697 V (192 x 3.7 V
+      LMO/NMC), Batt9 788 V (240 x 3.2 V LFP), Batt10 731 V (312 x 2.3 V LTO).
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Units table and "Measured" agreement paragraph; check_m5bat_2023_04.py
+      output (out/m5bat_2023_04_units.csv, U_median_V_when_gt0 column); fielddata/package_facts.csv m5bat-2023-04
+      cells_liion and cells_leadacid.
+    release_value: 'Stated directly per unit in the report''s p. 3 table: Pb1/Pb2 300s1p, Pb3 308s2p, Pb4 306s1p, LMO1-4
+      192s16p each, LFP 240s10p, LTO 312s32p. Measured string voltages (median, April 2023) agree with this wiring:
+      Batt1-2 about 626 V (300 x 2.09 V/cell for lead-acid OCSM), Batt3 653 V, Batt4 642 V, Batt5-8 about 697 V (192
+      x 3.7 V LMO/NMC), Batt9 788 V (240 x 3.2 V LFP), Batt10 731 V (312 x 2.3 V LTO).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-2023-04 cell columns (24,672 Li-ion; 1,222 lead-acid).'
+  - item: Nominal pack voltage
+    value: 'Computed for Batt9 LFP only: 240 x 3.2 V = 768 V. Batt1/Pb1: approximately 600 V nominal, stated by the Pb1 codebook. Batt2 to Batt8 and Batt10: Not stated in the checked rating sources. No lead-acid, LMO/NMC-blend or LTO per-cell nominal is introduced, and measured string medians are not nominal ratings.'
+    status: Computed
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Units (Report_04-2023.pdf p. 3, doi:10.18154/RWTH-2024-04895); fielddata/loaders/m5bat_pbacid_SCHEMA.md, voltage_bat_V_bms codebook note and Pb1 identity.
+    release_value: 'Computed for Batt9 LFP only: 240 x 3.2 V = 768 V. Batt1/Pb1: approximately 600 V nominal, stated by the Pb1 codebook. Batt2 to Batt8 and Batt10: Not stated in the checked rating sources. No lead-acid, LMO/NMC-blend or LTO per-cell nominal is introduced, and measured string medians are not nominal ratings.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Stated nominal energies per unit: Batt1 and Batt2 1066 kWh each, Batt3 843 kWh, Batt4 740 kWh, Batt5 to Batt8 774 kWh each, Batt9 LFP 738 kWh with 923 kWh also shown in parentheses by the report, and Batt10 LTO 230 kWh. The two LFP figures are preserved without inventing a gross/net interpretation.'
+    status: Stated
+    source: fielddata/loaders/m5bat_2023_04_SCHEMA.md, Units rating table, transcribing Report_04-2023.pdf p. 3, doi:10.18154/RWTH-2024-04895.
+    release_value: 'Stated nominal energies per unit: Batt1 and Batt2 1066 kWh each, Batt3 843 kWh, Batt4 740 kWh, Batt5 to Batt8 774 kWh each, Batt9 LFP 738 kWh with 923 kWh also shown in parentheses by the report, and Batt10 LTO 230 kWh. The two LFP figures are preserved without inventing a gross/net interpretation.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Ten battery units plus BESS (the plant connection point, not a unit and not counted). Batt1 (Pb1) is the same
+      physical string released on its own as m5bat-pbacid; decided (docs/DECISIONS.md O4): counted once, under
+      m5bat-pbacid, with m5bat-2023-04's cell count, energy and this one month's span adjusted to leave Pb1 out.
+      m5bat-2023-04 is marked (dagger) in docs/descriptor/TABLE2_packages.md for this shared unit.
+    status: Agree
+    source: >-
+      docs/DECISIONS.md O4; fielddata/loaders/m5bat_2023_04.py `systems()` (note column, "also released as
+      m5bat-pbacid"); fielddata/package_facts.csv m5bat-2023-04 units_released (10), cells_leadacid (1,222, "Pb1
+      excluded").
+    release_value: 'Ten battery units plus BESS (the plant connection point, not a unit and not counted). Batt1 (Pb1)
+      is the same physical string released on its own as m5bat-pbacid; decided (docs/DECISIONS.md O4): counted once,
+      under m5bat-pbacid, with m5bat-2023-04''s cell count, energy and this one month''s span adjusted to leave Pb1
+      out. m5bat-2023-04 is marked (dagger) in docs/descriptor/TABLE2_packages.md for this shared unit.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md m5bat-2023-04 row (dagger note) and D1 in docs/DECISIONS.md.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous record per unit, not windows or snippets: 2,592,000 rows (one calendar month, April 2023) per
+      file, 11 files (10 battery units + BESS). No gap, as established under Sampling interval.
+    status: Agree
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md (file description); check_m5bat_2023_04.py output (n_rows column);
+      fielddata/package_facts.csv m5bat-2023-04 data_card_record_length (2,592,000.0 rows median).
+    release_value: 'One continuous record per unit, not windows or snippets: 2,592,000 rows (one calendar month, April
+      2023) per file, 11 files (10 battery units + BESS). No gap, as established under Sampling interval.'
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv m5bat-2023-04 span_unit_years.'
+  - item: Label definitions and provenance
+    value: >-
+      No per-row fault or event label is released. Three events are reported only in the operating report's prose
+      (p. 5, not a released field): Pb3 cell-voltage measurement problems (8-18 April, no defective cell found), a
+      Pb3 inverter error (17 April), and a transformer shutdown causing a frequency-measurement gap (6 April,
+      06:33:48-07:11:00 UTC).
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md (three m5bat-2023-04 rows, all "Reported in operating report; not released as
+      an event label"); fielddata/loaders/m5bat_2023_04_SCHEMA.md, Events section.
+    release_value: 'No per-row fault or event label is released. Three events are reported only in the operating report''s
+      prose (p. 5, not a released field): Pb3 cell-voltage measurement problems (8-18 April, no defective cell found),
+      a Pb3 inverter error (17 April), and a transformer shutdown causing a frequency-measurement gap (6 April, 06:33:48-07:11:00
+      UTC).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md m5bat-2023-04 rows (fault_onset_timestamp is no).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Values are released as scaled integers per the report's own tables (0.1 A, 0.1 V, 0.1%, 0.1 degC where
+      applicable); the raw loader does not rescale them, and no filtering, interpolation or value removal beyond the
+      unused `interpolated` flag is stated. No sentinel convention is documented.
+    status: Stated
+    source: >-
+      fielddata/loaders/m5bat_2023_04_SCHEMA.md, Columns section; fielddata/package_facts.csv m5bat-2023-04
+      sentinels_documented (no).
+    release_value: Values are released as scaled integers per the report's own tables (0.1 A, 0.1 V, 0.1%, 0.1 degC
+      where applicable); the raw loader does not rescale them, and no filtering, interpolation or value removal beyond
+      the unused `interpolated` flag is stated. No sentinel convention is documented.
+    paper_value: unsplit
+    claims: []

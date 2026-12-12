@@ -76,3 +76,34 @@ def load(package: str, unit, clean=False, rules=None) -> pd.DataFrame:
         frame = pd.DataFrame(frame)
     masked = mask_values(frame, rules) if (clean and rules) else 0
     return finish(frame, package, clean, masked, unit=name, member=info.filename, kind=_kind(info.filename), vehicle=vehicle(info.filename))
+
+
+def standard_column(column, unit):
+    """Standard name of a released cell-voltage channel."""
+    import re
+    if match := re.fullmatch(r"cell_voltage_(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_mapping_adjust(result):
+    """Keep only the first elapsed-time source present."""
+    elapsed_sources = [column for column in ("time_ms", "time_s", "time_min", "time_h") if column in result]
+    for source in elapsed_sources[1:]:
+        result.pop(source)
+
+
+def standard_tier(converted_columns, raw):
+    return "per-cell" if any(column.startswith("cell_v_") for column in converted_columns) else "pack-only"
+
+
+def standard_systems_status(table, pack_only=None):
+    """Vehicle recordings are per-cell; laboratory reference recordings are not field units."""
+    table["data_tier"] = "per-cell"
+    if pack_only is not None and "unit" in table:
+        no_cells = table["unit"].str.contains(pack_only, case=False, regex=True)
+        table.loc[no_cells, "data_tier"] = "pack-only"
+    if "kind" in table:
+        non_vehicle = table["kind"] != "vehicle"
+        table.loc[non_vehicle, "standard_status"] = "blocked"
+        table.loc[non_vehicle, "standard_reason"] = "laboratory reference recordings are not field units"

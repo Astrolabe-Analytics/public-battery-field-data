@@ -1,0 +1,415 @@
+﻿# Validation source for the stanford_ev data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: Lanubile, A., Marini, G., Bosoni, P., Colombo, A., Paxton, W. and Onori, S., "Dataset - Feedback control bounds variability in large-scale
+#   electrochemical systems", Stanford Digital Repository, version 4 (2026-06-08), doi:10.25740/yx490wc6642. No paper yet; context from the group's companion
+#   paper on an apparently related vehicle, arXiv:2603.29107 / doi:10.1109/OJPEL.2026.3691252.
+# License: CC BY-NC-ND 4.0. Maintainer's decision (2026-10-13): the loader reads the original files only; no converted or derived data files from this
+#   release go into the repository or the export. This validation file and its check outputs record only aggregate facts and statistics measured from the
+#   data (row counts, fill shares, channel counts, medians, a sign-agreement count) -- the same kind of fact already committed for this release in
+#   fielddata/package_facts.csv (energy_mwh, span_unit_years, cells_liion) -- never a reformatted copy of the released signal arrays themselves.
+# Schema: fielddata/loaders/stanford_ev_SCHEMA.md. Facts: fielddata/package_facts.csv (stanford_ev rows, several data_card_* rows previously basis "open").
+# Check outputs (this run, memory-safe, one field session at a time): scripts/checks/validation/stanford_ev_stage3b.py ->
+#   reports/checks/validation/stanford_ev_stage3b_sessions.csv (5,413 of 5,416 sessions, 3 excluded on a load error), stanford_ev_stage3b.csv and .md,
+#   stanford_ev_stage3b_errors.csv. Also reused: scripts/checks/stanford_ev_timeline.py -> reports/checks/v12/stanford_ev_timeline_sessions.csv and
+#   _months.csv (2026-10-16, odometer and pack-fingerprint check against the companion paper's vehicle).
+dataset: stanford_ev
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Newly established in this run; previously recorded as not established ("Pack current logged, but its sign is not established",
+      scripts/facts/data_cards.py SIGN_INFO; fielddata/loaders/stanford_ev_SCHEMA.md, "Native current sign: not established in the available sources"). The
+      standard-view sign check (I_pack_bms against the step in SOC_pack_bms, the same method scripts/facts/data_cards.py::Unit.add uses for every other
+      release in this catalog) was run across all 5,413 successfully measured field sessions: of 1,052,183 current/SOC-step pairs above the per-session
+      noise threshold, only 773 (0.073%) agree with a charge-positive convention. That is, 99.93% of the time current and the following SOC change have
+      opposite sign, which is the signature of a discharge-positive convention (current positive while the pack's SOC falls), the same native convention
+      already established for changan, deng, ku_leuven_bev and beijing_ev in this catalog. This result should be treated as confirmed for this release:
+      the sample is large (over 1 million pairs) and the margin against the opposite convention is extreme (773 of 1,052,183, not a near-even split).
+    status: Measured
+    source: >-
+      Reports/checks/validation/stanford_ev_stage3b.py (sign-check method, mirroring scripts/facts/data_cards.py::Unit.add); reports/checks/validation/stanford_ev_stage3b_sessions.csv
+      (per-session sign_pairs, sign_agree columns, summed 1,052,183 and 773); stanford_ev_stage3b.md ("Current-sign check ... 773 of 1,052,183 steps agree
+      with charge positive (0.001)"); fielddata/loaders/stanford_ev_SCHEMA.md (prior "not established" statement, for contrast).
+    release_value: 'Newly established in this run; previously recorded as not established ("Pack current logged, but
+      its sign is not established", scripts/facts/data_cards.py SIGN_INFO; fielddata/loaders/stanford_ev_SCHEMA.md,
+      "Native current sign: not established in the available sources"). The standard-view sign check (I_pack_bms against
+      the step in SOC_pack_bms, the same method scripts/facts/data_cards.py::Unit.add uses for every other release in
+      this catalog) was run across all 5,413 successfully measured field sessions: of 1,052,183 current/SOC-step pairs
+      above the per-session noise threshold, only 773 (0.073%) agree with a charge-positive convention. That is, 99.93%
+      of the time current and the following SOC change have opposite sign, which is the signature of a discharge-positive
+      convention (current positive while the pack''s SOC falls), the same native convention already established for
+      changan, deng, ku_leuven_bev and beijing_ev in this catalog. This result should be treated as confirmed for this
+      release: the sample is large (over 1 million pairs) and the margin against the opposite convention is extreme
+      (773 of 1,052,183, not a near-even split).'
+    paper_value: ''
+    claims:
+      - 'unresolved: scripts/facts/data_cards.py''s SIGN_INFO entry for stanford_ev and fielddata/loaders/stanford_ev_SCHEMA.md''s
+        "Native current sign - not established" sentence should both be updated to "native discharge positive, measured"
+        the next time either file is edited'
+      - 'unresolved: no claim in this stage otherwise depended on the sign, since the release was previously unmeasured
+        for this field.'
+  - item: Current units
+    value: >-
+      Amperes, by the released column name (I_pack_bms) and its role alongside V_pack_bms (also named and unitted in volts) in the schema's Field signals
+      table; the schema does not quote a raw magnitude range, but 100% of rows are filled with a nonzero value in 96.2% of them (measured, this run), a
+      plausible profile for a continuously logged EV pack current.
+    status: Stated
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals (as released)" table, I_pack_bms "pack current"); reports/checks/validation/stanford_ev_stage3b.md
+      (current filled 100.0%, 96.2% nonzero, over 1,317,923,759 pack-signal rows).
+    release_value: Amperes, by the released column name (I_pack_bms) and its role alongside V_pack_bms (also named and
+      unitted in volts) in the schema's Field signals table; the schema does not quote a raw magnitude range, but 100%
+      of rows are filled with a nonzero value in 96.2% of them (measured, this run), a plausible profile for a continuously
+      logged EV pack current.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every current-based statistic for stanford_ev now has a measured fill/nonzero share to cite,
+        replacing the "open" basis previously recorded in fielddata/package_facts.csv (data_card_pack_current).'
+  - item: Voltage units
+    value: >-
+      Volts, stated for both V_pack_bms (pack voltage) and V_cell_bms (108 cell voltages) in the schema's Field signals table. Measured, this run: both
+      columns are filled in 100% of pack-signal rows across all 5,413 sessions; the companion pack-fingerprint check (stanford_ev_timeline.py) filters cell
+      voltages to the physically plausible 2.5 to 4.5 V band before computing its sag fingerprint, and that filter passes enough rows in every sampled
+      session (at least 10 of each) to build the fingerprint, consistent with the released values being genuine cell voltages in volts, not another scale.
+    status: Agree
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals (as released)" table, V_pack_bms, V_cell_bms); reports/checks/validation/stanford_ev_stage3b.md
+      (voltage filled 100.0%); scripts/checks/stanford_ev_timeline.py (`fingerprint()`, "ok = (cells > 2.5).all(axis=1) & (cells < 4.5).all(axis=1)").
+    release_value: 'Volts, stated for both V_pack_bms (pack voltage) and V_cell_bms (108 cell voltages) in the schema''s
+      Field signals table. Measured, this run: both columns are filled in 100% of pack-signal rows across all 5,413
+      sessions; the companion pack-fingerprint check (stanford_ev_timeline.py) filters cell voltages to the physically
+      plausible 2.5 to 4.5 V band before computing its sag fingerprint, and that filter passes enough rows in every
+      sampled session (at least 10 of each) to build the fingerprint, consistent with the released values being genuine
+      cell voltages in volts, not another scale.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every voltage figure for stanford_ev (pack and the 108 cell channels) now has a measured fill
+        share'
+      - 'unresolved: the energy_mwh figure (0.0914 MWh) in fielddata/package_facts.csv already used V_pack_bms and
+        SOC_pack_bms together, consistent with this item.'
+  - item: Sampling interval
+    value: >-
+      Each signal has its own rate, stated for one example driving session in the schema ("pack signals every 0.01 s, cell voltages every 0.1 s, pack
+      temperature every 0.5 s, module temperatures every 1 s") and now confirmed as the session-median rate across all 5,413 measured sessions, not just one
+      example: pack current/voltage/SOC 0.01 s (p10 0.01, p90 0.01), cell voltages 0.1 s, module temperatures 1.0 s, pack temperature 0.5 s. There is
+      therefore no single "stanford_ev sampling interval"; any single-number data-card figure must specify which of the four rates it refers to (the
+      previous "open" basis in fielddata/package_facts.csv for data_card_sampling_interval_s should become this four-way figure, not one number).
+    status: Agree
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals (as released)", "in one driving session"); reports/checks/validation/stanford_ev_stage3b.md
+      ("Sampling interval, session-median seconds: pack current/voltage/SOC 0.01 ..., cell voltages 0.1, module temperatures 1.0, pack temperature 0.5").
+    release_value: 'Each signal has its own rate, stated for one example driving session in the schema ("pack signals
+      every 0.01 s, cell voltages every 0.1 s, pack temperature every 0.5 s, module temperatures every 1 s") and now
+      confirmed as the session-median rate across all 5,413 measured sessions, not just one example: pack current/voltage/SOC
+      0.01 s (p10 0.01, p90 0.01), cell voltages 0.1 s, module temperatures 1.0 s, pack temperature 0.5 s. There is
+      therefore no single "stanford_ev sampling interval"; any single-number data-card figure must specify which of
+      the four rates it refers to (the previous "open" basis in fielddata/package_facts.csv for data_card_sampling_interval_s
+      should become this four-way figure, not one number).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any rows-per-hour or rate-of-change figure for stanford_ev must specify the signal'
+      - 'unresolved: data_card_record_length figures (see Window and snippet structure) are specific to the pack-signal
+        (V_pack_bms) row count, the fastest-logged channel alongside current and voltage.'
+  - item: Timestamps and time zone
+    value: >-
+      Absolute, built from the session file name (`yyyymmdd_hhmmss`, "the session start comes from the file name", schema) plus each signal's own `t`
+      (seconds from that start, measured per-session in this run as duration_s). No single released column carries a per-row calendar timestamp; no source
+      states a time zone for the file-name clock. The record does not name the vehicle or confirm its home location; the companion paper's candidate
+      vehicle is driven "in the San Francisco Bay Area, CA" (arXiv:2603.29107), which would suggest US Pacific time if this is the same region, but that
+      vehicle match is explicitly not assumed for this release (see Unit identity and overlaps), so the time zone is not established, only plausible.
+    status: Inferred
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Files" section, "named by start time yyyymmdd_hhmmss"; "Field signals" section, t "seconds from the session
+      start"); reports/checks/validation/stanford_ev_stage3b.md ("Timestamps: absolute, built from the session file name ... plus each signal's own t");
+      arXiv:2603.29107 (companion paper, San Francisco Bay Area).
+    release_value: Absolute, built from the session file name (`yyyymmdd_hhmmss`, "the session start comes from the
+      file name", schema) plus each signal's own `t` (seconds from that start, measured per-session in this run as duration_s).
+      No single released column carries a per-row calendar timestamp; no source states a time zone for the file-name
+      clock. The record does not name the vehicle or confirm its home location; the companion paper's candidate vehicle
+      is driven "in the San Francisco Bay Area, CA" (arXiv:2603.29107), which would suggest US Pacific time if this
+      is the same region, but that vehicle match is explicitly not assumed for this release (see Unit identity and overlaps),
+      so the time zone is not established, only plausible.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (3.547) in fielddata/package_facts.csv uses the file-name clock directly (first
+        session start to last session end), not a confirmed-zone calendar date'
+      - 'unresolved: no claim can assign a specific UTC offset to any stanford_ev row.'
+  - item: Channel order and indexing
+    value: >-
+      V_cell_bms has 108 columns, measured as exactly 108 in every one of the 5,413 sessions (never fewer or more), i.e. a fixed channel count, not merely a
+      typical one. What physical arrangement those 108 channels follow (108 series positions, or some other grouping) is not stated for this specific
+      release: the companion paper's candidate vehicle is 4P108S (432 cells, 108 series positions each a 4-cell parallel group), but that vehicle match is
+      explicitly not assumed here (Unit identity and overlaps), so the 108-channel count is kept as the release's own channel count (project rule C1), not
+      asserted to be 108 series positions of a stated parallel count.
+      cell_voltage_channels = 0 describes the default pack-signal standard view (signal="V_pack_bms"), not the full release.
+      The release separately contains 108 cell-voltage channels in V_cell_bms, selectable in the loader with signal="V_cell_bms".
+    status: Measured
+    source: >-
+      Reports/checks/validation/stanford_ev_stage3b_sessions.csv (cell_channels column, 108 in all 5,413 rows); fielddata/package_facts.csv (stanford_ev,
+      cells_liion, 108, cell_channels_measured, 108, note on the Audi e-tron non-match); docs/DECISIONS.md, rule C1;
+      fielddata/loaders/stanford_ev.py, load() signal selector; fielddata/_standard.py, raw_frame() default signal.
+    release_value: 'V_cell_bms has 108 columns, measured as exactly 108 in every one of the 5,413 sessions (never fewer
+      or more), i.e. a fixed channel count, not merely a typical one. What physical arrangement those 108 channels follow
+      (108 series positions, or some other grouping) is not stated for this specific release: the companion paper''s
+      candidate vehicle is 4P108S (432 cells, 108 series positions each a 4-cell parallel group), but that vehicle match
+      is explicitly not assumed here (Unit identity and overlaps), so the 108-channel count is kept as the release''s
+      own channel count (project rule C1), not asserted to be 108 series positions of a stated parallel count.
+      cell_voltage_channels = 0 describes the default pack-signal standard view (signal="V_pack_bms"), not the full release.
+      The release separately contains 108 cell-voltage channels in V_cell_bms, selectable in the loader with signal="V_cell_bms".'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cell_channels_measured = 108 in fielddata/package_facts.csv now has a full-release confirmation
+        (every session, not a sample)'
+      - 'unresolved: no claim that a V_cell_bms channel is a single physical cell versus a parallel group can be
+        supported without the vehicle match this release''s record withholds.'
+  - item: Temperature channels and units
+    value: >-
+      73 channels total: T_pack_bms (1, uint8 as released, degC by name) and T_module_bms (72, "module temperatures, 2 per module (degC)", schema), measured
+      as exactly 72 in every one of the 5,413 sessions. The Laboratory Dataset's module files (Module_01 to Module_36) corroborate a 36-module pack
+      (36 x 2 = 72), though that file-naming evidence is from the laboratory campaigns, not the field vehicle's own metadata.
+    status: Measured
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals" table, T_module_bms, T_pack_bms; "Laboratory Dataset" file list, Module_01 to Module_36);
+      reports/checks/validation/stanford_ev_stage3b_sessions.csv (module_temp_channels column, 72 in all 5,413 rows; pack_temp_rows column).
+    release_value: '73 channels total: T_pack_bms (1, uint8 as released, degC by name) and T_module_bms (72, "module
+      temperatures, 2 per module (degC)", schema), measured as exactly 72 in every one of the 5,413 sessions. The Laboratory
+      Dataset''s module files (Module_01 to Module_36) corroborate a 36-module pack (36 x 2 = 72), though that file-naming
+      evidence is from the laboratory campaigns, not the field vehicle''s own metadata.'
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv''s data_card_temperature row for stanford_ev (previously "open")
+        can now read "73 channels (1 pack, 72 module)".'
+  - item: SOC source
+    value: >-
+      SOC_pack_bms, the pack's own BMS estimate (named directly in the schema's Field signals table, no further provenance stated). Measured, this run:
+      filled in 100% of pack-signal rows, no values outside 0-100% in any of the 5,413 sessions (soc_out_of_range sums to 0). The median per-session SOC
+      range is narrow: minimum 56.6%, maximum 66.1% (median across sessions), i.e. the field record as a whole rarely reaches very low or very high SOC
+      within a single session; this narrow per-session band does not by itself mean the vehicle as a whole avoids full cycles, since separate charging and
+      driving sessions can each cover a different, still-partial, band.
+    status: Stated
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals" table, SOC_pack_bms); reports/checks/validation/stanford_ev_stage3b.md ("SOC: ... 100.0%),
+      0 rows outside 0-100%, median per-session minimum 56.6%, maximum 66.1%").
+    release_value: 'SOC_pack_bms, the pack''s own BMS estimate (named directly in the schema''s Field signals table,
+      no further provenance stated). Measured, this run: filled in 100% of pack-signal rows, no values outside 0-100%
+      in any of the 5,413 sessions (soc_out_of_range sums to 0). The median per-session SOC range is narrow: minimum
+      56.6%, maximum 66.1% (median across sessions), i.e. the field record as a whole rarely reaches very low or very
+      high SOC within a single session; this narrow per-session band does not by itself mean the vehicle as a whole
+      avoids full cycles, since separate charging and driving sessions can each cover a different, still-partial, band.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for stanford_ev should note this release''s narrow median per-session
+        SOC band is a session-level statistic, not evidence the vehicle''s cumulative SOC range (across all sessions)
+        is similarly narrow.'
+  - item: Pack-voltage meaning
+    value: >-
+      V_pack_bms, stated directly as pack voltage in the schema's Field signals table and the standard-view mapping (unchanged, `pack_voltage`). Measured,
+      this run: filled in 100% of pack-signal rows across all 5,413 sessions. No cell-level cross-check (summing 108 cell voltages against pack voltage) was
+      run in this stage, unlike giu_ebike's `valid` flag check, because no equivalent released flag or stated relationship exists for this release.
+    status: Stated
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Field signals" table, V_pack_bms; "Standard view" table, V_pack_bms -> pack_voltage, unchanged);
+      reports/checks/validation/stanford_ev_stage3b.md (voltage filled 100.0%).
+    release_value: 'V_pack_bms, stated directly as pack voltage in the schema''s Field signals table and the standard-view
+      mapping (unchanged, `pack_voltage`). Measured, this run: filled in 100% of pack-signal rows across all 5,413 sessions.
+      No cell-level cross-check (summing 108 cell voltages against pack voltage) was run in this stage, unlike giu_ebike''s
+      `valid` flag check, because no equivalent released flag or stated relationship exists for this release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a stanford_ev-based analysis'
+      - 'unresolved: no released field lets pack voltage be cross-checked against the sum of cell voltages for this
+        release, unlike giu_ebike.'
+  - item: Missing-value placeholders
+    value: >-
+      One documented absence: "some sessions release Mileage_bms as NaN (1 of 58 sampled)" (schema); re-confirmed in this run's re-execution of
+      scripts/checks/stanford_ev_timeline.py (1 of 58 sampled sessions NaN). No sentinel/placeholder magnitude search (for example a fixed error code in
+      current, voltage or temperature) was run for this release in this stage; none is documented by the publisher, and fielddata/package_facts.csv already
+      records sentinels_documented = no. Separately, 3 of 5,416 field sessions (0.055%) raised a load error in this run's one-session-at-a-time measurement
+      (2 `IndexError`, from an unusual array shape in one signal's struct; 1 `MemoryError` on a single session's array, unrelated to the release-wide
+      MemoryError this script was written to avoid) and are excluded from every aggregate above; these are loader/parsing limitations on three individual
+      files, not evidence of a release-wide sentinel convention.
+    status: Stated
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("mileage() returns None for them"); fielddata/package_facts.csv (stanford_ev, sentinels_documented, no);
+      reports/checks/validation/stanford_ev_stage3b_errors.csv (the 3 sessions and their error text); scripts/checks/stanford_ev_timeline.py re-run in this
+      session ("mileage sample: 58 sessions, 1 NaN as released").
+    release_value: 'One documented absence: "some sessions release Mileage_bms as NaN (1 of 58 sampled)" (schema); re-confirmed
+      in this run''s re-execution of scripts/checks/stanford_ev_timeline.py (1 of 58 sampled sessions NaN). No sentinel/placeholder
+      magnitude search (for example a fixed error code in current, voltage or temperature) was run for this release
+      in this stage; none is documented by the publisher, and fielddata/package_facts.csv already records sentinels_documented
+      = no. Separately, 3 of 5,416 field sessions (0.055%) raised a load error in this run''s one-session-at-a-time
+      measurement (2 `IndexError`, from an unusual array shape in one signal''s struct; 1 `MemoryError` on a single
+      session''s array, unrelated to the release-wide MemoryError this script was written to avoid) and are excluded
+      from every aggregate above; these are loader/parsing limitations on three individual files, not evidence of a
+      release-wide sentinel convention.'
+    paper_value: ''
+    claims:
+      - 'unresolved: No stanford_ev statistic in the data card is currently masked for an undocumented placeholder'
+      - 'unresolved: the 3 unreadable sessions are excluded from the row/fill totals in this card, a less than 0.1%
+        reduction in session count.'
+  - item: Chemistry
+    value: >-
+      Not released or stated anywhere held for this release; no paper exists yet for it, and the record itself does not name a chemistry.
+    status: Not logged
+    source: >-
+      Fielddata/package_facts.csv (stanford_ev, chemistry, "", basis not_in_release); fielddata/loaders/stanford_ev_SCHEMA.md (no chemistry statement
+      anywhere in the schema).
+    release_value: Not released or stated anywhere held for this release; no paper exists yet for it, and the record
+      itself does not name a chemistry.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md stanford_ev row ("not stated")'
+      - 'unresolved: no voltage-based fault rule tuned to a specific chemistry can be justified for this release.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      108 cell-voltage channels, counted as released cells per the project's rule (package_facts.csv, docs/DECISIONS.md rule C1), because this vehicle is
+      explicitly not matched to the companion paper's 4P108S Audi e-tron (432 cells): that paper's car was driven until January 2024 and its pack then taken
+      apart, while this release's field sessions continue, with a continuously rising odometer (4,748 to 85,391 km across a 58-session sample, zero
+      decreases) and a stable pack cell-voltage-offset fingerprint, to April 2025 (`scripts/checks/stanford_ev_timeline.py`, re-run in this session: baseline
+      early-pre-2024-vs-late-pre-2024 fingerprint correlation r = 0.929; late-pre-2024-vs-post-2024 r = 0.950; all-pre-2024-vs-post-2024 r = 0.951 -- the
+      post-cutoff correlation is at least as high as the pre-cutoff baseline itself, supporting one continuous pack, not a replacement). Whether the 108
+      channels are single cells or parallel groups (as for the paper's 4P grouping) is therefore not established for this release's actual vehicle; the
+      Laboratory Dataset's 36 module files are consistent with but do not prove a 36-module, 108-series layout for the field vehicle specifically.
+    status: Inferred
+    source: >-
+      Fielddata/package_facts.csv (stanford_ev, cells_liion, 108, full note on the non-match); docs/DECISIONS.md, rule C1 (full wording);
+      reports/checks/v12/stanford_ev_timeline_sessions.csv and the script's console output re-run in this session (fingerprint correlations, mileage
+      monotonicity); doi:10.1109/OJPEL.2026.3691252 (companion paper, 4P108S, 432 cells, pack disassembled after January 2024).
+    release_value: '108 cell-voltage channels, counted as released cells per the project''s rule (package_facts.csv,
+      docs/DECISIONS.md rule C1), because this vehicle is explicitly not matched to the companion paper''s 4P108S Audi
+      e-tron (432 cells): that paper''s car was driven until January 2024 and its pack then taken apart, while this
+      release''s field sessions continue, with a continuously rising odometer (4,748 to 85,391 km across a 58-session
+      sample, zero decreases) and a stable pack cell-voltage-offset fingerprint, to April 2025 (`scripts/checks/stanford_ev_timeline.py`,
+      re-run in this session: baseline early-pre-2024-vs-late-pre-2024 fingerprint correlation r = 0.929; late-pre-2024-vs-post-2024
+      r = 0.950; all-pre-2024-vs-post-2024 r = 0.951 -- the post-cutoff correlation is at least as high as the pre-cutoff
+      baseline itself, supporting one continuous pack, not a replacement). Whether the 108 channels are single cells
+      or parallel groups (as for the paper''s 4P grouping) is therefore not established for this release''s actual vehicle;
+      the Laboratory Dataset''s 36 module files are consistent with but do not prove a 36-module, 108-series layout
+      for the field vehicle specifically.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md stanford_ev row ("108 Li-ion")'
+      - 'unresolved: this figure is a lower bound if the field vehicle in fact has a parallel grouping like the
+        companion paper''s car, which cannot be confirmed without a stated vehicle identity.'
+  - item: Nominal pack voltage
+    value: Not stated. The release does not establish cathode chemistry or vehicle identity. The companion paper's Audi e-tron rating and 4P108S layout are not assigned to this vehicle.
+    status: Unknown
+    source: fielddata/loaders/stanford_ev_SCHEMA.md; reports/candidates/stanford_ev/NOTES.md, Vehicle not matched to the companion paper; doi:10.25740/yx490wc6642.
+    release_value: Not stated. The release does not establish cathode chemistry or vehicle identity. The companion paper's Audi e-tron rating and 4P108S layout are not assigned to this vehicle.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Estimated from data: 91.4 kWh present usable energy, saved median over 251 charging sessions with at least 40 SOC percentage points. Method integrates current, divides by BMS SOC swing and multiplies by mean pack voltage, allowing no gap over 300 s. Not a stated nominal rating. The companion paper''s 95 kWh is not assigned to this unmatched vehicle.'
+    status: Inferred
+    source: reports/checks/v12/stanford_ev_energy.csv (EV1); scripts/checks/v12_energy.py; fielddata/package_facts.csv, stanford_ev energy_mwh; reports/candidates/stanford_ev/NOTES.md, vehicle non-match.
+    release_value: 'Estimated from data: 91.4 kWh present usable energy, saved median over 251 charging sessions with at least 40 SOC percentage points. Method integrates current, divides by BMS SOC swing and multiplies by mean pack voltage, allowing no gap over 300 s. Not a stated nominal rating. The companion paper''s 95 kWh is not assigned to this unmatched vehicle.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      One vehicle, EV1 (the record's own placeholder name, not stated by the publisher). Maintainer's decision (2026-10-16): not taken to be the companion
+      paper's Audi e-tron, because that paper's pack was removed after January 2024 while this release shows one pack in continuous use (same cell-voltage
+      fingerprint, rising odometer, no reset) through April 2025, re-confirmed in this run (see Pack configuration). No other release in this catalog
+      overlaps domain, logger or scale with stanford_ev (a single long-duration MATLAB-logged US passenger EV with cell-level voltage and module
+      temperature); docs/DECISIONS.md records no cross-release overlap finding for stanford_ev beyond the companion-paper non-match itself.
+    status: Agree
+    source: >-
+      Fielddata/package_facts.csv (stanford_ev, units_released, 1; cells_liion note, full non-match reasoning, "Maintainer, 2026-10-16: the match cannot be
+      shown, so the data's count is used."); docs/DECISIONS.md, rule C1; scripts/checks/stanford_ev_timeline.py and its re-run in this session.
+    release_value: 'One vehicle, EV1 (the record''s own placeholder name, not stated by the publisher). Maintainer''s
+      decision (2026-10-16): not taken to be the companion paper''s Audi e-tron, because that paper''s pack was removed
+      after January 2024 while this release shows one pack in continuous use (same cell-voltage fingerprint, rising
+      odometer, no reset) through April 2025, re-confirmed in this run (see Pack configuration). No other release in
+      this catalog overlaps domain, logger or scale with stanford_ev (a single long-duration MATLAB-logged US passenger
+      EV with cell-level voltage and module temperature); docs/DECISIONS.md records no cross-release overlap finding
+      for stanford_ev beyond the companion-paper non-match itself.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md stanford_ev unit count (1)'
+      - 'unresolved: no record of cross-release duplication for stanford_ev exists to contradict, beyond the deliberate
+        non-match with the companion paper''s own vehicle.'
+  - item: Window and snippet structure
+    value: >-
+      5,416 field sessions (1,094 Charging, 4,322 Driving), one MATLAB file per session, from 2021-09-21 23:45:39 to 2025-04-09 16:35:21; measured in this
+      run on 5,413 of them (3 excluded on a load error, see Missing-value placeholders). The card's record length is raw rows per vehicle:
+      1,320,549,781 rows for the one vehicle, not rows per session (data/data_cards.csv, rows_per_unit_median).
+      Separate per-session context: median 72,855 pack-signal rows (range 80
+      to 20,079,727), median 0.203 h (range 0.0 to 55.777 h); 3,682.8 h summed over all sessions (760,222,188 pack-signal rows in Charging sessions,
+      557,701,571 in Driving). Separately, the Laboratory Dataset (48 + 52 = 100 files, 5 of the first campaign's files empty as released, one file per
+      module in named test folders) is a distinct, non-continuous set not covered by this measurement.
+    status: Measured
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("Files" section); reports/checks/validation/stanford_ev_stage3b.md (session counts, record-length and hours
+      figures, total pack-signal hours); reports/checks/validation/stanford_ev_stage3b_sessions.csv (per-session rows_pack_ref, duration_s);
+      data/data_cards.csv (stanford_ev, rows_per_unit_median); fielddata/package_facts.csv (data_card_record_length).
+    release_value: '5,416 field sessions (1,094 Charging, 4,322 Driving), one MATLAB file per session, from 2021-09-21
+      23:45:39 to 2025-04-09 16:35:21; measured in this run on 5,413 of them (3 excluded on a load error, see Missing-value
+      placeholders). The card''s record length is raw rows per vehicle: 1,320,549,781 rows for the one vehicle, not rows
+      per session (data/data_cards.csv, rows_per_unit_median). Separate per-session context: median 72,855 pack-signal rows (range 80 to 20,079,727), median 0.203
+      h (range 0.0 to 55.777 h); 3,682.8 h summed over all sessions (760,222,188 pack-signal rows in Charging sessions,
+      557,701,571 in Driving). Separately, the Laboratory Dataset (48 + 52 = 100 files, 5 of the first campaign''s files
+      empty as released, one file per module in named test folders) is a distinct, non-continuous set not covered by
+      this measurement.'
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv data_card_record_length is "1320549781 rows median" per vehicle
+        (one vehicle). The per-session median is separate context, not this fact.'
+      - 'unresolved: any claim of a single "typical session length" for stanford_ev should quote this very wide
+        range, not just the median.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released; this release is a feedback-control/variability study, not a fault-detection dataset.
+      docs/descriptor/TABLE3_faults.md has no stanford_ev row, and fielddata/package_facts.csv already records fault_onset_timestamp = no.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md (no label column anywhere in the schema); fielddata/package_facts.csv (stanford_ev, fault_onset_timestamp,
+      no); docs/descriptor/TABLE3_faults.md (no stanford_ev row).
+    release_value: No fault, event or anomaly label of any kind is released; this release is a feedback-control/variability
+      study, not a fault-detection dataset. docs/descriptor/TABLE3_faults.md has no stanford_ev row, and fielddata/package_facts.csv
+      already records fault_onset_timestamp = no.
+    paper_value: ''
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: "a passenger electric vehicle" (data record description).
+    status: Stated
+    source: >-
+      Stanford Digital Repository record, landing page description.
+    release_value: >-
+      Stated: "a passenger electric vehicle" (data record description).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known for the field or laboratory values themselves ("None known. clean=True masks nothing", schema). The release's only documented restriction
+      is the CC BY-NC-ND 4.0 license, which the maintainer has translated into a repository rule (2026-10-13): read the original files only, publish no
+      converted or derived data file from this release, and give it no preview image. This validation stage follows that rule: every output written in
+      this run (stanford_ev_stage3b_sessions.csv, stanford_ev_stage3b.csv/.md) holds only aggregate statistics (counts, percentages, medians, a
+      sign-agreement share), never a reformatted copy of a released signal's own values.
+    status: Stated
+    source: >-
+      Fielddata/loaders/stanford_ev_SCHEMA.md ("License" section; "Cleaning" section); reports/checks/validation/stanford_ev_stage3b.py (module docstring,
+      restating the license rule and how this script's outputs comply with it).
+    release_value: 'None known for the field or laboratory values themselves ("None known. clean=True masks nothing",
+      schema). The release''s only documented restriction is the CC BY-NC-ND 4.0 license, which the maintainer has translated
+      into a repository rule (2026-10-13): read the original files only, publish no converted or derived data file from
+      this release, and give it no preview image. This validation stage follows that rule: every output written in this
+      run (stanford_ev_stage3b_sessions.csv, stanford_ev_stage3b.csv/.md) holds only aggregate statistics (counts, percentages,
+      medians, a sign-agreement share), never a reformatted copy of a released signal''s own values.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Every stanford_ev statistic in the data card and docs/descriptor/TABLE2_packages.md is computed
+        on the as-released MATLAB values, with no cleaning step to account for'
+      - 'unresolved: no stanford_ev output in this repository reproduces the release''s own signal arrays.'

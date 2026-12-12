@@ -1,4 +1,4 @@
-"""Check the new on-deck entries against public metadata, without downloading data.
+"""Check screened entries against public metadata, without downloading data.
 
 Reads the registry, RWTH's deposited DOI metadata, Zenodo's record metadata and
 the author's versioned GitHub file tree. Writes reports/checks/ondeck_metadata.json.
@@ -27,7 +27,7 @@ def metadata(url: str) -> dict:
 
 def check(document: dict) -> list[str]:
     errors = []
-    for name in ("rwth_commercial_fleet", "cornejo_stabl"):
+    for name in ("rwth_commercial_fleet",):
         if name not in CANDIDATES or name in PACKAGES:
             errors.append(f"{name}: must be on deck, not admitted")
     rwth = CANDIDATES["rwth_commercial_fleet"]
@@ -35,7 +35,7 @@ def check(document: dict) -> list[str]:
         errors.append("RWTH license must remain unconfirmed pending publisher evidence")
     if "Battery Electric Vehicles in Commercial Fleets" not in document["rwth"]["title"]:
         errors.append("RWTH publisher title differs from the intended dataset")
-    cornejo = CANDIDATES["cornejo_stabl"]
+    cornejo = PACKAGES["cornejo_stabl"]
     source = document["cornejo"]
     if (source["title"], source["version"], source["license"]) != ("BatteryRecursiveGPs.jl", "v0.1.0", "mit-license"):
         errors.append("Cornejo publisher title, version or license differs")

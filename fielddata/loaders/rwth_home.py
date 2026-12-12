@@ -83,3 +83,70 @@ def load(unit, month=None, clean=False):
     out = concat(frames, _PACKAGE, clean, unit=name, months=wanted)
     out["unit"] = name
     return out.set_index("Time").sort_index(kind="stable")
+
+
+def iter_load(unit, month=None, clean=False, chunksize=100_000, engine="pandas"):
+    """Yield bounded CSV batches in released member order, without sorting or cleaning."""
+    if chunksize < 1:
+        raise ValueError("chunksize must be positive")
+    if engine not in {"pandas", "arrow"}:
+        raise ValueError("engine must be 'pandas' or 'arrow'")
+    name = f"{int(unit):02d}"
+    lookup = dict(months(name))
+    wanted = list(lookup) if month is None else as_list(month, [])
+    with zipfile.ZipFile(_archive(name)) as archive:
+        for m in wanted:
+            if m not in lookup:
+                raise ValueError(f"{_PACKAGE}: system {name} has no month {m}")
+            with archive.open(lookup[m]) as source:
+                if engine == "arrow":
+                    import pyarrow as pa
+                    import pyarrow.csv as pacsv
+                    from pandas._libs.parsers import STR_NA_VALUES
+
+                    columns = ["Time", "P_in_W", "V_in_V", "I_in_A", "T_Bat_in_C",
+                               "T_Room_in_C", "Interpolated"]
+                    table = pacsv.read_csv(
+                        source, read_options=pacsv.ReadOptions(use_threads=True),
+                        convert_options=pacsv.ConvertOptions(
+                            include_columns=columns,
+                            column_types={column: pa.string() for column in columns},
+                            null_values=sorted(STR_NA_VALUES), strings_can_be_null=True))
+                    reader = (table.slice(start, chunksize).to_pandas()
+                              for start in range(0, table.num_rows, chunksize))
+                else:
+                    reader = pd.read_csv(source, chunksize=chunksize)
+                try:
+                    for frame in reader:
+                        if engine == "arrow":
+                            for column in columns[1:]:
+                                frame[column] = pd.to_numeric(frame[column], errors="raise")
+                        frame["Time"] = pd.to_datetime(frame["Time"], format="%d-%b-%Y %H:%M:%S")
+                        frame["unit"] = name
+                        yield finish(frame.set_index("Time"), _PACKAGE, clean, 0, unit=name, months=[m])
+                finally:
+                    reader.close()
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "charge positive (paper and SI)"
+STANDARD_MAPPING = {"I_in_A": ("pack_current", 1), "V_in_V": ("pack_voltage", 1),
+                    "P_in_W": ("pack_power", 0.001), "T_Bat_in_C": ("temperature", 1),
+                    "T_Room_in_C": ("room_temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "01", "month": "2019-06"}
+QUICKSTART_PLOT = ("V_in_V", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one archive per system")
+
+# Verified-copy hooks (fielddata/processed.py reads these; moved from shared code in row 38).
+def copy_raw_frames(package, unit, chunksize, engine):
+    return iter_load(unit, chunksize=chunksize, engine=engine)
+
+
+def copy_build_frames(package, unit, chunksize):
+    return iter_load(unit, chunksize=chunksize), False

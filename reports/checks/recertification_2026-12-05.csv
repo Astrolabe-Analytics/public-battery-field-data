@@ -1,0 +1,35 @@
+stage,package,unit,status,rows,seconds,loader_sha256,copy_fingerprint,detail
+preflight,m5bat-pbacid,Pb1:bms,equal,249423269,168.736,d223db780b49852ff5af7e6802d61abf83b5c3d727204045c2bfe61e8d99844d,ab961c6055685b7586d3b32497179a061390ac8835129ea1d0bddcc262b5345a,
+preflight,zhou2026,vehicle69,equal,5015309,409.551,3e84d0ad6b7b435943802f48ce8eb6162d31447b6d6f208121d6b3b2fa1a73f6,0c0f62aa7fcac4a64daa98dc79f145413f68fbfc01ccbb2f5893d516066c00b9,
+preflight,beijing_ev,2018-10-07,equal,2920,0.171,06893e0627b2fb504357780d6d66cebe2239cfe9250e69a75fecef0be2838d1b,e619b10551410d286f32b56ae8da983951c5387e1238eb77ef1e3c720c678d0d,
+preflight,fei_bus,vin19,equal,71,0.008,4fb59ffd8afd6130bb2f60bff0acf620eee8b8e7ace2dd18a706c18114e08648,fdacb5205b52ef697d4ab6cbd134f3981bac90943ce0ee2dd1fa1d8a8ceafdc5,
+verification,m5bat-pbacid,Pb1:bms,reverified,249423269,233.27,,,
+verification,m5bat-pbacid,Pb1:bsc,reverified,251662700,372.208,,,
+verification,zhou2026,vehicle69,reverified,5015309,438.805,,,
+verification,zhou2026,vehicle45,reverified,6103094,521.814,,,
+quarantine,zhou2026,LFP01,preserved,5118176,,,,"{""orphans"": 82488, ""logical_bytes"": 10352868307, ""allocated_bytes_estimate_512KiB_clusters"": 43247468544, ""referenced_parts_preserved"": 1120, ""referenced_stats_match"": true, ""quarantine_folder"": ""unit=LFP01""}"
+difference,zhou2026,LFP01,different,,,,,"{""row"": 0, ""column"": ""time"", ""raw"": ""Timestamp('2019-10-22 14:12:08')"", ""copy"": ""Timestamp('2019-05-05 12:12:11')"", ""raw_dtype"": ""datetime64[ns]"", ""copy_dtype"": ""datetime64[ns]""}"
+verification,zhou2026,LFP01,error,0,51.014,,,"{""row"": 0, ""column"": ""time"", ""raw"": ""Timestamp('2019-10-22 14:12:08')"", ""copy"": ""Timestamp('2019-05-05 12:12:11')"", ""raw_dtype"": ""datetime64[ns]"", ""copy_dtype"": ""datetime64[ns]""}"
+verification,beijing_ev,2018-01-03,reverified,2610,3.092,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-01-17,reverified,2237,0.403,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-04-08,reverified,2565,0.432,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-04-19,reverified,2328,0.407,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-07-14,reverified,2593,0.441,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-07-28,reverified,2685,0.402,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-10-07,reverified,2920,0.43,,,"; parts before=1, after=1"
+verification,beijing_ev,2018-10-28,reverified,4023,0.456,,,"; parts before=1, after=1"
+verification,beijing_ev,2019-01-13,reverified,2705,0.409,,,"; parts before=1, after=1"
+verification,beijing_ev,2019-01-21,reverified,2214,0.402,,,"; parts before=1, after=1"
+verification,beijing_ev,2019-08-07,reverified,2583,0.391,,,"; parts before=1, after=1"
+verification,beijing_ev,2019-08-15,reverified,2527,0.401,,,"; parts before=1, after=1"
+verification,fei_bus,vin1,reverified,101,0.196,,,"; parts before=1, after=1"
+verification,fei_bus,vin5,reverified,161,0.145,,,"; parts before=1, after=1"
+verification,fei_bus,vin12,reverified,329,0.139,,,"; parts before=1, after=1"
+verification,fei_bus,vin19,reverified,71,0.137,,,"; parts before=1, after=1"
+verification,zhou2026,LFP01,error,0,75.554,,,"{""row"": 0, ""column"": ""time"", ""raw"": ""Timestamp('2019-10-22 14:12:08')"", ""copy"": ""Timestamp('2019-05-05 12:12:11')"", ""raw_dtype"": ""datetime64[ns]"", ""copy_dtype"": ""datetime64[ns]""}"
+verification,zhou2026,LFP01,reverified,5118176,783.166,,,"{""row"": 0, ""column"": ""time"", ""raw"": ""Timestamp('2019-10-22 14:12:08')"", ""copy"": ""Timestamp('2019-05-05 12:12:11')"", ""raw_dtype"": ""datetime64[ns]"", ""copy_dtype"": ""datetime64[ns]""}; equal in stable timestamp order within each source partition; parts before=1120, after=1120"
+card,m5bat-pbacid,,measured,,,,,2 of 2 units from verified copies
+card,zhou2026,,measured,,,,,3 of 3 units from verified copies
+card,beijing_ev,,measured,,,,,12 of 12 units from verified copies
+card,fei_bus,,measured,,,,,4 of 4 units from verified copies
+sort_cache,zhou2026,LFP01,quarantined,,,,,"{""files"": 40, ""bytes"": 8477155268}"

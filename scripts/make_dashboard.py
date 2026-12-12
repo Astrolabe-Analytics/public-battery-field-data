@@ -14,6 +14,10 @@ Reads: docs/descriptor/TABLE1_sources.md and TABLE2_packages.md (the paper's tab
 same values), fielddata/registry.py, docs/descriptor/citations.csv, the download plans in fielddata/fetch.py,
 the quick-start arguments in fielddata/quickstart.py, and docs/dashboard/status.json from
 scripts/dashboard_status.py. It reads no data files.
+Generated per-release logging text and caveats come from data/card_summaries.json,
+written by scripts/facts/card_summaries.py from validation YAMLs. The validation status grid comes from
+data/status_grid.json (scripts/facts/status_grid.py), and the "Large" label on release cards from
+fielddata/copy_policy.csv.
 Writes: docs/dashboard/index.html, the public page. With --private it writes docs/dashboard/private.html instead,
 which adds the On deck and Screened sections. scripts/export_release.py leaves private.html out of the public
 release. When the on-deck releases are published (v1.2), set ONDECK_PUBLIC = True so index.html carries both sections.
@@ -49,7 +53,8 @@ OUT = ROOT / "docs" / "dashboard"
 REPO = "https://github.com/Astrolabe-Analytics/public-battery-field-data/blob/main"
 
 NOUNS = {  # service class -> (singular, plural)
-    "passenger EV": ("passenger electric vehicle", "passenger electric vehicles"),
+    "passenger car": ("passenger car", "passenger cars"),
+    "EV (type not disclosed)": ("electric vehicle, type not disclosed", "electric vehicles, type not disclosed"),
     "bus": ("electric bus", "electric buses"),
     "distributed storage": ("home or building storage system", "home or building storage systems"),
     "grid-scale storage": ("grid-scale storage unit", "grid-scale storage units"),
@@ -144,6 +149,7 @@ def rows() -> list[dict]:
     table2 = {r["Package"]: r for r in markdown_table(DESCRIPTOR / "TABLE2_packages.md")}
     status = json.loads((OUT / "status.json").read_text(encoding="utf-8")) if (OUT / "status.json").exists() else {}
     faults = faults_by_release()
+    summaries = json.loads((ROOT / "data" / "card_summaries.json").read_text(encoding="utf-8"))
     out = []
     for name, t1 in table1.items():
         row = {**t1, **table2[name], "release": name}
@@ -161,6 +167,7 @@ def rows() -> list[dict]:
         row["status"] = status.get(name, {})
         row["code"] = load_code(name, row["status"])
         row["description"] = describe(row)
+        row["validation_summary"] = summaries[name]
         out.append(row)
     return out
 
@@ -236,6 +243,53 @@ def related_html(release: str) -> str:
     return f'<p class="muted">No paper. Related: {a(paper or "source", urls["context"])}</p>'
 
 
+COPY_POLICY = {row["release"]: row["policy"] for row in csv.DictReader(
+    (ROOT / "fielddata" / "copy_policy.csv").open(encoding="utf-8", newline=""))}
+STATUS_GRID = ROOT / "data" / "status_grid.json"
+
+
+def large_html(release: str) -> str:
+    """Releases whose original files are slow to read (fielddata/copy_policy.csv): the label and the one build command."""
+    if COPY_POLICY.get(release) != "large":
+        return ""
+    return (f'<p><span class="badge large">Large</span> Reading the original files is slow. '
+            f'Build a fast checked copy once (optional):</p><pre><code>python -m fielddata.processed {e(release)}</code></pre>')
+
+
+GRID_LEGEND = [("green", "Agree, Measured, Stated or Computed"), ("grey", "Not logged"),
+               ("amber", "Conflict, Inferred or Unknown, with a written reason"),
+               ("red", "Not yet checked, or no recorded reason")]
+
+
+def grid_html() -> str:
+    """One row per data card, one column per validation item; each cell links to the card's validation table."""
+    if not STATUS_GRID.exists():
+        return ""
+    grid = json.loads(STATUS_GRID.read_text(encoding="utf-8"))
+    counts = grid["counts"]
+    red = [f'{card["card"]}: {c["item"]}' for card in grid["cards"] for c in card["cells"] if c["colour"] == "red"]
+    if red or counts.get("red", 0):
+        raise SystemExit(f"data/{STATUS_GRID.name} has {max(len(red), counts.get('red', 0))} red cell(s) "
+                         f"(not yet checked, or no recorded reason), so the dashboard is not built: "
+                         + "; ".join(red[:10]) + ("; ..." if len(red) > 10 else "")
+                         + ". Record a status with a reason on each card, rerun scripts/facts/status_grid.py, then rebuild.")
+    legend = " ".join(f'<span class="cell {c}"></span> {e(text)} ({counts[c]:,})'
+                      for c, text in GRID_LEGEND if c != "red" or counts.get(c, 0))
+    head = "".join(f'<th scope="col"><span>{e(item)}</span></th>' for item in grid["items"])
+    body = []
+    for card in grid["cards"]:
+        url = REPO + "/" + card["link"]
+        cells = "".join(
+            f'<td><a class="cell {c["colour"]}" href="{e(url)}" title="{e(card["card"] + ": " + c["item"] + ": " + c["status"])}">'
+            f'<span class="sr">{e(c["status"])}</span></a></td>' for c in card["cells"])
+        body.append(f'<tr><th scope="row"><a href="{e(url)}">{e(card["card"])}</a></th>{cells}</tr>')
+    return (f'<details class="getstarted validation-section" id="validation"><summary>Validation status</summary><p class="note">Every data card checks {len(grid["items"])} items against the '
+            f'release files and the authors\' sources. One row per card, one column per item; select a cell to open the card. '
+            f'{len(grid["cards"])} cards, {sum(counts.values()):,} cells.</p><p class="note legend">{legend}</p>'
+            f'<div class="tablewrap grid"><table class="statusgrid"><thead><tr><th scope="col">Card</th>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div></details>')
+
+
 def card_html(r: dict) -> str:
     s = r["status"]
     if s.get("status") == "ok":
@@ -269,11 +323,32 @@ def card_html(r: dict) -> str:
     return f'''<article class="card" id="{e(r["release"])}" data-app="{e(r["Service class"])}" data-lic="{e(license_group(r["License"]))}">
 <header><h3>{e(r["release"])}</h3><p class="muted">{e(r["title"])}</p></header>
 <p>{e(r["description"])}</p>{related_html(r["release"])}
+{large_html(r["release"])}{summary_html(r.get("validation_summary"))}
 <div class="status">{badge}</div>
 <h4>Download</h4>{download}
 <h4>Load a first slice</h4><pre><code>{e(r["code"])}</code></pre>{in_depth(r["release"])}
 {figure}
 </article>'''
+
+
+def summary_html(summary: dict | None) -> str:
+    if summary is None:
+        return ""
+    blocks = ["<h4>What is logged</h4>"]
+    for item in summary["what_logged"]:
+        label = f"{item['subset']}: " if item["subset"] else ""
+        blocks.append(f'<p>{e(label + item["value"])} '
+                      f'<a href="{e(REPO + "/" + item["validation"])}">Full validation table</a></p>')
+    if summary["caveats"]:
+        blocks.append("<h4>Key caveats</h4><ul>")
+        for item in summary["caveats"]:
+            label = f" ({item['subset']})" if item["subset"] else ""
+            blocks.append(f'<li><details><summary><strong>{e(item["item"] + label)} '
+                          f'[{e(item["status"])}]</strong></summary><p>{e(item["value"])} '
+                          f'<a href="{e(REPO + "/" + item["validation"])}">'
+                          'Full validation table</a></p></details></li>')
+        blocks.append("</ul>")
+    return "".join(blocks)
 
 
 CSS = """
@@ -315,6 +390,13 @@ tbody tr:hover{background:var(--soft)}
 .card header p{margin:.2em 0 0;font-size:.9rem}
 .badge{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
 .badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}
+.badge.large{color:var(--fg);background:var(--soft)}
+.statusgrid{border-collapse:collapse;font-size:.8rem}.statusgrid th,.statusgrid td{padding:1px;border:0}
+.statusgrid thead th{vertical-align:bottom;height:11em;white-space:nowrap}.statusgrid thead th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500}
+.statusgrid tbody th{text-align:left;padding-right:8px;white-space:nowrap;font-weight:500}
+.cell{display:inline-block;width:18px;height:18px;border-radius:3px;vertical-align:middle;border:1px solid rgba(0,0,0,.15)}
+.cell.green{background:#1a7f37}.cell.grey{background:#8c959f}.cell.amber{background:#d4a72c}.cell.red{background:#cf222e}
+.legend .cell{margin-left:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .status{margin:.6em 0;font-size:.9rem}
 figure{margin:12px 0 0}figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 figcaption{font-size:.82rem;color:var(--muted)}
@@ -348,6 +430,12 @@ JS = """
     rows.forEach(r=>tbody.appendChild(r));
   }));
   apply();
+  function reveal(){
+    const id=decodeURIComponent(location.hash.slice(1)), el=id&&document.getElementById(id); if(!el) return;
+    for(let d=el.closest('details');d;d=d.parentElement.closest('details')) d.open=true;
+    el.scrollIntoView();
+  }
+  window.addEventListener('hashchange',reveal); reveal();
 })();
 """
 
@@ -469,6 +557,7 @@ def page(data: list[dict], private: bool = False) -> str:
 <body><main>
 <h1>Public battery field data</h1>
 {kpi_html(len(data))}
+<p class="note"><a href="{e(REPO + '/CHANGELOG.md')}">Version history and changelog</a></p>
 <p class="lede">{len(data)} public releases of battery data recorded in real use: cars, buses, light electric vehicles, home and grid storage, phones and factory robots. Each was published by its authors with a paper or data record. This collection does not copy their files. It tells you where to download each release and gives one Python loader per release, so every release can be read the same way.</p>
 <details class="getstarted"><summary>Get started</summary>
 <ol class="steps">
@@ -491,6 +580,7 @@ python -m pip install -e .</code></pre>On a Mac, the first <code>git</code> comm
 <select id="lic" aria-label="License"><option value="">All licenses</option><option value="open">Open licenses</option><option value="non-commercial">Non-commercial (*)</option><option value="unstated">No license stated (**)</option></select>
 <span id="count" class="note" aria-live="polite"></span></div>
 <div class="tablewrap">{table_html(data)}</div>
+{grid_html()}
 {ondeck_sections(len(data)) if private or ONDECK_PUBLIC else ""}<h2>Release by release</h2>
 <p class="note">{e(status_line)} Each preview is drawn from the release by its loader. Where a release restricts commercial use or states no license, the preview says so.</p>
 <div class="cards">{"".join(card_html(r) for r in data)}</div>

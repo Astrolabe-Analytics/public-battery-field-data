@@ -1,0 +1,161 @@
+# Copy to <release>.yaml. Use only these statuses: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown, Computed, Not yet checked.
+# Computed means calculated from cited specifications, not a measured pack rating.
+# Not yet checked means no source review for this item, not that the source omits it.
+# release_value: what the release holds. paper_value: what the paper states, "" if it states nothing, or unsplit.
+# claims: list of stable IDs ("Table N" or "Figure N" as PAPER_MAP uses them, or numbers.csv ids), or "unresolved: <text>".
+dataset: ""
+subset: ""
+read: ""
+items:
+  - item: Current sign
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Current units
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Voltage units
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Sampling interval
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Timestamps and time zone
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Channel order and indexing
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Temperature channels and units
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: SOC source
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Pack-voltage meaning
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Missing-value placeholders
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Chemistry
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Pack configuration (series x parallel)
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  # Prefer a stated nominal pack voltage. Otherwise give "Computed: N x V V = total V".
+  # Use 3.2 V per LFP series position or 3.6 V per NMC-class position, with status Computed.
+  # Cite the series count and chemistry, including any inference. Use "Not stated" if series count is unknown.
+  - item: Nominal pack voltage
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  # Capacity is a stated pack Ah and/or kWh rating, with gross and usable energy distinguished.
+  # If only a stated cell model and parallel count exist, multiply its cited datasheet Ah by that count (Computed).
+  # Otherwise label any saved charge/SOC inference "Estimated from data" and state its method and assumptions.
+  # Do not replace a nominal rating with recalled-cell capacity or treat an unreviewed item as "Not stated".
+  - item: Capacity
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Window and snippet structure
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Label definitions and provenance
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  # Labels: three parts in one value. Code to meaning; Unit (per cell, per vehicle, per window, per session, or none
+  # released); Basis as the authors state it (teardown, engineering judgment, accident or recall records, warranty
+  # return), marked Stated with the source page, or Not stated. Cards without labels: "None released".
+  - item: Labels
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  # Vehicle type: quote what the authors state (for example passenger car, bus), Stated with the page, or Not stated
+  # (status Unknown). Never infer a type from pack size or model. Non-EV releases: "Not applicable".
+  - item: Vehicle type
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: ""
+    status: ""
+    source: ""
+    release_value: ""
+    paper_value: ""
+    claims: []

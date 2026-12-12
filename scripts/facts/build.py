@@ -56,6 +56,9 @@ def main() -> None:
                 "note": item["note"],
             })
         rows.append(energy_coverage(report))
+    # keep the data card rows written by scripts/facts/data_cards.py (measured logging facts; not part of the 15-fact contract)
+    with FACTS.open(newline="", encoding="utf-8") as handle:
+        rows += [row for row in csv.DictReader(handle) if row["field"].startswith("data_card_")]
     with FACTS.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["package", "field", "value", "basis", "source", "note"])
         writer.writeheader()

@@ -1,0 +1,4 @@
+session,kind,start,rows_pack_ref,current_rows,current_nonzero,voltage_rows,soc_rows,soc_out_of_range,soc_min,soc_max,cell_channels,cell_rows_any,module_temp_channels,module_temp_rows_any,pack_temp_rows,sign_pairs,sign_agree,dt_pack_median_s,dt_cell_median_s,dt_module_temp_median_s,dt_pack_temp_median_s,duration_s,error
+20220216_215004,Charging,2022-02-16 21:50:04,,,,,,,,,,,,,,,,,,,,,IndexError: tuple index out of range
+20230421_173130,Charging,2023-04-21 17:31:30,,,,,,,,,,,,,,,,,,,,,"MemoryError: Unable to allocate 20.0 MiB for an array with shape (2619074,) and data type float64"
+20250301_001203,Driving,2025-03-01 00:12:03,,,,,,,,,,,,,,,,,,,,,IndexError: tuple index out of range

@@ -59,3 +59,28 @@ def load(unit=None, clean=False):
             masked = mask_values(frame, rules) if clean else 0
             frames.append(finish(frame.set_index("timestamp").sort_index(kind="stable"), _PACKAGE, clean, masked, unit=name))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "charge positive except OnePlus and Xiaomi devices"
+STANDARD_MAPPING = {"current": ("pack_current", 1), "voltage_cell": ("pack_voltage", 1),
+                    "state_of_charge": ("soc", 1), "temperature_cell": ("temperature", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "03b3c5a4a5d9a7a3d9829afa52b734c1"}
+QUICKSTART_PLOT = ("voltage_cell", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one file per device")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_value(raw, source, factor):
+    if source != "current":
+        return None
+    if "manufacturer" not in raw:
+        raise ValueError("rwth-android: cannot normalize current without the released manufacturer field")
+    reverse = raw["manufacturer"].astype(str).str.lower().isin({"oneplus", "xiaomi"})
+    return raw[source].where(~reverse, -raw[source])

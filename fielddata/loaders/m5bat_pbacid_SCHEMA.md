@@ -144,7 +144,7 @@ family, 2026-09-10).
 
 `fielddata.load()` is available for whole-source reads, and `fielddata.loaders.m5bat_pbacid.iter_load()` yields bounded Parquet batches by source and year. The processed-copy builder uses that streaming interface so peak memory does not scale with the full multi-year array.
 
-Native current sign: discharge positive (codebook). Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
+Native current sign: discharge positive (codebook), for both `current_A_bms` and `current_A_bsc`. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.
 
 | Authors' column | Our column | Conversion | Meaning and check evidence |
@@ -153,5 +153,7 @@ Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A c
 | `voltage_bat_V_bms` | `pack_voltage` | unchanged | Meaning follows this schema note's source-column descriptions. The synthetic round-trip test verifies numerical conversion, not physical identity. |
 | `soc_pct_bms` | `soc` | unchanged | Meaning follows this schema note's source-column descriptions. The synthetic round-trip test verifies numerical conversion, not physical identity. |
 | `power_dc_W_bms` | `pack_power` | multiply by -0.001 | Meaning follows this schema note's source-column descriptions. The synthetic round-trip test verifies numerical conversion, not physical identity. |
+| `voltage_bat_V_bsc` (unit Pb1:bsc) | `pack_voltage` | unchanged (V) | Battery-side point, measured: the difference to `voltage_inv_V_bsc` grows with discharge current (2.35 mOhm) and the inverter side reads 0 V when disconnected while this one reads the string ([check](../../reports/checks/pb1_bsc_voltage_point.json), `scripts/checks/pb1_bsc_voltage_point.py`). It reads about 5.3 V below `voltage_inv_V_bsc` at zero current (sensor offset). The data dictionary places it at the inverter DC input and the paper at the battery terminal; the mapping follows the measurement. `voltage_bat_V_bms` stays the authoritative battery-pole voltage. |
+| `current_A_bsc` (unit Pb1:bsc) | `pack_current` | multiply by -1 (reverse sign) | Codebook: "positive = discharging, negative = charging", DC at the inverter terminals. `current_ac_A_bsc` is AC and is not mapped to `pack_current`; `voltage_inv_V_bsc` stays `source__voltage_inv_V_bsc`. |
 
 Other released fields retain their source names or a `source__` prefix with values unchanged; metadata identifiers retain their documented names. A round trip checks value preservation and does not establish an undocumented sensor meaning.

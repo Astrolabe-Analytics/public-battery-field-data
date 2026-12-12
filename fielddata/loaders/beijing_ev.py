@@ -61,3 +61,28 @@ def load(unit=None, clean=False):
             frame.insert(0, "unit", u)
         frames.append(finish(frame, _PACKAGE, clean, 0, unit=u))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "session"
+NATIVE_CURRENT_SIGN = "discharge positive (inferred)"
+STANDARD_MAPPING = {"voltage": ("pack_voltage", 1), "current": ("pack_current", -1),
+                    "soc": ("soc", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "2018-01-17"}
+QUICKSTART_PLOT = ("voltage", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: s["vehicle"].nunique(), "one vehicle (the twelve files are days of the same car)")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_time(raw, name):
+    if pd.api.types.is_datetime64_any_dtype(raw["time"]):
+        time = raw["time"]
+    else:
+        time = pd.to_datetime(raw["time"].astype(str), format="%Y%m%d%H%M%S")
+    return {"time": time}, {"time"}, "released local date-time, timezone not stated"

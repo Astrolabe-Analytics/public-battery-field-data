@@ -23,10 +23,12 @@ Added in v1.2: PNNL/EPRI grid battery energy storage (pnnl_epri), Stanford passe
 
 Added in v1.3: in-service EV fault voltage snapshots with per-cell labels (li2026_evfault, Li et al. 2026, Energy Storage Materials) and a real-road 13S4P e-bike pack with a repaired faulty parallel group (giu_ebike, Nour 2026, Zenodo).
 
+Added in v1.4: cornejo_stabl, the MIT-licensed STABL second-life MMC prototype field-operation case study in [BatteryRecursiveGPs.jl v0.1.0](https://zenodo.org/records/22281621), approved 2026-12-05. The loader, [schema](fielddata/loaders/cornejo_stabl_SCHEMA.md), [validation card](fielddata/loaders/validation/cornejo_stabl.yaml) and [scripted facts](reports/candidates/cornejo_stabl/facts.json) separate raw cycling telemetry from oscilloscope and dedicated low-power reference measurements. The paper explicitly reports busbar-contact faults, contrary to the earlier screening note. Counts follow C1 and F1, included in the v1.4 rebuild. No collection Parquet copy is built.
+
 ## On deck (help welcome)
 
-These candidates do not contribute to collection totals. rwth_commercial_fleet and
-cornejo_stabl are metadata only: not downloaded and without loaders. Their publisher
+These candidates do not contribute to collection totals. rwth_commercial_fleet is
+metadata only: not downloaded and without a loader. Its publisher
 evidence and unresolved items are recorded in [the intake note](reports/checks/ondeck_metadata.md).
 lin_agv is held with a loader, schema note, test and notebook, and its counts wait for its
 paper (maintainer, 2026-11-20). Its proposed counts are in `reports/candidates/lin_agv/NOTES.md`.
@@ -34,16 +36,7 @@ paper (maintainer, 2026-11-20). Its proposed counts are in `reports/candidates/l
 | Registry name | Dataset | License and screening context |
 |---|---|---|
 | rwth_commercial_fleet | [RWTH commercial fleet EVs](https://publications.rwth-aachen.de/record/979878), DOI 10.18154/RWTH-2024-01907 | License **unconfirmed**. CC BY 4.0 was supplied at intake but could not be substantiated from accessible publisher metadata. The publisher-deposited abstract describes nine care-service EVs in daily commercial use and periodic chassis-dynamometer capacity tests, making this candidate SOX truth data alongside rwth-home. The indexed file listing names `Electric_Vehicle_and_Battery_Data.zip` (82.0 MB), but the exact byte size and checksum remain unconfirmed. |
-| cornejo_stabl | [BatteryRecursiveGPs.jl v0.1.0](https://zenodo.org/records/22281621), Cornejo/STABL second-life storage | MIT, confirmed by the Zenodo software record. Version DOI 10.5281/zenodo.22281621, concept DOI 10.5281/zenodo.22281620. A short second-life field-operation case study embedded in a code release, not long-term aging data. Author README: 27 modules and 324 logical cells. The publisher ZIP is 19,516,459 bytes, MD5 `3c8b7980e24692039e9f61f83e4d780f`. |
 | lin_agv | [AGV battery thermal-runaway precursor BMS data](https://zenodo.org/records/22731857), Lin, raw data for "Beyond SOH-Based Monitoring: Early Detection of Cell-Level Anomalies Preceding Thermal Runaway in AGV Lithium-Ion Batteries" (Battery Data Commons bdc_000405) | CC BY 4.0. Three 16-cell AGV packs (LFP by their voltages, not stated), each read by two 8-cell BMS boards every 30 s, July 2024 to January 2026: one pack from a thermal-runaway accident and two anomaly-detection cases. Cell voltages, current, SOC, SOH and three temperatures. Downloaded 2026-11-19; all four files match the publisher MD5. Paper not yet found. **Admitted pending count approval** (2026-11-20). |
-
-Cornejo's author-published tree lists cycle CSVs, validation parquet logs dated
-2026-01-31 and 2026-02-01, and reference OCV under `yuasa/data/`. The analysis
-script selects 2025-12-10/11, roughly thirteen hours. Intake context identifies
-20 s cycle logs and a STABL Energy MMC prototype with 2P GS Yuasa LEV50N LMO
-cells. These supplied details are not yet independently verified from the
-data or a complete paper review. Logical channels are not a new physical-cell
-count. No files were downloaded to inspect internal data or validate coverage.
 
 The previous on-deck datasets were admitted in v1.2 and are listed above.
 Suggestions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -65,6 +58,8 @@ These are close to the scope but not a clean fit today. Most are packs or module
 | Air-cooled PHEV pack | [https://doi.org/10.5683/SP3/THZTJC](https://doi.org/10.5683/SP3/THZTJC) | Lab pack. Short test of a plug-in hybrid pack. |
 | KIT FOBSS modular system | [https://publikationen.bibliothek.kit.edu/1000094469](https://publikationen.bibliothek.kit.edu/1000094469) | Lab pack. Modular battery system on a test bench. |
 | OPzS lead-acid bank | [https://zenodo.org/records/17252822](https://zenodo.org/records/17252822) | Lab pack. New six-battery stationary bank. |
+| INL high-mileage courier fleet pack tests | [https://doi.org/10.15483/1876633](https://doi.org/10.15483/1876633) | Lab packs. Capacity and HPPC tests of traction packs from 21 vehicle models, before and after courier-fleet service in Phoenix. Shared through the DOE Livewire platform by API, with a small sample download; no license stated. The link returned 404 when checked on 2026-12-05 (Battery Data Commons bdc_000422). |
+| INL high-mileage courier fleet on-road logger data | [https://doi.org/10.15483/1876631](https://doi.org/10.15483/1876631) | Real fleet driving in Phoenix, 2010 to 2016, logged at 1 s, but the listed signals are vehicle speed, motor speed, energy use and ambient temperature, with no battery voltage, current or SOC named. Same access route and no license stated. Companion to the pack tests above; worth checking the sample files for pack signals. |
 
 ## Not openly accessible
 
@@ -90,6 +85,8 @@ These need a login or a paid subscription to download, so others could not repro
 | HEV harvested LFP cells | [https://doi.org/10.17632/c7jhyd9c5t.1](https://doi.org/10.17632/c7jhyd9c5t.1) | Second-life, from hybrids | Lab cells. |
 | PulseBat | [https://zenodo.org/records/13360631](https://zenodo.org/records/13360631) | Retired cells, pulse tests | Lab cells. |
 | Retired Li-ion (USTC LINKE 1.0) | [https://zenodo.org/records/14958140](https://zenodo.org/records/14958140) | Retired cells, capacity sorting | Lab cells. This full release replaces the earlier partial release 14562266. |
+| BAK N21700CG-50 thermal runaway | [https://zenodo.org/records/18849418](https://zenodo.org/records/18849418) | Safety, thermal runaway | Lab cells. Eight thermal-runaway tests of one cell type at 60% SOC. Listed as Field in Battery Data Commons (bdc_000372). |
+| Autonomous EV synthetic duty cycles | [https://doi.org/10.25740/ky011nj6376](https://doi.org/10.25740/ky011nj6376) | EV, autonomous-vehicle duty cycles | Lab cells. 31 cells cycled on profiles derived from real autonomous-EV driving (Battery Data Commons bdc_000155). |
 | ReLiB-100k | [https://www.kaggle.com/datasets/liuyunlong0621/relib-100k](https://www.kaggle.com/datasets/liuyunlong0621/relib-100k) | Retired cells, capacity sorting | Lab cells, 106,693 of them. Kaggle login required. Same group as LINKE. |
 | UK grid supply and demand | [https://doi.org/10.17862/cranfield.rd.12662681](https://doi.org/10.17862/cranfield.rd.12662681) | | No battery data. |
 | Residential power and battery | [https://zenodo.org/records/8219786](https://zenodo.org/records/8219786) | | Nameplate ratings only. |

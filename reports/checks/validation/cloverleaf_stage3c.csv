@@ -1,0 +1,5 @@
+unit,rows,soc_out_of_0_100,soh_out_of_0_100,vpack_le_0_or_gt_500,cellv_le_0_or_gt_5
+SNAM HV - 2100173,521,0,0,0,0
+SNAM HV - 2100177,520,0,0,0,0
+SNAM HV - 2100179,520,0,0,0,0
+typical day,489,0,0,0,0

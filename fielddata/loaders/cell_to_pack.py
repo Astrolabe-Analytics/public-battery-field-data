@@ -96,3 +96,45 @@ def load(unit: str, part: str = "timeseries", columns=None, clean=False):
 def cell_columns(frame: pd.DataFrame) -> list[str]:
     """The per-cell voltage columns (V1, V2, ...) of a pack's time series."""
     return [c for c in frame.columns if re.fullmatch(r"V\d+", c)]
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "Pack_field#1", "columns": ["time(s)", "current(A)", "Vpack", "SOC"]}
+QUICKSTART_PLOT = ("Vpack", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: int((s["kind"] == "field pack").sum()), "the 16 field packs; laboratory cells and packs are held but not units")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+# Standard-view mapping (v1.4, 2026-12-10): field packs only, the timeseries part (all cycles, with
+# ``item`` as the cycle's list position). Sign and pack voltage measured in
+# reports/checks/standard_view_evidence/cell_to_pack.json.
+NATIVE_CURRENT_SIGN = "charge negative (measured: current negative while SOC rises in all 9,578 field-pack cycles)"
+STANDARD_MAPPING = {"current(A)": ("pack_current", -1), "Vpack": ("pack_voltage", 1), "SOC": ("soc", 1)}
+STANDARD_KEEP_COLUMNS = ("item",)
+_LAB_REASON = ("laboratory cell or pack, held but not a field unit (maintainer decision 2026-10-13); "
+               "its mapping is not part of the field standard view")
+
+
+def standard_check_unit(name):
+    from fielddata._standard import UnsupportedStandard
+    if name not in FIELD:
+        raise UnsupportedStandard(f"cell_to_pack {name}: {_LAB_REASON}")
+
+
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"V(\d+)", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    return None
+
+
+def standard_systems_status(table):
+    lab = ~table["unit"].isin(FIELD)
+    table.loc[~lab, "data_tier"] = "per-cell"
+    table.loc[lab, "standard_status"] = "blocked"
+    table.loc[lab, "data_tier"] = pd.NA
+    table.loc[lab, "standard_reason"] = _LAB_REASON

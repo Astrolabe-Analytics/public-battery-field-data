@@ -44,3 +44,20 @@ def test_cell_level_listing_and_preview(ppl_root):
     frame = ppl.cell_level_preview("20180701-0731.zip", "20180715/JXB_BSC_Bank1_20180715.csv")
     assert list(frame.columns) == ["Counter", "Time", "SOC[%]"] and len(frame) == 2
     assert frame.attrs["comments"] == ["# JXB BSC - Bank Logging Data", "# Bank Id: 1"]
+
+
+def test_wall_clock_uses_fixed_eastern_standard_time(ppl_root):
+    source = pd.DataFrame({
+        "Timestamp": ["2021-12-31 19:00:00", "2021-07-01 19:00:00"],
+        "Year": [2021, 2021], "Hour": [19, 19], "PowerReal": [42., -3.],
+    })
+    source.to_csv(ppl_root / "BESS-Analysis" / "ESS_2021.csv", index=False)
+    loaded = fielddata.load("ppl", years=[2021])
+    assert loaded.index.tolist() == [
+        pd.Timestamp("2021-07-02 00:00:00", tz="UTC"),
+        pd.Timestamp("2022-01-01 00:00:00", tz="UTC"),
+    ]
+    assert loaded.Hour.tolist() == [19, 19]
+    assert loaded.PowerReal.tolist() == [-3., 42.]
+    standard = fielddata.standard("ppl", years=[2021])
+    assert standard.time.tolist() == loaded.index.tolist()

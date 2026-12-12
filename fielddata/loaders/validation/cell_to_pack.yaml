@@ -1,0 +1,348 @@
+# Validation source for the cell_to_pack data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Record: He, Deng, Huang, Liu, Busch, Tang, Hu and Li, "Data for: Resolving inter-cell heterogeneity to mitigate
+# degradation amplification in battery packs", Zenodo, doi:10.5281/zenodo.20132842 (CC BY 4.0). Manuscript unpublished.
+# Code: doi:10.5281/zenodo.21105057 (github.com/BatICM/cell-to-pack-degradation).
+# Check outputs: scripts/checks/v12_energy.py -> reports/checks/v12/cell_to_pack_energy.csv; scripts/facts/cell_to_pack.py
+# -> reports/facts/cell_to_pack.json. This card reuses those saved outputs, the Zenodo record's own description page
+# (fetched directly this stage, not a release-data read) and fielddata/package_facts.csv, and does not rescan the
+# released pickles/Parquet this stage: another validation task held the data-read lock at the time of this
+# pass, so several package_facts.csv data_card_* fields remain "open" (not yet measured) and are reported as such below.
+dataset: cell_to_pack
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge negative, measured, not stated. In all 16 field packs current(A) is negative in every row (-155.3
+      to -1.1 A, raw) while SOC rises: in all 9,578 cycles with more than 1 Ah of integrated current, the integrated
+      current and the SOC change have opposite signs (0 cycles agree), and the per-pack correlation between current
+      and the SOC step is -0.44 to -0.55. The field-pack time series therefore hold charging segments, with charge
+      current negative. The standard view maps pack_current from current(A) multiplied by -1.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/cell_to_pack.json
+      (sign_by_cycle, corr_current_vs_soc_step, current_A); fielddata/loaders/cell_to_pack_SCHEMA.md, Standard view.
+    release_value: >-
+      Native: charge negative, measured, not stated. In all 16 field packs current(A) is negative in every row (-155.3
+      to -1.1 A, raw) while SOC rises: in all 9,578 cycles with more than 1 Ah of integrated current, the integrated
+      current and the SOC change have opposite signs (0 cycles agree), and the per-pack correlation between current
+      and the SOC step is -0.44 to -0.55. The field-pack time series therefore hold charging segments, with charge
+      current negative. The standard view maps pack_current from current(A) multiplied by -1.
+    paper_value: ''
+    claims:
+      - 'unresolved: Charge/discharge direction for any cell_to_pack current-sign-dependent reading.'
+  - item: Current units
+    value: Amperes, stated directly by the released column name `current(A)`.
+    status: Stated
+    source: fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs (timeseries_data column list).
+    release_value: Amperes, stated directly by the released column name `current(A)`.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any ampere-based reading of the field packs'' current channel.'
+  - item: Voltage units
+    value: >-
+      `Vpack` and `V1` through `V416` are assumed volts by the conventional "V" column-name prefix. Unlike
+      `current(A)` and `charge_capacity(Ah)`, the release does not append an explicit unit suffix to its voltage
+      columns, so the unit is an inference from naming convention, not an explicit release statement.
+    status: Inferred
+    source: >-
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs (timeseries_data column list); fielddata/loaders/cell_to_pack.py
+      CELL_NOMINAL_V comment ("the release states no nominal voltage").
+    release_value: '`Vpack` and `V1` through `V416` are assumed volts by the conventional "V" column-name prefix. Unlike
+      `current(A)` and `charge_capacity(Ah)`, the release does not append an explicit unit suffix to its voltage columns,
+      so the unit is an inference from naming convention, not an explicit release statement.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any volt-based reading of Vpack or V1-V416.'
+  - item: Sampling interval
+    value: >-
+      No interval is stated by the record, and no per-row dt measurement has been made for this release
+      (fielddata/package_facts.csv data_card_sampling_interval_s is "open": not yet measured). A rough arithmetic
+      estimate from already-recorded totals (not a fresh data read): 54,749.625 total observation-hours over 16
+      field packs averages to about 3,422 h per pack; at about 691,000 rows per pack (fielddata/loaders/cell_to_pack_SCHEMA.md,
+      Field packs), that is roughly 17.8 s per row on average. This is a release-wide average only; it does not
+      establish whether the interval is fixed or how it varies within or between the 574-to-617 equivalent-full-cycles
+      per pack.
+    status: Inferred
+    source: >-
+      fielddata/package_facts.csv, cell_to_pack obs_hours (54,749.625) and data_card_sampling_interval_s ("open");
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs ("About 691,000 rows per pack").
+    release_value: 'No interval is stated by the record, and no per-row dt measurement has been made for this release
+      (fielddata/package_facts.csv data_card_sampling_interval_s is "open": not yet measured). A rough arithmetic estimate
+      from already-recorded totals (not a fresh data read): 54,749.625 total observation-hours over 16 field packs averages
+      to about 3,422 h per pack; at about 691,000 rows per pack (fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs),
+      that is roughly 17.8 s per row on average. This is a release-wide average only; it does not establish whether
+      the interval is fixed or how it varies within or between the 574-to-617 equivalent-full-cycles per pack.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim of a fixed or stated cell_to_pack sampling rate'
+      - 'unresolved: the 17.8 s figure is a coarse release-wide average, not a measured per-row interval.'
+  - item: Timestamps and time zone
+    value: >-
+      No calendar dates are released at all. `time(s)` is a per-cycle elapsed-time column, not an absolute timestamp.
+    status: Not logged
+    source: fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs ("No calendar dates are released").
+    release_value: No calendar dates are released at all. `time(s)` is a per-cycle elapsed-time column, not an absolute
+      timestamp.
+    paper_value: ''
+    claims:
+      - 'unresolved: No calendar-span, lead-time or time-zone claim is supported for cell_to_pack.'
+  - item: Channel order and indexing
+    value: >-
+      V1 through V416 are named, ordered series-position channels (416 per field pack), confirmed three ways: the
+      Zenodo record's own description states "16 field packs with 416s pack structures"; the loader's own comment
+      independently records "416 cells in series"; and the measured channel count in fielddata/package_facts.csv
+      (cell_channels_measured 6,656 = 416 x 16 field packs) matches both exactly. The 839 total columns in
+      timeseries_data include 5 named scalar columns (time, current, charge_capacity, SOC, Vpack) plus V1-V416 (421
+      columns); the remaining roughly 418 columns ("further per-cell channels", fielddata/loaders/cell_to_pack_SCHEMA.md,
+      Field packs) are not individually enumerated by existing documentation and were not examined this stage (data
+      read deferred; see the header note).
+    status: Agree
+    source: >-
+      Zenodo record description, https://zenodo.org/records/20132842 ("16 field packs with 416s pack structures",
+      fetched 2026-12-04); fielddata/loaders/cell_to_pack.py systems() cells column; fielddata/package_facts.csv,
+      cell_to_pack cell_channels_measured; fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs.
+    release_value: 'V1 through V416 are named, ordered series-position channels (416 per field pack), confirmed three
+      ways: the Zenodo record''s own description states "16 field packs with 416s pack structures"; the loader''s own
+      comment independently records "416 cells in series"; and the measured channel count in fielddata/package_facts.csv
+      (cell_channels_measured 6,656 = 416 x 16 field packs) matches both exactly. The 839 total columns in timeseries_data
+      include 5 named scalar columns (time, current, charge_capacity, SOC, Vpack) plus V1-V416 (421 columns); the remaining
+      roughly 418 columns ("further per-cell channels", fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs) are not
+      individually enumerated by existing documentation and were not examined this stage (data read deferred; see the
+      header note).'
+    paper_value: ''
+    claims:
+      - 'unresolved: cell_to_pack''s 416-series-position count (now record-stated, not only measured)'
+      - 'unresolved: no claim is supported yet about the identity of the roughly 418 unenumerated extra timeseries_data
+        columns.'
+  - item: Temperature channels and units
+    value: >-
+      Not established for the 16 field packs. The field-pack timeseries_data column list named in existing
+      documentation (time, current, charge_capacity, SOC, Vpack, V1-V416) does not include a temperature column,
+      unlike the laboratory cells and packs in the same release, which explicitly list `temperature(degC)`. Whether a
+      temperature signal is present among the roughly 418 unenumerated "further per-cell channels" (see Channel order
+      and indexing) is not established by existing documentation and was not examined this stage.
+    status: Unknown
+    source: >-
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs and Laboratory cells and packs (temperature(degC) stated
+      for laboratory units only).
+    release_value: Not established for the 16 field packs. The field-pack timeseries_data column list named in existing
+      documentation (time, current, charge_capacity, SOC, Vpack, V1-V416) does not include a temperature column, unlike
+      the laboratory cells and packs in the same release, which explicitly list `temperature(degC)`. Whether a temperature
+      signal is present among the roughly 418 unenumerated "further per-cell channels" (see Channel order and indexing)
+      is not established by existing documentation and was not examined this stage.
+    paper_value: ''
+    claims:
+      - 'unresolved: No field-pack temperature claim is supported for cell_to_pack.'
+  - item: SOC source
+    value: >-
+      An `SOC` column is named directly in the field packs' timeseries_data. Its numeric convention (percent or
+      fraction) and whether it is a BMS estimate or an authors'-derived value are not stated by existing
+      documentation and were not measured this stage (fielddata/package_facts.csv data_card_soc is "open").
+    status: Stated
+    source: fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs; fielddata/package_facts.csv, cell_to_pack data_card_soc ("open").
+    release_value: An `SOC` column is named directly in the field packs' timeseries_data. Its numeric convention (percent
+      or fraction) and whether it is a BMS estimate or an authors'-derived value are not stated by existing documentation
+      and were not measured this stage (fielddata/package_facts.csv data_card_soc is "open").
+    paper_value: unsplit
+    claims:
+      - 'unresolved: SOC-range claims need the convention confirmed'
+      - 'unresolved: the channel''s existence alone is established.'
+  - item: Pack-voltage meaning
+    value: >-
+      `Vpack` equals the sum of V1 to V416 in every row of all 16 field packs (difference 0 V to rounding, raw), so it
+      is the series sum of the released cell voltages. The standard view maps pack_voltage from Vpack and cell_v_001
+      to cell_v_416 from V1 to V416, unchanged (volts, cell medians about 3.34 V). Separately, one laboratory pack
+      outside the 16 counted field-pack units (`ESSL2/pack/Pack#2.pkl`) has a documented data-quality quirk: its
+      `Vpack` holds text in some cycles and numbers in others, so the converter wrote it as text for that pack
+      (fielddata/loaders/cell_to_pack_SCHEMA.md, Pickles and their conversion). Laboratory units stay blocked in the
+      standard view.
+    status: Measured
+    source: >-
+      scripts/checks/standard_view_evidence.py and reports/checks/standard_view_evidence/cell_to_pack.json
+      (vpack_minus_cell_sum_V); fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs, Pickles and their conversion,
+      Standard view.
+    release_value: >-
+      `Vpack` equals the sum of V1 to V416 in every row of all 16 field packs (difference 0 V to rounding, raw), so it
+      is the series sum of the released cell voltages. The standard view maps pack_voltage from Vpack and cell_v_001
+      to cell_v_416 from V1 to V416, unchanged (volts, cell medians about 3.34 V). Separately, one laboratory pack
+      outside the 16 counted field-pack units (`ESSL2/pack/Pack#2.pkl`) has a documented data-quality quirk: its
+      `Vpack` holds text in some cycles and numbers in others, so the converter wrote it as text for that pack
+      (fielddata/loaders/cell_to_pack_SCHEMA.md, Pickles and their conversion). Laboratory units stay blocked in the
+      standard view.
+    paper_value: ''
+    claims:
+      - 'unresolved: Pack-voltage thresholds and any power calculation that assumes Vpack is independently measured
+        rather than summed or averaged'
+      - 'unresolved: ESSL2 Pack#2''s text-typed Vpack values need special handling if that laboratory pack is ever
+        used (it is not one of the 16 counted units).'
+  - item: Missing-value placeholders
+    value: >-
+      No general sentinel convention is documented by the release or its record. One specific, already-documented
+      quirk exists outside the counted units: `ESSL2/pack/Pack#2.pkl`'s `Vpack` mixes text and numeric values across
+      cycles (see Pack-voltage meaning); this is preserved as released by the converter, not masked, and does not
+      affect any of the 16 field-pack units. `clean=True` masks nothing for cell_to_pack.
+    status: Stated
+    source: >-
+      fielddata/package_facts.csv, cell_to_pack sentinels_documented ("no"); fielddata/loaders/cell_to_pack_SCHEMA.md,
+      Cleaning and Pickles and their conversion.
+    release_value: 'No general sentinel convention is documented by the release or its record. One specific, already-documented
+      quirk exists outside the counted units: `ESSL2/pack/Pack#2.pkl`''s `Vpack` mixes text and numeric values across
+      cycles (see Pack-voltage meaning); this is preserved as released by the converter, not masked, and does not affect
+      any of the 16 field-pack units. `clean=True` masks nothing for cell_to_pack.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Raw-data basis for any cell_to_pack statistic'
+      - 'unresolved: clean=True masks nothing.'
+  - item: Chemistry
+    value: >-
+      All 16 field-pack units (group ESSH1, the release's only field-pack group) are LiFePO4, stated directly by the
+      Zenodo record's own description ("ESSH1: LiFePO4, nominal cell capacity of 302 Ah ... 16 field packs with 416s
+      pack structures"), which also matches the already-measured constant per-pack `rate_capacity (Ah)` of 302 in
+      fielddata/loaders/cell_to_pack_SCHEMA.md. fielddata/package_facts.csv's package-level chemistry fact ("LFP; NMC")
+      is also correct for the release as a whole, but NMC occurs only in PBSL1, a laboratory-only group (8 laboratory
+      cells, 2 laboratory packs) that is not among the 16 counted field-pack units; read at the unit level, every
+      counted cell_to_pack unit is LFP, not a mix of LFP and NMC.
+    status: Conflict
+    source: >-
+      Zenodo record description, https://zenodo.org/records/20132842 (fetched 2026-12-04, "ESSH1: LiFePO4 ...",
+      "PBSL1: NMC ... laboratory cells and packs"); fielddata/package_facts.csv, cell_to_pack chemistry;
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Units and Field packs (rate_capacity 302 Ah).
+    release_value: 'All 16 field-pack units (group ESSH1, the release''s only field-pack group) are LiFePO4, stated
+      directly by the Zenodo record''s own description ("ESSH1: LiFePO4, nominal cell capacity of 302 Ah ... 16 field
+      packs with 416s pack structures"), which also matches the already-measured constant per-pack `rate_capacity (Ah)`
+      of 302 in fielddata/loaders/cell_to_pack_SCHEMA.md. fielddata/package_facts.csv''s package-level chemistry fact
+      ("LFP; NMC") is also correct for the release as a whole, but NMC occurs only in PBSL1, a laboratory-only group
+      (8 laboratory cells, 2 laboratory packs) that is not among the 16 counted field-pack units; read at the unit level,
+      every counted cell_to_pack unit is LFP, not a mix of LFP and NMC.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s "LFP, NMC" chemistry cell for cell_to_pack describes
+        the held release, not the 16 counted units'
+      - 'unresolved: any per-unit chemistry claim for the 16 field packs should read LFP only, not a mix.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      416s (416 cells in series), no parallel count stated, per field pack; now confirmed directly by the Zenodo
+      record's own description ("16 field packs with 416s pack structures"), matching the loader's independent
+      "416 cells in series" comment and the measured channel count (6,656 = 416 x 16, fielddata/package_facts.csv
+      cell_channels_measured). No parallel-cell count is stated anywhere, so cells_liion uses the release's series
+      number directly (docs/DECISIONS.md ledger C1: "where no parallel count is stated, the release's number is used").
+    status: Agree
+    source: >-
+      Zenodo record description, https://zenodo.org/records/20132842 (fetched 2026-12-04); fielddata/loaders/cell_to_pack.py
+      systems(); fielddata/package_facts.csv, cell_to_pack cells_liion and cell_channels_measured; docs/DECISIONS.md ledger C1.
+    release_value: '416s (416 cells in series), no parallel count stated, per field pack; now confirmed directly by
+      the Zenodo record''s own description ("16 field packs with 416s pack structures"), matching the loader''s independent
+      "416 cells in series" comment and the measured channel count (6,656 = 416 x 16, fielddata/package_facts.csv cell_channels_measured).
+      No parallel-cell count is stated anywhere, so cells_liion uses the release''s series number directly (docs/DECISIONS.md
+      ledger C1: "where no parallel count is stated, the release''s number is used").'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: cell_to_pack''s 416s pack configuration and 6,656 total cell count (both now record-confirmed,
+        not only measured).'
+  - item: Nominal pack voltage
+    value: 'Computed: 416 x 3.2 V = 1331.2 V per ESSH1 field pack, using the release-stated LFP chemistry and 416S structure. Not an author-stated or measured pack voltage.'
+    status: Computed
+    source: https://zenodo.org/records/20132842, ESSH1 description (LFP, 416s field packs); fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs and rated-energy convention.
+    release_value: 'Computed: 416 x 3.2 V = 1331.2 V per ESSH1 field pack, using the release-stated LFP chemistry and 416S structure. Not an author-stated or measured pack voltage.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 302 Ah rated capacity per field pack, recorded by the authors in constant_metadata, rate_capacity (Ah). This is a released rating, not a new capacity test.
+    status: Stated
+    source: fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs (rate_capacity 302 Ah in every pack); reports/candidates/cell_to_pack/NOTES.md, Phase 2.
+    release_value: 302 Ah rated capacity per field pack, recorded by the authors in constant_metadata, rate_capacity (Ah). This is a released rating, not a new capacity test.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      16 field packs (Pack_field#1 to #16, all in group ESSH1) are the counted units (maintainer's rule: hold
+      everything, count only the field packs). Laboratory cells and packs in ESSH1, ESSL1, ESSL2 and PBSL1 are held
+      but not counted. Cross-release overlap with other releases in this catalog was not tested; this release has no
+      obvious shared-fleet candidate (grid-storage field packs with no stated country or utility name).
+    status: Measured
+    source: fielddata/package_facts.csv, cell_to_pack units_released; fielddata/loaders/cell_to_pack_SCHEMA.md, Units.
+    release_value: '16 field packs (Pack_field#1 to #16, all in group ESSH1) are the counted units (maintainer''s rule:
+      hold everything, count only the field packs). Laboratory cells and packs in ESSH1, ESSL1, ESSL2 and PBSL1 are
+      held but not counted. Cross-release overlap with other releases in this catalog was not tested; this release has
+      no obvious shared-fleet candidate (grid-storage field packs with no stated country or utility name).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The 16-field-pack unit count'
+      - 'unresolved: no cross-release overlap claim is supported for cell_to_pack.'
+  - item: Window and snippet structure
+    value: >-
+      About 691,000 rows per field pack; each pickle is a list with one entry per cycle (574 to 617 equivalent full
+      cycles per pack, from the capacity-matrix CSVs). No calendar dates are released, so service time is counted as
+      observation-hours (54,749.625 h total across the 16 field packs, fielddata/package_facts.csv obs_hours), the
+      recorded duration of every cycle summed.
+    status: Measured
+    source: >-
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Field packs; fielddata/package_facts.csv, cell_to_pack obs_hours.
+    release_value: About 691,000 rows per field pack; each pickle is a list with one entry per cycle (574 to 617 equivalent
+      full cycles per pack, from the capacity-matrix CSVs). No calendar dates are released, so service time is counted
+      as observation-hours (54,749.625 h total across the 16 field packs, fielddata/package_facts.csv obs_hours), the
+      recorded duration of every cycle summed.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any cycle-count, row-count or service-time claim for cell_to_pack.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or health label of any kind is released. cell_to_pack is a degradation and inter-cell
+      heterogeneity aging dataset (SOH, capacity and SOC matrices), not a labelled-fault release; fault_onset_timestamp
+      is "no" and no fault count is attributed to this release in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: >-
+      fielddata/package_facts.csv, cell_to_pack fault_onset_timestamp; docs/descriptor/TABLE3_faults.md (no
+      cell_to_pack row); fielddata/loaders/cell_to_pack_SCHEMA.md (no label column documented).
+    release_value: No fault, event or health label of any kind is released. cell_to_pack is a degradation and inter-cell
+      heterogeneity aging dataset (SOH, capacity and SOC matrices), not a labelled-fault release; fault_onset_timestamp
+      is "no" and no fault count is attributed to this release in docs/descriptor/TABLE3_faults.md.
+    paper_value: ''
+    claims:
+      - 'unresolved: No fault-label, fault-rate or fault-onset claim is supported for cell_to_pack.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None documented or stated generally. `clean=True` masks nothing (fielddata/loaders/cell_to_pack.py). The
+      loader's `rated_kwh` figure in `systems()` uses an assumed 3.2 V LFP nominal cell voltage (`CELL_NOMINAL_V`),
+      which is our own assumption, not a publisher-stated value or alteration. The release's own pickles were
+      converted once to Parquet in a throwaway, network-blocked environment as a maintainer's own handling step (not
+      a publisher alteration): the conversion changes no value, and its per-file SHA-256 manifest is
+      reports/candidates/cell_to_pack/pickle_conversion.csv. The one exception preserved as released, not corrected,
+      is ESSL2 Pack#2's mixed text/numeric Vpack (see Pack-voltage meaning and Missing-value placeholders).
+    status: Stated
+    source: >-
+      fielddata/loaders/cell_to_pack_SCHEMA.md, Cleaning and Pickles and their conversion; fielddata/loaders/cell_to_pack.py
+      CELL_NOMINAL_V; fielddata/package_facts.csv, cell_to_pack sentinels_documented.
+    release_value: 'None documented or stated generally. `clean=True` masks nothing (fielddata/loaders/cell_to_pack.py).
+      The loader''s `rated_kwh` figure in `systems()` uses an assumed 3.2 V LFP nominal cell voltage (`CELL_NOMINAL_V`),
+      which is our own assumption, not a publisher-stated value or alteration. The release''s own pickles were converted
+      once to Parquet in a throwaway, network-blocked environment as a maintainer''s own handling step (not a publisher
+      alteration): the conversion changes no value, and its per-file SHA-256 manifest is reports/candidates/cell_to_pack/pickle_conversion.csv.
+      The one exception preserved as released, not corrected, is ESSL2 Pack#2''s mixed text/numeric Vpack (see Pack-voltage
+      meaning and Missing-value placeholders).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Raw-versus-cleaned basis for any cell_to_pack statistic'
+      - 'unresolved: provenance of the converted Parquet copies and of the derived rated_kwh figure (an assumption,
+        not a release-stated energy rating).'

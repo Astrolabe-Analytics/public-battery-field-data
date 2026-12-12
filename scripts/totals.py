@@ -25,8 +25,10 @@ BASES = ("measured", "stated", "derived", "not_in_release", "open")
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
+    """The 15 facts per release. The data_card_* rows (scripts/facts/data_cards.py) describe what a release logs and are
+    read from data/data_cards.csv instead, so they are left out here."""
     with path.open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
+        return [row for row in csv.DictReader(handle) if not row.get("field", "").startswith("data_card_")]
 
 
 def validate(rows: list[dict[str, str]]) -> None:
@@ -149,7 +151,7 @@ def snapshot_group(facts_dir) -> tuple[int, int]:
 
 # Releases whose units belong to more than one service class: units per class.
 # zhou2026: two NMC passenger cars and one LFP bus (doi:10.1038/s41560-026-02131-5, Supplementary Table 1, p. 16).
-MIXED_CLASSES = {"zhou2026": {"passenger EV": 2, "bus": 1}}
+MIXED_CLASSES = {"zhou2026": {"passenger car": 2, "bus": 1}}
 
 
 def fault_totals(sessions: bool = False):
@@ -245,9 +247,11 @@ def build() -> tuple[str, dict]:
         selected = application_rows[application]
         value = total(selected)
         note = ""
-        if application == "passenger EV":
+        if application == "passenger car":
             value -= Decimal(bilfinger_overlap)
-            note = "; overlap adjustment (bilfinger2024/2026) measured 1; evbattery's row is net of its 49 zhang2023 vehicles"
+            note = "; overlap adjustment (bilfinger2024/2026) measured 1"
+        if application == "EV (type not disclosed)":
+            note = "; evbattery's row is net of its 49 zhang2023 vehicles"
         if application == "grid-scale storage":
             value -= Decimal(m5bat_overlap)
             note = "; overlap adjustment (m5bat-2023-04 Pb1 is m5bat-pbacid) derived 1"

@@ -116,3 +116,18 @@ def load(unit="tsukuba", start=None, end=None, version="raw", clean=False):
     out = out.rename(columns=NAMES).set_index("time").sort_index(kind="stable")
     out.attrs.update({"unit": "tsukuba", "version": version, "signals": {NAMES.get(k, k): v for k, v in meta.items()}, "n_rows": len(out)})
     return out
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "discharge positive (observed)"
+STANDARD_MAPPING = {"battery_dc_current": ("pack_current", -1), "battery_dc_voltage": ("pack_voltage", 1),
+                    "battery_active_power": ("pack_power", -1), "battery_soc": ("soc", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"start": "2016-06-01", "end": "2016-06-08"}
+QUICKSTART_PLOT = ("battery_dc_voltage", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one building microgrid")

@@ -1,0 +1,2 @@
+# Search tools (ripgrep, fd) skip client folders; git ignores this file (hub PROJECT_MAP rule 15).
+clients/

@@ -34,6 +34,12 @@ Each signal is a struct with `data` and `t` (`time` for T_pack_bms): t is second
 
 Each file also holds `Mileage_bms` (an integer, 4,748 in the first session and 85,815 in the last, units not stated, likely km), `Datetime_start_bms` and `Datetime_end_bms` (MATLAB datetime objects that scipy reads only as opaque, so the session start comes from the file name), and `unavailable_signals`.
 
+`iter_load(session=None, signal="V_pack_bms", chunksize=100000)` reads one selected
+signal per session and yields bounded slices for standard conversion. MATLAB v5 signal
+decompression still occurs per session through scipy, but conversion does not allocate
+calendar-time arrays for an entire long session at once. Signals with different clocks
+are never joined by row position. Released values and session-relative seconds are kept.
+
 ## Laboratory signals
 
 time_lab, I_module_lab, V_module_lab, V_Cell_lab (3 cells) and T_module_lab (3 sensors), one module per file. `load_lab(path)` returns them as columns.
@@ -45,6 +51,12 @@ None known. `clean=True` masks nothing.
 ## Standard view
 
 `fielddata.standard("stanford_ev", unit)` converts raw loader values without cleaning, resampling, or filling absent measurements. The unit tier is tagged as `session` by default; call `fielddata.standard_systems("stanford_ev")` for each unit's recorded tier and status.
+
+`cell_voltage_channels = 0` describes the default pack-signal standard view
+(`signal="V_pack_bms"`), not the full release. The release separately contains
+108 cell-voltage channels in `V_cell_bms`, selectable in the loader with
+`load(session, signal="V_cell_bms")` or in the standard view with
+`fielddata.standard("stanford_ev", unit, signal="V_cell_bms")`.
 
 Native current sign: not established in the available sources. Current is converted to charge-positive only where the sign mapping is established; otherwise the source-named value is retained or the unit is explicitly blocked.
 Where GB/T 32960 has a semantic match, standard names follow its vocabulary. A column absent from the release remains absent; no measurement column is synthesized.

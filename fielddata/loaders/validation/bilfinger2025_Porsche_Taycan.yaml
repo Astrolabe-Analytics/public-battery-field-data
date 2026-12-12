@@ -1,0 +1,245 @@
+# Validation source for the bilfinger2025 (Porsche_Taycan) data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Bilfinger et al., npj Clean Energy 1, 10 (2025), doi:10.1038/s44406-025-00010-8, read in arXiv 2508.15517v1
+# page numbers (the published PDF, SI and Author Correction are not held; nature.com refuses scripted downloads).
+# Data: mediaTUM 1765567, doi:10.14459/2024mp1765567, CC BY 4.0, 29-member data.zip (1 data file in our counting).
+# Code: https://github.com/TUMFTM/nature_soh. The two Porsche Taycans ("from different sources", paper p. 13) are
+# new to bilfinger2025: they do not recur in bilfinger2024 or bilfinger2026 (fielddata/counting.py BILFINGER_HELD).
+# Check outputs: reports/checks/validation/bilfinger_stage3a.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/bilfinger_stage3a.py: fresh read of both Porsche_Taycan files, a module-by-module
+# channel-count check against the paper's 198s2p, and the full cross-release vehicle-overlap table) plus
+# fielddata/package_facts.csv data_card_* rows (scripts/facts/data_cards.py, 2 units measured) and
+# fielddata/loaders/bilfinger2025_SCHEMA.md.
+dataset: bilfinger2025
+subset: Porsche_Taycan
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. `I` is present in both files and never negative (both are full AC charges). The
+      committed card measured 100% of 187 ten-minute steps agreeing with charge positive against the SOC change.
+    status: Agree
+    source: >-
+      fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", I); fielddata/package_facts.csv
+      (bilfinger2025,data_card_pack_current, Porsche_Taycan row); scripts/facts/data_cards.py SIGN_INFO["bilfinger2025"].
+    release_value: 'Native: charge positive. `I` is present in both files and never negative (both are full AC charges).
+      The committed card measured 100% of 187 ten-minute steps agreeing with charge positive against the SOC change.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any charge/discharge split for the Porsche Taycan vehicles (both files are charges only).'
+  - item: Current units
+    value: Amperes, stated (column `I`).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Amperes, stated (column `I`).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any current-magnitude threshold on Porsche_Taycan files.'
+  - item: Voltage units
+    value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel, where present; see Channel order and indexing for the FTM/AMS difference).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md, "Columns of the vehicle files" table.
+    release_value: Volts, stated (`U` pack voltage, `cell_voltage_N` per channel, where present; see Channel order and
+      indexing for the FTM/AMS difference).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any cell-voltage threshold or spread statistic for the Porsche Taycan FTM file (the only one
+        with cell-voltage columns).'
+  - item: Sampling interval
+    value: >-
+      Not stated by the paper for this release. Measured (committed card): median 0.63 s, p10 0.595 s, p90 11.26 s,
+      a much wider spread than every other bilfinger2025 card (VW_ID3 2.22 to 3.055 s, Cupra_Born 2.006 to 2.05 s),
+      because the two Taycan files run at different cadences (not decomposed per file in this stage).
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_sampling_interval_s, Porsche_Taycan row).
+    release_value: 'Not stated by the paper for this release. Measured (committed card): median 0.63 s, p10 0.595 s,
+      p90 11.26 s, a much wider spread than every other bilfinger2025 card (VW_ID3 2.22 to 3.055 s, Cupra_Born 2.006
+      to 2.05 s), because the two Taycan files run at different cadences (not decomposed per file in this stage).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any duration-based statistic computed per row rather than per elapsed time for a Porsche_Taycan
+        file.'
+  - item: Timestamps and time zone
+    value: Calendar `date` column in both Porsche_Taycan files (data_card_timestamps "absolute"). Time zone is not stated by the authors.
+    status: Unknown
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", date, "Time zone not stated.").
+    release_value: Calendar `date` column in both Porsche_Taycan files (data_card_timestamps "absolute"). Time zone
+      is not stated by the authors.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that compares Porsche Taycan calendar dates against another release''s local time.'
+  - item: Channel order and indexing
+    value: >-
+      The two files differ completely. The AMS file (2024, 70,500 km) has 0 cell_voltage_* and 0 soc_module_* columns
+      (13 columns total: date, time_*, SOC, U, I, Q, P, E, hv_temp_avg, outside_temp); no cell-level data was
+      captured for that car. The FTM file (2023, 10,000 km) has 192 cell_voltage_N columns, numbered 1 to 198 with
+      numbers 91 to 96 missing, plus 192 soc_module_M_cell_K columns (M = module 1 to 33 except 16, K = cell 1 to 6
+      within the module). This stage confirmed both blocks are missing the exact same module: module 16 (cells 91 to
+      96) is absent from both the cell_voltage_* and soc_module_* blocks, so 32 of the paper's 33 modules (32 x 6 =
+      192) were released; one whole module's cell-level data is not present for this vehicle, not merely renumbered.
+    status: Conflict
+    source: >-
+      arXiv 2508.15517v1 p. 20, Table 1 (Taycan FTM "198s2p"); fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of
+      the vehicle files", cell_voltage_N row: "192 in the Taycan FTM file (numbered 1 to 198 ... ); The Taycan AMS
+      file has none"); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, taycan_ftm_module_gap: both
+      blocks miss module 16, cells 91-96, exactly).
+    release_value: 'The two files differ completely. The AMS file (2024, 70,500 km) has 0 cell_voltage_* and 0 soc_module_*
+      columns (13 columns total: date, time_*, SOC, U, I, Q, P, E, hv_temp_avg, outside_temp); no cell-level data was
+      captured for that car. The FTM file (2023, 10,000 km) has 192 cell_voltage_N columns, numbered 1 to 198 with numbers
+      91 to 96 missing, plus 192 soc_module_M_cell_K columns (M = module 1 to 33 except 16, K = cell 1 to 6 within the
+      module). This stage confirmed both blocks are missing the exact same module: module 16 (cells 91 to 96) is absent
+      from both the cell_voltage_* and soc_module_* blocks, so 32 of the paper''s 33 modules (32 x 6 = 192) were released;
+      one whole module''s cell-level data is not present for this vehicle, not merely renumbered.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any per-channel Porsche Taycan finding and any claim of 198 series positions for the FTM car
+        (192 are released, one module short)'
+      - 'unresolved: any finding that requires cell-level data from the AMS car (none exists).'
+  - item: Temperature channels and units
+    value: 2 probes (hv_temp_avg, outside_temp), 100% filled, degrees Celsius by column naming convention, present in both files.
+    status: Agree
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", temperatures row); fielddata/package_facts.csv (bilfinger2025,data_card_temperature, Porsche_Taycan row).
+    release_value: 2 probes (hv_temp_avg, outside_temp), 100% filled, degrees Celsius by column naming convention, present
+      in both files.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Porsche Taycan temperature-based threshold (both are pack-level averages or single probes,
+        not per-module).'
+  - item: SOC source
+    value: BMS-estimated SOC in percent, present in both files (data_card_soc 100% filled, 0% out of range).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", SOC); fielddata/package_facts.csv (bilfinger2025,data_card_soc, Porsche_Taycan row).
+    release_value: BMS-estimated SOC in percent, present in both files (data_card_soc 100% filled, 0% out of range).
+    paper_value: ''
+    claims:
+      - 'unresolved: Any SOC-based rest/charge/discharge segmentation (data_card_pack_current rest/charge/discharge
+        shares 0/100/0% for Porsche_Taycan).'
+  - item: Pack-voltage meaning
+    value: U is the pack voltage, stated; 100% filled, 100% nonzero across both Porsche_Taycan files.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025_SCHEMA.md ("Columns of the vehicle files", U); fielddata/package_facts.csv (bilfinger2025,data_card_pack_current, Porsche_Taycan row).
+    release_value: U is the pack voltage, stated; 100% filled, 100% nonzero across both Porsche_Taycan files.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any Porsche Taycan pack-voltage-based evaluation window.'
+  - item: Missing-value placeholders
+    value: >-
+      None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented for
+      this release" (loader docstring). This stage's fresh read found no column-count irregularity beyond the
+      module-16 gap already recorded under Channel order and indexing (that gap is a released absence of columns,
+      not an in-range placeholder value).
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: 'None documented: "clean=True changes nothing: no placeholder or out-of-range codes have been documented
+      for this release" (loader docstring). This stage''s fresh read found no column-count irregularity beyond the module-16
+      gap already recorded under Channel order and indexing (that gap is a released absence of columns, not an in-range
+      placeholder value).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether any Porsche_Taycan value should be masked before a fault-coding rule is applied (none
+        are, in this release).'
+  - item: Chemistry
+    value: NMC622/graphite, stated for both Taycans in Methods, Vehicles under test and Table 1.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Methods, Vehicles under test, p. 13 and Table 1 p. 20, complete Taycan column.
+    release_value: NMC622/graphite, stated for both Taycans in Methods, Vehicles under test and Table 1.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any chemistry-dependent OCV or threshold assumption applied to Porsche Taycan cell voltages
+        (only the FTM file has any).'
+  - item: Pack configuration (series x parallel)
+    value: 198 series positions x 2 parallel (198s2p) stated by the paper for the Taycan; only 192 of the 198 series positions (32 of 33 modules) are released in the FTM file, and 0 in the AMS file (see Channel order and indexing).
+    status: Conflict
+    source: arXiv 2508.15517v1 p. 20, Table 1; reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, 192 of 198 channels, module 16 missing).
+    release_value: 198 series positions x 2 parallel (198s2p) stated by the paper for the Taycan; only 192 of the 198
+      series positions (32 of 33 modules) are released in the FTM file, and 0 in the AMS file (see Channel order and
+      indexing).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any physical-cell count for the Porsche Taycan vehicles (the FTM car''s released series-position
+        count is 192, not 198; the AMS car has no released cell-level data to count).'
+  - item: Nominal pack voltage
+    value: 'Computed: 198 x 3.6 V = 712.8 V, using the paper-stated NMC622 chemistry and 198S2P topology, not the incomplete released channel count. The 650 to 830 V operating range is not a nominal rating.'
+    status: Computed
+    source: https://arxiv.org/html/2508.15517v1, Methods, Vehicles under test and Table 1 p. 20. Chemistry-based nominal-voltage convention.
+    release_value: 'Computed: 198 x 3.6 V = 712.8 V, using the paper-stated NMC622 chemistry and 198S2P topology, not the incomplete released channel count. The 650 to 830 V operating range is not a nominal rating.'
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 93.4 kWh gross and 82.3 kWh net per vehicle, stated. The table's 112 Ah is based on measurement data, not a maker Ah rating.
+    status: Stated
+    source: https://arxiv.org/html/2508.15517v1, Table 1 p. 20, gross/net energy and footnote d; reports/candidates/bilfinger2025/NOTES.md, Energy.
+    release_value: 93.4 kWh gross and 82.3 kWh net per vehicle, stated. The table's 112 Ah is based on measurement data, not a maker Ah rating.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      2 new vehicles (Porsche Taycan FTM and AMS, "from different sources," paper p. 13), appearing only in
+      bilfinger2025. This stage's full cross-release vehicle table confirms neither Porsche Taycan vehicle appears
+      in bilfinger2024's or bilfinger2026's vehicle lists (both releases hold only VW ID.3, Tesla Model 3 SR+ and
+      Cupra Born vehicles). fielddata/counting.py (BILFINGER_HELD) already treats both Taycans as new, not held.
+    status: Agree
+    source: >-
+      arXiv 2508.15517v1 p. 13; fielddata/counting.py (BILFINGER_HELD; bilfinger2025 counted as "all 12 distinct
+      vehicles ... 7 of its 12 vehicles are bilfinger2024 and bilfinger2026 vehicles", so 5 are new, including both
+      Taycans); reports/checks/validation/bilfinger_stage3a.csv/.md (this stage, full vehicle_overlap table:
+      releases_present_in = 1 for both Porsche Taycan rows).
+    release_value: 2 new vehicles (Porsche Taycan FTM and AMS, "from different sources," paper p. 13), appearing only
+      in bilfinger2025. This stage's full cross-release vehicle table confirms neither Porsche Taycan vehicle appears
+      in bilfinger2024's or bilfinger2026's vehicle lists (both releases hold only VW ID.3, Tesla Model 3 SR+ and Cupra
+      Born vehicles). fielddata/counting.py (BILFINGER_HELD) already treats both Taycans as new, not held.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The Porsche_Taycan unit count (2 new, 0 held) in any table.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous recording per file, no windows, one file per vehicle (2 files, 2 vehicles). Rows per file:
+      18,332 (FTM) to 1,144,645 (AMS), a very wide range (median 581,488, fielddata/package_facts.csv
+      data_card_record_length) because the AMS file's much finer, but cell-voltage-free, sampling (see Sampling interval).
+    status: Agree
+    source: fielddata/package_facts.csv (bilfinger2025,data_card_record_length, Porsche_Taycan row); fielddata/loaders/bilfinger2025_SCHEMA.md (Vehicles table, mileages 10,000 and 70,500 km).
+    release_value: 'One continuous recording per file, no windows, one file per vehicle (2 files, 2 vehicles). Rows
+      per file: 18,332 (FTM) to 1,144,645 (AMS), a very wide range (median 581,488, fielddata/package_facts.csv data_card_record_length)
+      because the AMS file''s much finer, but cell-voltage-free, sampling (see Sampling interval).'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any Porsche Taycan row-count or service-time figure that does not account for the two files''
+        very different sampling cadence.'
+  - item: Label definitions and provenance
+    value: No label column and no reported fault for either Porsche Taycan vehicle in this release.
+    status: Stated
+    source: docs/descriptor/TABLE3_faults.md (bilfinger2025's one listed fault is the second VW ID.3 only); reports/candidates/bilfinger2025/NOTES.md ("Faults, 1, in 1 battery").
+    release_value: No label column and no reported fault for either Porsche Taycan vehicle in this release.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 3''s bilfinger2025 fault count (1, not attributable to either Porsche_Taycan file).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: an electric vehicle of model Porsche Taycan (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    status: Stated
+    source: >-
+      Bilfinger et al. (2025), arXiv 2508.15517v1, p. 8 and p. 13 and p. 13.
+    release_value: >-
+      Stated: an electric vehicle of model Porsche Taycan (two vehicles) (arXiv 2508.15517v1 p. 8 and p. 13). The authors call the vehicles under test "state-of-the-art EVs from VW, Cupra, Porsche and Tesla" (p. 13). A vehicle class such as passenger car is Not stated.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: None documented beyond the released module-16 gap in the FTM file (see Channel order and indexing, which the loader does not attempt to fill). "clean=True changes nothing" for both Porsche_Taycan files.
+    status: Stated
+    source: fielddata/loaders/bilfinger2025.py docstring; fielddata/loaders/bilfinger2025_SCHEMA.md; reports/checks/validation/bilfinger_stage3a.csv/.md (this stage).
+    release_value: None documented beyond the released module-16 gap in the FTM file (see Channel order and indexing,
+      which the loader does not attempt to fill). "clean=True changes nothing" for both Porsche_Taycan files.
+    paper_value: ''
+    claims:
+      - 'unresolved: Whether Porsche_Taycan values should be described as raw or publisher-cleaned (raw; the module-16
+        gap is an absence of columns, not a masked value).'

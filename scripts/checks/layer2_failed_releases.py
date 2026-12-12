@@ -151,7 +151,7 @@ def _timestamp_issues(package: str, units: list[str]) -> int:
     for unit in units:
         manifest = processed._read_manifest(package, unit)
         for part in manifest["parts"]:
-            if part["month"] != "undated":
+            if "undated" not in part.get("months", [part["month"]]):
                 continue
             path = processed.unit_directory(package, unit) / part["file"]
             columns = ["time", source_column, *identifiers]

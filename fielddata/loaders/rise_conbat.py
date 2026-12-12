@@ -92,3 +92,66 @@ def load(window: str, level: str = "module", unit=None, columns=None, clean=Fals
         units = [unit] if isinstance(unit, str) else list(unit)
         frame = frame[frame["module_uuid"].isin(units)].reset_index(drop=True)
     return finish(frame, _PACKAGE, clean, 0, window=window, level=level, truncated=member in TRUNCATED)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"window": "9. 240210-240215", "level": "module", "unit": "H400788-1"}
+QUICKSTART_PLOT = ("voltage", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one distinct second-life module id (88); the record's 106 are installation rows, some modules installed twice")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+# Standard-view mapping (v1.4, 2026-12-10). A module's view joins its module-level rows from the
+# exports whose rows carry module_uuid (windows 8 to 11 and BESS). Units and identity measured in
+# reports/checks/standard_view_evidence/rise_conbat.json.
+NATIVE_CURRENT_SIGN = "not applicable: no module current is released (string-level dc-current only)"
+STANDARD_MAPPING = {"voltage": ("pack_voltage", 1), "temperature": ("temperature", 1)}
+STANDARD_TIER = "pack-only"
+UUID_FROM = pd.Timestamp("2023-12-02", tz="UTC")   # window 8 start, the first export with module_uuid
+_EARLY_REASON = ("telemetry only in windows 1 to 7, whose rows carry no module_uuid; selecting them by position and "
+                 "installation dates is not established")
+
+
+def _uuid_windows():
+    out = windows()
+    return [w for w in out["window"] if int(w.rsplit("/", 1)[-1].split(".", 1)[0]) >= 8]
+
+
+def standard_raw_frame(package, name, **kwargs):
+    if kwargs:
+        raise ValueError(f"{package}: the standard view takes no loader arguments")
+    frames = []
+    for window in _uuid_windows():
+        frame = load(window, level="module", unit=name)
+        if not frame.empty:
+            frames.append(frame.assign(window=window))
+    if not frames:
+        from fielddata._standard import UnsupportedStandard
+        raise UnsupportedStandard(f"rise_conbat {name}: {_EARLY_REASON}")
+    return pd.concat(frames, ignore_index=True)
+
+
+def standard_time(raw, name):
+    if "hour" not in raw:
+        return None
+    return {"time": pd.to_datetime(raw["hour"], utc=True, format="mixed")}, {"hour"}, "UTC (README: hour is ISO-8601 with UTC offset)"
+
+
+def standard_value(raw, source, factor):
+    if source == "temperature" and raw[source].dtype == object:
+        values = pd.to_numeric(raw[source], errors="raise")   # README: string-typed in some exports; no value is masked
+        return values if factor == 1 else values * factor
+    return None
+
+
+def standard_systems_status(table):
+    rows = installations()
+    current = set(rows.loc[rows["end_date"].isna() | (rows["end_date"] >= UUID_FROM), "id"].astype(str))
+    early = ~table["unit"].isin(current)
+    table.loc[early, "standard_status"] = "blocked"
+    table.loc[early, "data_tier"] = pd.NA
+    table.loc[early, "standard_reason"] = _EARLY_REASON

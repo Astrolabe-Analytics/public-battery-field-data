@@ -1,0 +1,312 @@
+# Validation source for the rwth-android data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: "Battery Cell Field Data of Multiple Mobile Android Devices", RWTH Aachen record, doi:10.18154/RWTH-2025-00754,
+# CC BY 4.0, held archive: Dataset_from_Mobile_Battery_Data_Explorer_2026-04.zip (Mobile Battery Data Explorer portal export).
+# Schema: fielddata/loaders/rwth_android_SCHEMA.md. Facts: fielddata/package_facts.csv (rwth-android rows);
+# scripts/facts/rwth-android.py.
+# Check outputs: scripts/checks/source_audit/deng_kul_rwth/ra_checks.py -> out_ra/ra_devices.csv and ra_summary.txt
+# (timestamp coverage, sign per device and status, units, cell_id uniqueness, cadence, placeholder/sentinel counts).
+# Measured on the cached release, raw (clean=False unless noted).
+dataset: rwth-android
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Conflict. The data paper states positive = charging for `current` (Table 1), with an explicit caveat that the
+      "definition may differ between manufacturers". Measured per device against `status` (2 = charging, 3 =
+      discharging), excluding the -2147.483648 "not provided" sentinel: 22 of 33 devices have median `current` > 0
+      while charging and < 0 while discharging (agreeing with the stated convention), but all 5 OnePlus and all 4
+      Xiaomi devices (9 of 33) report the opposite polarity -- positive while discharging, negative while charging
+      (e.g. OPD2415 03b3c5a4: charging median -3.596 A, discharging median +0.416 A). One Xiaomi device
+      (94a4e9f4, model 2406APNFAG) reports `current_avg` with a discharging median of +9.0 A, not a plausible phone
+      current. The standard view keeps the native, unreversed current for this release rather than assuming one
+      global sign.
+    status: Conflict
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("Current sign"); scripts/checks/source_audit/deng_kul_rwth/ra_checks.py
+      and out_ra/ra_devices.csv, ra_summary.txt ("current sign while charging/discharging", "devices whose current is
+      positive while discharging"); scripts/facts/data_cards.py SIGN_INFO ("rwth-android": "Mixed native signs...").
+    release_value: 'Conflict. The data paper states positive = charging for `current` (Table 1), with an explicit caveat
+      that the "definition may differ between manufacturers". Measured per device against `status` (2 = charging, 3
+      = discharging), excluding the -2147.483648 "not provided" sentinel: 22 of 33 devices have median `current` > 0
+      while charging and < 0 while discharging (agreeing with the stated convention), but all 5 OnePlus and all 4 Xiaomi
+      devices (9 of 33) report the opposite polarity -- positive while discharging, negative while charging (e.g. OPD2415
+      03b3c5a4: charging median -3.596 A, discharging median +0.416 A). One Xiaomi device (94a4e9f4, model 2406APNFAG)
+      reports `current_avg` with a discharging median of +9.0 A, not a plausible phone current. The standard view keeps
+      the native, unreversed current for this release rather than assuming one global sign.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any integration of `current` assuming one global sign across all 33 devices'
+      - 'unresolved: fielddata.standard("rwth-android", unit)''s decision to retain native current rather than reverse
+        it.'
+  - item: Current units
+    value: Stated. Amperes (data paper Table 1); device medians of |current| measured 0.000 to 0.517 A, plausible for a phone.
+    status: Stated
+    source: >-
+      Schimpe et al. (data paper), Table 1, p. 4; scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_devices.csv (abs_current_median per device).
+    release_value: Stated. Amperes (data paper Table 1); device medians of |current| measured 0.000 to 0.517 A, plausible
+      for a phone.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_pack_current ("yes, 100.0% filled, 96.3% nonzero") in package_facts.csv.'
+  - item: Voltage units
+    value: Stated. Volts (data paper Table 1); device medians of voltage_cell measured 3.843 to 4.419 V across all 33 devices, plausible for a single Li-ion/Li-poly cell.
+    status: Stated
+    source: >-
+      Schimpe et al. (data paper), Table 1, p. 4; scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_devices.csv (voltage_cell_median per device).
+    release_value: Stated. Volts (data paper Table 1); device medians of voltage_cell measured 3.843 to 4.419 V across
+      all 33 devices, plausible for a single Li-ion/Li-poly cell.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_pack_voltage ("yes, 100.0% filled") in package_facts.csv.'
+  - item: Sampling interval
+    value: >-
+      Not stated by the authors ("Cadence: not stated by the authors", schema). Measured: median step is 10 to 11 s
+      on 30 of 33 devices; 17.5 s on one OnePlus OPD2415 tablet and 300 s on another; 3,600 s on one samsung
+      SM-M356B (110 rows); 95th-percentile steps up to 5,404 s on some devices, i.e. long gaps occur (no data are
+      recorded while a phone is off, consistent with Schimpe et al. Sec. 2, p. 4, for the same kind of logging). Card
+      aggregate: sampling_median_s 10.032, p10 10.012, p90 11.005 (package_facts.csv).
+    status: Measured
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("Cadence"); scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and
+      out_ra/ra_devices.csv (step_median_s, step_p95_s per device), ra_summary.txt; fielddata/package_facts.csv (rwth-android, data_card_sampling_interval_s, 10.032).
+    release_value: 'Not stated by the authors ("Cadence: not stated by the authors", schema). Measured: median step
+      is 10 to 11 s on 30 of 33 devices; 17.5 s on one OnePlus OPD2415 tablet and 300 s on another; 3,600 s on one samsung
+      SM-M356B (110 rows); 95th-percentile steps up to 5,404 s on some devices, i.e. long gaps occur (no data are recorded
+      while a phone is off, consistent with Schimpe et al. Sec. 2, p. 4, for the same kind of logging). Card aggregate:
+      sampling_median_s 10.032, p10 10.012, p90 11.005 (package_facts.csv).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_record_length / hours_per_unit figures in data/data_cards.csv, which assume this
+        measured median cadence per device.'
+  - item: Timestamps and time zone
+    value: >-
+      Conflict. The held archive's own timestamps run 2025-10-24 to 2026-03-31 (measured, all 33 devices), but the
+      cited data paper describes 33 devices logged from 2026-01-14 to 2026-04-15 (p. 2; also stated in the abstract
+      and Sec. 1). The export is not the RWTH Publications record's dataset but a later, differently-scoped portal
+      export (schema). Five devices hold 214,351 rows dated before 2026-01-14: a Pixel 5 and a Pixel 8 Pro from
+      2025-10-24 (1,746 and 209,116 rows) and three devices from the evening of 2026-01-13 (98 to 1,795 rows); no row
+      in any device falls after 2026-03-31, short of the paper's stated 2026-04-15 end. Timestamps are naive; no time
+      zone is stated anywhere.
+    status: Conflict
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("Source file..."); scripts/checks/source_audit/deng_kul_rwth/ra_checks.py
+      and out_ra/ra_devices.csv (first, last, rows_before_2026_01_14, rows_after_2026_04_15), ra_summary.txt (list of
+      the 5 affected devices).
+    release_value: 'Conflict. The held archive''s own timestamps run 2025-10-24 to 2026-03-31 (measured, all 33 devices),
+      but the cited data paper describes 33 devices logged from 2026-01-14 to 2026-04-15 (p. 2; also stated in the abstract
+      and Sec. 1). The export is not the RWTH Publications record''s dataset but a later, differently-scoped portal
+      export (schema). Five devices hold 214,351 rows dated before 2026-01-14: a Pixel 5 and a Pixel 8 Pro from 2025-10-24
+      (1,746 and 209,116 rows) and three devices from the evening of 2026-01-13 (98 to 1,795 rows); no row in any device
+      falls after 2026-03-31, short of the paper''s stated 2026-04-15 end. Timestamps are naive; no time zone is stated
+      anywhere.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: span_unit_years (3.538390672136031, "the held archive... includes 214,351 rows from 5 devices
+        before the paper''s 2026-01-14 start and ends 2026-03-31 (3.09 device-years without those rows)") in fielddata/package_facts.csv'
+      - 'unresolved: data_card_timestamps ("absolute").'
+  - item: Channel order and indexing
+    value: >-
+      Agree. `cell_id` ("hashed cell ID") is one value per file; measured equal to the file's own name hash in all
+      33 files (cell_id_is_unit = True for every device), and no cell_id is shared between any pair of the 33 files
+      (0 shared pairs, measured over all 33x32/2 pairs). This matches "one cell per device" with no duplicate or
+      cross-device cell identity.
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("Hashed cell ID. One value per file, equal to the file hash, not
+      shared between files (measured)"); scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_devices.csv
+      (cell_id_nunique, cell_id_is_unit), ra_summary.txt ("cell_id: nunique per file [1]... file pairs sharing a cell_id 0").
+    release_value: Agree. `cell_id` ("hashed cell ID") is one value per file; measured equal to the file's own name
+      hash in all 33 files (cell_id_is_unit = True for every device), and no cell_id is shared between any pair of the
+      33 files (0 shared pairs, measured over all 33x32/2 pairs). This matches "one cell per device" with no duplicate
+      or cross-device cell identity.
+    paper_value: ''
+    claims:
+      - 'unresolved: cells_liion (33, "one released cell_id telemetry table per device parquet") in package_facts.csv.'
+  - item: Temperature channels and units
+    value: Stated. temperature_cell, degrees C (data paper Table 1); device medians measured 16.0 to 29.7 C, plausible phone/battery temperatures.
+    status: Stated
+    source: >-
+      Schimpe et al. (data paper), Table 1, p. 4; scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_devices.csv (temperature_cell_median per device).
+    release_value: Stated. temperature_cell, degrees C (data paper Table 1); device medians measured 16.0 to 29.7 C,
+      plausible phone/battery temperatures.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_temperature ("1 probe") in package_facts.csv.'
+  - item: SOC source
+    value: >-
+      Stated. `state_of_charge`, "SOC from the phone's on-board estimation, not a measurement" (schema, citing
+      Schimpe et al. Sec. 2, p. 3), i.e. the phone's own fuel-gauge estimate, not an independently derived value.
+    status: Stated
+    source: fielddata/loaders/rwth_android_SCHEMA.md; fielddata/package_facts.csv (rwth-android, data_card_soc, "yes").
+    release_value: Stated. `state_of_charge`, "SOC from the phone's on-board estimation, not a measurement" (schema,
+      citing Schimpe et al. Sec. 2, p. 3), i.e. the phone's own fuel-gauge estimate, not an independently derived value.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_soc ("yes") in package_facts.csv and data/data_cards.csv.'
+  - item: Pack-voltage meaning
+    value: >-
+      Stated. `voltage_cell`, "Battery voltage" (schema); since each device has one cell (see Channel order and
+      indexing item), pack voltage and cell voltage are the same measurement for this release.
+    status: Stated
+    source: fielddata/loaders/rwth_android_SCHEMA.md (Columns table); fielddata/package_facts.csv (rwth-android, data_card_pack_voltage, "yes").
+    release_value: Stated. `voltage_cell`, "Battery voltage" (schema); since each device has one cell (see Channel order
+      and indexing item), pack voltage and cell voltage are the same measurement for this release.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage ("yes, 100.0% filled") in package_facts.csv.'
+  - item: Missing-value placeholders
+    value: >-
+      Agree. -2147.483648 (Integer.MIN_VALUE x 1e-6, the Android fuel gauge's "not provided" value) occurs in
+      `current_avg` on exactly 10 devices (all 5 OnePlus, 3 of 4 Xiaomi, the one HUAWEI and the one Sony device),
+      363,776 rows total (measured); none of these 10 devices provide `current_avg` at all. `nominal_capacity` is 0
+      on 7 devices (all Google Pixel) and empty/NaN on 3 others (two Google, one samsung); the publisher defines no
+      placeholder for this, so it is left as released rather than masked. clean=True masks only the three
+      -2147.483648 occurrences in `current`, `current_avg` and `charge_counter` (loader code, `_NOT_PROVIDED`); no
+      other sentinel magnitude was found.
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_android.py (`_NOT_PROVIDED`, `mask_values` call in `load`); fielddata/loaders/rwth_android_SCHEMA.md
+      ("nominal_capacity 0 on every row of 7 devices... treat 0 as missing. The publisher defines no placeholder.");
+      scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_devices.csv (nominal_capacity_zero_rows,
+      intmin_current_avg per device), ra_summary.txt ("value -2147.483648... rows per column").
+    release_value: Agree. -2147.483648 (Integer.MIN_VALUE x 1e-6, the Android fuel gauge's "not provided" value) occurs
+      in `current_avg` on exactly 10 devices (all 5 OnePlus, 3 of 4 Xiaomi, the one HUAWEI and the one Sony device),
+      363,776 rows total (measured); none of these 10 devices provide `current_avg` at all. `nominal_capacity` is 0
+      on 7 devices (all Google Pixel) and empty/NaN on 3 others (two Google, one samsung); the publisher defines no
+      placeholder for this, so it is left as released rather than masked. clean=True masks only the three -2147.483648
+      occurrences in `current`, `current_avg` and `charge_counter` (loader code, `_NOT_PROVIDED`); no other sentinel
+      magnitude was found.
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv (rwth-android, sentinels_documented, "no", "current_avg = -2147.483648...
+        observed, masked by clean=True; nominal_capacity 0 on 7 devices, left as released").'
+  - item: Chemistry
+    value: Stated, per device, as reported by the phone. 27 Li-ion, 5 Li-poly, 1 Unknown (systems()).
+    status: Stated
+    source: >-
+      fielddata/loaders/rwth_android.py (`systems`, `battery_technology`); fielddata/package_facts.csv (rwth-android,
+      chemistry, "Li-ion; Li-poly; Unknown", stated, "device-reported battery_technology field").
+    release_value: Stated, per device, as reported by the phone. 27 Li-ion, 5 Li-poly, 1 Unknown (systems()).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-android row ("Li-ion").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Inferred. One cell per device, 33 devices, 33 cells total; assumed from the data paper's statement that "Most
+      mobile devices have a single cell" (abstract), not independently confirmed per device (no series/parallel
+      field is released). One `voltage_cell`/`cell_id` per file is consistent with, but does not prove, exactly one
+      physical cell in every one of the 33 phones and tablets.
+    status: Inferred
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("Cells: 33, assuming one cell per device; the data paper says 'Most
+      mobile devices have a single cell'"); fielddata/package_facts.csv (rwth-android, cells_liion, 33, derived,
+      "Assumes one cell per device...").
+    release_value: Inferred. One cell per device, 33 devices, 33 cells total; assumed from the data paper's statement
+      that "Most mobile devices have a single cell" (abstract), not independently confirmed per device (no series/parallel
+      field is released). One `voltage_cell`/`cell_id` per file is consistent with, but does not prove, exactly one
+      physical cell in every one of the 33 phones and tablets.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md rwth-android row ("33 Li-ion").'
+  - item: Nominal pack voltage
+    value: Not stated per device in the checked source notes. Device-reported Li-ion or Li-poly does not identify an LFP or NMC cathode, and measured voltage medians are not nominal ratings.
+    status: Unknown
+    source: fielddata/loaders/rwth_android_SCHEMA.md, Table 1 variable definitions and device technology; reports/source_audit_2026-10-04/rwth-android.md.
+    release_value: Not stated per device in the checked source notes. Device-reported Li-ion or Li-poly does not identify an LFP or NMC cathode, and measured voltage medians are not nominal ratings.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'Device-reported nominal_capacity in Ah, not a measured usable capacity. The saved raw-data audit records positive device-median ratings from 3.0 to 12.14 Ah for 23 devices. For 7 devices the field is zero throughout and for 3 it is missing, so their nominal ratings are Not stated. Per-device ratings remain in the saved ra_devices.csv, nominal_capacity_median column. Zero is not interpreted as zero physical capacity.'
+    status: Stated
+    source: fielddata/loaders/rwth_android_SCHEMA.md, nominal_capacity row (data paper Table 1 p. 4); scripts/checks/source_audit/deng_kul_rwth/out_ra/ra_devices.csv; scripts/checks/source_audit/deng_kul_rwth/ra_checks.py.
+    release_value: 'Device-reported nominal_capacity in Ah, not a measured usable capacity. The saved raw-data audit records positive device-median ratings from 3.0 to 12.14 Ah for 23 devices. For 7 devices the field is zero throughout and for 3 it is missing, so their nominal ratings are Not stated. Per-device ratings remain in the saved ra_devices.csv, nominal_capacity_median column. Zero is not interpreted as zero physical capacity.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Agree. 33 devices by anonymised file-name hash; `cell_id` equals the file hash in all 33 files and is never
+      shared between any pair (0 of 33x32/2 pairs, measured). rwth-android is the only mobile-phone consumer-
+      electronics release in the catalog, so cross-release overlap is implausible on its face; no overlap is
+      recorded in docs/DECISIONS.md.
+    status: Agree
+    source: >-
+      scripts/checks/source_audit/deng_kul_rwth/ra_checks.py and out_ra/ra_summary.txt ("cell_id: nunique per file
+      [1]... file pairs sharing a cell_id 0"); fielddata/package_facts.csv (rwth-android, units_released, 33); docs/DECISIONS.md (no rwth-android overlap entry).
+    release_value: Agree. 33 devices by anonymised file-name hash; `cell_id` equals the file hash in all 33 files and
+      is never shared between any pair (0 of 33x32/2 pairs, measured). rwth-android is the only mobile-phone consumer-
+      electronics release in the catalog, so cross-release overlap is implausible on its face; no overlap is recorded
+      in docs/DECISIONS.md.
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md unit count (33)'
+      - 'unresolved: paper_claims.csv (rwth-android, units_released, 33, "33 mobile devices", p. 2) -- agrees with
+        the measured 33 device files.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous per-device parquet file, no windows or snippets. Rows per device range from 43 (one HUAWEI
+      device, 7 minutes of logging) to 637,272 (median 217,393; package_facts.csv), because the archive is a daily-
+      updated portal export (schema: "is updated daily") rather than a fixed-length study window, so coverage per
+      device reflects when that device's export began and ended, not a designed snippet length (see Timestamps and
+      time zone item).
+    status: Agree
+    source: >-
+      fielddata/loaders/rwth_android_SCHEMA.md ("the export is updated daily"); scripts/checks/source_audit/deng_kul_rwth/ra_checks.py
+      and out_ra/ra_devices.csv (rows per device); fielddata/package_facts.csv (rwth-android, data_card_record_length, "217393.0 rows median").
+    release_value: 'One continuous per-device parquet file, no windows or snippets. Rows per device range from 43 (one
+      HUAWEI device, 7 minutes of logging) to 637,272 (median 217,393; package_facts.csv), because the archive is a
+      daily- updated portal export (schema: "is updated daily") rather than a fixed-length study window, so coverage
+      per device reflects when that device''s export began and ended, not a designed snippet length (see Timestamps
+      and time zone item).'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length in package_facts.csv'
+      - 'unresolved: any claim treating all 33 devices as covering the same fixed study window.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. No curated fault, failure or anomaly label is released. `status` and `health` are device
+      self-reported operating-state codes (e.g. health: 1 unknown to 7 cold), not a battery-fault label; rwth-android
+      has no row in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: fielddata/loaders/rwth_android_SCHEMA.md (Columns table, status and health codes); docs/descriptor/TABLE3_faults.md (no rwth-android row).
+    release_value: 'Not logged. No curated fault, failure or anomaly label is released. `status` and `health` are device
+      self-reported operating-state codes (e.g. health: 1 unknown to 7 cold), not a battery-fault label; rwth-android
+      has no row in docs/descriptor/TABLE3_faults.md.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (rwth-android contributes 0)'
+      - 'unresolved: any claim reading `health` or `status` codes as curated fault labels.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated. clean=True masks only -2147.483648 in `current`, `current_avg` and `charge_counter` (loader code,
+      `_NOT_PROVIDED`); `nominal_capacity` 0 is left as released because the publisher defines no placeholder for it.
+      No other cleaning, correction or derived column is documented or applied.
+    status: Stated
+    source: fielddata/loaders/rwth_android.py (`load` docstring, `_NOT_PROVIDED`, `mask_values` call); fielddata/loaders/rwth_android_SCHEMA.md ("clean=True masks only the value -2147.483648...").
+    release_value: Stated. clean=True masks only -2147.483648 in `current`, `current_avg` and `charge_counter` (loader
+      code, `_NOT_PROVIDED`); `nominal_capacity` 0 is left as released because the publisher defines no placeholder
+      for it. No other cleaning, correction or derived column is documented or applied.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any data-card note describing what clean=True changes for rwth-android.'

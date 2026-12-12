@@ -1,0 +1,60 @@
+{
+ "current_sign": {
+  "pieces": 27422,
+  "same_sign": 27400,
+  "opposite_sign": 22,
+  "rule": "per session with |SOC change| >= 2 % and |mean charginga| > 0.5; same sign means positive charginga raises SOC"
+ },
+ "chargingv_x_charginga_over_1000_div_out_power": {
+  "n": 1280902,
+  "min": 0.9953132075471698,
+  "p01": 0.9996282828282829,
+  "median": 1.000074301405266,
+  "p99": 1.001016122840691,
+  "max": 1.0090654205607474
+ },
+ "ranges": {
+  "chargingv": {
+   "n": 1288719,
+   "min": 1.0,
+   "p01": 305.7,
+   "median": 354.7,
+   "p99": 491.4,
+   "max": 697.5
+  },
+  "charginga": {
+   "n": 1288719,
+   "min": 0.0,
+   "p01": 7.5,
+   "median": 99.3,
+   "p99": 213.2,
+   "max": 392.2
+  },
+  "out_power": {
+   "n": 1288719,
+   "min": 0.0,
+   "p01": 2.77,
+   "median": 36.72,
+   "p99": 99.17,
+   "max": 239.37
+  },
+  "current_soc": {
+   "n": 1288719,
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 72.0,
+   "p99": 99.0,
+   "max": 100.0
+  },
+  "total_charging_kwh": {
+   "n": 1288719,
+   "min": 0.0,
+   "p01": 0.02,
+   "median": 15.6,
+   "p99": 72.62,
+   "max": 426.22
+  }
+ },
+ "rows_distinct": 1288719,
+ "seconds": 208.8
+}

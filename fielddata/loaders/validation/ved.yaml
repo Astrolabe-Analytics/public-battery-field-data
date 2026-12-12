@@ -1,0 +1,333 @@
+﻿# Validation source for the ved data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Release: Oh, G., LeBlanc, D. J. and Peng, H., "Vehicle Energy Dataset (VED)", IEEE Trans. Intell. Transp. Syst. 23(4) 3302-3312 (2022),
+#   doi:10.1109/TITS.2020.3035596 (arXiv:1905.02081). Data: https://github.com/gsoh/VED, Apache License 2.0.
+# Schema: fielddata/loaders/ved_SCHEMA.md. Facts: fielddata/package_facts.csv (ved rows).
+# Check outputs: scripts/checks/ondeck_deltas.py -> reports/checks/v12/ved_deltas.json; scripts/checks/v12_energy.py -> reports/checks/v12/ved_energy.csv;
+#   scripts/facts/data_cards.py -> data/data_cards.csv (20 of 28 units measured); a direct re-check in this run, fielddata.standard("ved","3") columns.
+dataset: ved
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Not established in any held source. "HV Battery Current[A]" is released, but neither the paper nor the GitHub README states its sign convention, and
+      the standard view keeps it under its source name (`source__HV Battery Current[A]`), confirmed directly in this run
+      (`fielddata.standard("ved","3")` column list has no `pack_current`). "High-voltage battery current logged, but its sign is not established"
+      (scripts/facts/data_cards.py SIGN_INFO, ved).
+    status: Unknown
+    source: >-
+      https://github.com/gsoh/VED (README, no sign stated for HV Battery Current[A]); direct re-check in this run,
+      `fielddata.standard("ved","3")`, columns including `source__HV Battery Current[A]`, no `pack_current`; scripts/facts/data_cards.py
+      (SIGN_INFO["ved"]; SOURCE_ONLY_CURRENT includes "ved"); fielddata/package_facts.csv (ved, data_card_pack_current, no).
+    release_value: Not established in any held source. "HV Battery Current[A]" is released, but neither the paper nor
+      the GitHub README states its sign convention, and the standard view keeps it under its source name (`source__HV
+      Battery Current[A]`), confirmed directly in this run (`fielddata.standard("ved","3")` column list has no `pack_current`).
+      "High-voltage battery current logged, but its sign is not established" (scripts/facts/data_cards.py SIGN_INFO,
+      ved).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No current-sign claim can be supported for ved'
+      - 'unresolved: data_card_pack_current = no describes only the blocked standard mapping (see Pack-voltage meaning),
+        not an absent release field.'
+  - item: Current units
+    value: >-
+      Amperes, by column name ("HV Battery Current[A]") and the measured raw range -411.3 to 190.2 A across all weeks, plausible for a PHEV/EV pack. No
+      separate unit statement beyond the column header itself.
+    status: Stated
+    source: >-
+      Https://github.com/gsoh/VED (README, column list); fielddata/loaders/ved_SCHEMA.md ("HV battery signals (raw, all weeks): current -411.3 to 190.2 A").
+    release_value: Amperes, by column name ("HV Battery Current[A]") and the measured raw range -411.3 to 190.2 A across
+      all weeks, plausible for a PHEV/EV pack. No separate unit statement beyond the column header itself.
+    paper_value: ''
+    claims:
+      - 'unresolved: Any current-based statistic for ved uses the released, unmapped HV Battery Current[A] column
+        directly, not a standard pack_current field.'
+  - item: Voltage units
+    value: >-
+      Volts, stated by column name ("HV Battery Voltage[V]"). Measured raw range 0 to 397.9 V across all weeks, plausible for a passenger EV/PHEV pack; the
+      0 V floor is a logger default, not masked ("Zero voltages and SOC may be logger defaults, and are not masked", schema).
+    status: Stated
+    source: >-
+      Https://github.com/gsoh/VED (README, column list); fielddata/loaders/ved_SCHEMA.md ("HV battery signals (raw, all weeks): ... voltage 0 to 397.9 V";
+      Cleaning section); fielddata/package_facts.csv (ved, data_card_pack_voltage, "yes").
+    release_value: Volts, stated by column name ("HV Battery Voltage[V]"). Measured raw range 0 to 397.9 V across all
+      weeks, plausible for a passenger EV/PHEV pack; the 0 V floor is a logger default, not masked ("Zero voltages and
+      SOC may be logger defaults, and are not masked", schema).
+    paper_value: ''
+    claims:
+      - 'unresolved: Every voltage figure in the data card'
+      - 'unresolved: energy_mwh (0.072, stated, the 3 EVs only) in fielddata/package_facts.csv does not depend on
+        this column (it uses the README''s advertised 24 kWh rating directly).'
+  - item: Sampling interval
+    value: >-
+      Not a single fixed interval: "signals update at different rates, so most rows hold blanks between updates" (schema), with current at about 1 s,
+      voltage at about 5 s and SOC at about 60 s (an earlier project note, paper Table II). The generic data-card measurement reports
+      data_card_sampling_interval_s = "not measurable" for this release, because `timestamps` itself is "none" (see Timestamps and time zone): the per-row
+      clock is DayNum (a day-resolution counter) plus Timestamp(ms) (within-trip milliseconds only, not a continuous absolute clock across trips), and the
+      standard view does not combine them into a single regular time axis.
+    status: Conflict
+    source: >-
+      Fielddata/loaders/ved_SCHEMA.md ("HV battery signals" paragraph, "earlier note: current 1 s, voltage 5 s, SOC 60 s, paper Table II");
+      fielddata/package_facts.csv (ved, data_card_sampling_interval_s, "not measurable"; data_card_timestamps, none).
+    release_value: 'Not a single fixed interval: "signals update at different rates, so most rows hold blanks between
+      updates" (schema), with current at about 1 s, voltage at about 5 s and SOC at about 60 s (an earlier project note,
+      paper Table II). The generic data-card measurement reports data_card_sampling_interval_s = "not measurable" for
+      this release, because `timestamps` itself is "none" (see Timestamps and time zone): the per-row clock is DayNum
+      (a day-resolution counter) plus Timestamp(ms) (within-trip milliseconds only, not a continuous absolute clock
+      across trips), and the standard view does not combine them into a single regular time axis.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any single "ved sampling interval" figure must specify current, voltage or SOC separately and
+        note that these are the project''s earlier note, not a value re-measured in this run'
+      - 'unresolved: no rows-per-hour figure can be built from a single release-wide interval.'
+  - item: Timestamps and time zone
+    value: >-
+      No absolute calendar timestamp is released at all. DayNum is "elapsed days since a reference date. DayNum 1 = Nov, 1st, 2017, 00:00:00" (README), an
+      integer day counter, not a clock time; Timestamp(ms) is milliseconds within a trip only, resetting at the start of each VehId/Trip pair, not a
+      continuous clock across trips or days. No time zone is stated for the reference date either. The data-card measurement correctly reports
+      data_card_timestamps = none, reflecting this release's actual structure, not a blocked mapping artifact (unlike tumftm/tum_id3_2022's "no" current and
+      voltage, which are mapping artifacts).
+    status: Agree
+    source: >-
+      Https://github.com/gsoh/VED (README, "DayNum ... elapsed days since a reference date. DayNum 1 = Nov, 1st, 2017, 00:00:00"); fielddata/loaders/ved_SCHEMA.md
+      ("Columns (weekly CSVs, as released)"); fielddata/package_facts.csv (ved, data_card_timestamps, none).
+    release_value: No absolute calendar timestamp is released at all. DayNum is "elapsed days since a reference date.
+      DayNum 1 = Nov, 1st, 2017, 00:00:00" (README), an integer day counter, not a clock time; Timestamp(ms) is milliseconds
+      within a trip only, resetting at the start of each VehId/Trip pair, not a continuous clock across trips or days.
+      No time zone is stated for the reference date either. The data-card measurement correctly reports data_card_timestamps
+      = none, reflecting this release's actual structure, not a blocked mapping artifact (unlike tumftm/tum_id3_2022's
+      "no" current and voltage, which are mapping artifacts).
+    paper_value: ''
+    claims:
+      - 'unresolved: span_unit_years (23.936) in fielddata/package_facts.csv is built from DayNum (first to last
+        DayNum per vehicle, summed over the 28 counted units), not from a calendar date'
+      - 'unresolved: no absolute calendar date can be assigned to any ved row.'
+  - item: Channel order and indexing
+    value: >-
+      No cell-level signal of any kind is released; only pack-level HV Battery Voltage[V], Current[A] and SOC[%]. There is no channel order to index.
+    status: Not logged
+    source: >-
+      Fielddata/loaders/ved_SCHEMA.md (Columns table, no cell_N column); fielddata/package_facts.csv (ved, cells_liion, not_in_release;
+      cell_channels_measured, not_in_release).
+    release_value: No cell-level signal of any kind is released; only pack-level HV Battery Voltage[V], Current[A] and
+      SOC[%]. There is no channel order to index.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_voltage_level ("pack only") and data_card_cell_voltage_channels (0.0) in fielddata/package_facts.csv'
+      - 'unresolved: no per-cell claim can be supported from this release.'
+  - item: Temperature channels and units
+    value: >-
+      No pack or cell temperature channel is released; only OAT[DegC] (ambient, outside-air temperature, explicitly excluded from "pack temperature" by the
+      project's own counting convention, which drops columns whose name contains "amb"-equivalent ambient markers from the probe count -- here the column is
+      named OAT, not matched by the standard-view mapping to a temp_NNN/temperature column at all, so it never reaches that filter either).
+    status: Not logged
+    source: >-
+      Fielddata/loaders/ved_SCHEMA.md ("OAT[DegC]" row, "the README lists the outside air temperature as 'Outside Air Temperature[DegC]'. The files name it
+      OAT[DegC]"); fielddata/package_facts.csv (ved, data_card_temperature, none).
+    release_value: No pack or cell temperature channel is released; only OAT[DegC] (ambient, outside-air temperature,
+      explicitly excluded from "pack temperature" by the project's own counting convention, which drops columns whose
+      name contains "amb"-equivalent ambient markers from the probe count -- here the column is named OAT, not matched
+      by the standard-view mapping to a temp_NNN/temperature column at all, so it never reaches that filter either).
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_temperature = none in fielddata/package_facts.csv is correct, because OAT is ambient
+        cabin/outside air, not a battery-pack probe'
+      - 'unresolved: no battery-temperature claim can be supported from this release.'
+  - item: SOC source
+    value: >-
+      HV Battery SOC[%], stated by column name, an onboard BMS reading of unstated method, updating about every 60 s (earlier project note, paper Table
+      II). Measured raw range 0 to 100.0 percent across all weeks; 0% values are not masked and may be logger defaults rather than a true empty pack
+      ("Zero voltages and SOC may be logger defaults, and are not masked", schema).
+    status: Stated
+    source: >-
+      Https://github.com/gsoh/VED (README, column list); fielddata/loaders/ved_SCHEMA.md ("HV battery signals" paragraph; Cleaning section);
+      fielddata/package_facts.csv (ved, data_card_soc, "yes", data_card_soc... "yes" with 100.0% filled in measured units per data/data_cards.csv).
+    release_value: HV Battery SOC[%], stated by column name, an onboard BMS reading of unstated method, updating about
+      every 60 s (earlier project note, paper Table II). Measured raw range 0 to 100.0 percent across all weeks; 0%
+      values are not masked and may be logger defaults rather than a true empty pack ("Zero voltages and SOC may be
+      logger defaults, and are not masked", schema).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-binned statement for ved should treat exactly-0% readings with caution, since they
+        are not distinguished from a logger default.'
+  - item: Pack-voltage meaning
+    value: >-
+      HV Battery Voltage[V], stated by column name as the pack voltage; mapped to `pack_voltage` in the standard view (confirmed directly in this run,
+      `fielddata.standard("ved", unit)` has a `pack_voltage` column, unlike current, which stays under its source name). No cell-level signal exists to
+      cross-check it against (see Channel order and indexing).
+    status: Stated
+    source: >-
+      Https://github.com/gsoh/VED (README, column list); fielddata/loaders/ved_SCHEMA.md (Standard view table, `HV Battery Voltage[V]` -> `pack_voltage`,
+      unchanged); direct re-check in this run, `fielddata.standard("ved","3")` columns including `pack_voltage`.
+    release_value: HV Battery Voltage[V], stated by column name as the pack voltage; mapped to `pack_voltage` in the
+      standard view (confirmed directly in this run, `fielddata.standard("ved", unit)` has a `pack_voltage` column,
+      unlike current, which stays under its source name). No cell-level signal exists to cross-check it against (see
+      Channel order and indexing).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pack-voltage threshold used in a ved-based analysis.'
+  - item: Missing-value placeholders
+    value: >-
+      None found and none documented beyond the stated, un-masked logger defaults. fielddata/package_facts.csv already records sentinels_documented = no.
+      "Zero voltages and SOC may be logger defaults, and are not masked" (schema, Cleaning section); because "signals update at different rates, so most rows
+      hold blanks between updates" (schema), most rows of a given signal are simply blank (not a sentinel magnitude), reflecting genuine absence of an update
+      in that row rather than a masked error code.
+    status: Stated
+    source: >-
+      Fielddata/loaders/ved_SCHEMA.md (Cleaning section; "HV battery signals" paragraph); fielddata/package_facts.csv (ved, sentinels_documented, no).
+    release_value: None found and none documented beyond the stated, un-masked logger defaults. fielddata/package_facts.csv
+      already records sentinels_documented = no. "Zero voltages and SOC may be logger defaults, and are not masked"
+      (schema, Cleaning section); because "signals update at different rates, so most rows hold blanks between updates"
+      (schema), most rows of a given signal are simply blank (not a sentinel magnitude), reflecting genuine absence
+      of an update in that row rather than a masked error code.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: No ved statistic in the data card is currently masked for an undocumented placeholder'
+      - 'unresolved: blank rows between signal updates should not be confused with a sentinel/placeholder value.'
+  - item: Chemistry
+    value: >-
+      Not released or stated for any of the 28 counted units. No cell-level voltage is released to apply the project's voltage-ratio chemistry rule to (it
+      needs an individual cell voltage, not this release's single pack-voltage column), so chemistry cannot be inferred here either, as for beijing_ev.
+    status: Not logged
+    source: >-
+      Fielddata/package_facts.csv (ved, chemistry, "", basis not_in_release); fielddata/loaders/ved_SCHEMA.md (Columns table, no cell-level signal).
+    release_value: Not released or stated for any of the 28 counted units. No cell-level voltage is released to apply
+      the project's voltage-ratio chemistry rule to (it needs an individual cell voltage, not this release's single
+      pack-voltage column), so chemistry cannot be inferred here either, as for beijing_ev.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ved row ("not stated")'
+      - 'unresolved: no voltage-based fault rule tuned to a specific chemistry can be justified for this release.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released: no series or parallel cell count or pack topology is stated for any of the 28 counted units ("The release gives pack- or system-level
+      signals and no cell topology", package_facts.csv note, reused verbatim from the beijing_ev pattern). Only a battery capacity rating is given, and only
+      for the 3 pure EVs ("All of them are 2013 Nissan Leaf with an advertised battery capacity of 24 kWh", README); the 24 PHEVs and vehicle 439 have no
+      stated rating at all.
+    status: Not logged
+    source: >-
+      Https://github.com/gsoh/VED (README, "There are 3 pure EV vehicles ... advertised battery capacity of 24 kWh"); fielddata/package_facts.csv (ved,
+      cells_liion, not_in_release; energy_mwh, 0.072, stated, note "The 3 EVs only ... 24 PHEVs and vehicle 439 have no stated rating").
+    release_value: 'Not released: no series or parallel cell count or pack topology is stated for any of the 28 counted
+      units ("The release gives pack- or system-level signals and no cell topology", package_facts.csv note, reused
+      verbatim from the beijing_ev pattern). Only a battery capacity rating is given, and only for the 3 pure EVs ("All
+      of them are 2013 Nissan Leaf with an advertised battery capacity of 24 kWh", README); the 24 PHEVs and vehicle
+      439 have no stated rating at all.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ved row ("not in release" for cell count)'
+      - 'unresolved: energy_mwh (0.072 MWh) covers only the 3 EVs, a partial energy_coverage already flagged in
+        fielddata/package_facts.csv.'
+  - item: Nominal pack voltage
+    value: Not stated in the checked release documentation. No series/parallel count or chemistry establishes a nominal-voltage calculation. No Leaf chemistry or voltage is supplied from memory.
+    status: Unknown
+    source: fielddata/loaders/ved_SCHEMA.md; reports/candidates/ved/NOTES.md, Fleet and Battery signals; https://github.com/gsoh/VED, README.
+    release_value: Not stated in the checked release documentation. No series/parallel count or chemistry establishes a nominal-voltage calculation. No Leaf chemistry or voltage is supplied from memory.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: '24 kWh advertised per 2013 Nissan Leaf EV (units 10, 455 and 541), stated in README. Other units have no stated rating. Saved estimates from data in kWh: 11 5.095, 371 4.290, 388 5.388, 398 2.009, 443 0.183, 449 3.017, 457 9.499, 492 9.773, 560 2.143, 561 3.132, 569 9.248. These are SOC/current-derived trip estimates with signals forward-filled between updates, not nominal ratings. Remaining units: Not stated, no qualifying saved estimate. No new calculation from telemetry.'
+    status: Stated
+    source: https://github.com/gsoh/VED, README; fielddata/loaders/ved_SCHEMA.md; reports/checks/v12/ved_energy.csv (per-unit estimates and forward-fill note); scripts/checks/v12_energy.py (at least 40 SOC percentage points, no gap over 300 s).
+    release_value: '24 kWh advertised per 2013 Nissan Leaf EV (units 10, 455 and 541), stated in README. Other units have no stated rating. Saved estimates from data in kWh: 11 5.095, 371 4.290, 388 5.388, 398 2.009, 443 0.183, 449 3.017, 457 9.499, 492 9.773, 560 2.143, 561 3.132, 569 9.248. These are SOC/current-derived trip estimates with signals forward-filled between updates, not nominal ratings. Remaining units: Not stated, no qualifying saved estimate. No new calculation from telemetry.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      28 units counted, by the project's rule: the 27 vehicles of the PHEV and EV workbook (24 PHEV, 3 EV) plus vehicle 439, listed as an HEV in that
+      workbook but carrying 9,946 rows of HV battery signals from DayNum 241.9 (maintainer's decision, 2026-10-13). This is a conscious undercount against the
+      full release: 384 vehicles appear in the weekly data (264 ICE, 93 HEV, 27 PHEV/EV per the workbooks, against the README's stated 383, one fewer HEV);
+      the other 356 (264 ICE, 92 HEV excluding 439) are held in this repository but are not counted as units because they carry no battery signal.
+      `fielddata.systems("ved")` lists all 384 with a `battery_signals` column marking the 28. No other release in this catalog shares VED's domain (a
+      multi-fleet, multi-powertrain Michigan telematics study spanning ICE, HEV, PHEV and EV vehicles together); docs/DECISIONS.md records no overlap finding
+      for ved.
+    status: Agree
+    source: >-
+      Https://github.com/gsoh/VED (README, "383 vehicles (264 ICE, 92 HEV, 27 PHEV/EV)"); fielddata/loaders/ved_SCHEMA.md ("Units" section, full count
+      reconciliation and vehicle 439 note); fielddata/package_facts.csv (ved, units_released, 28, full rule note); docs/DECISIONS.md (no ved overlap row; D1,
+      gross-vs-net counting, not applicable here since ved has no shared units with another release).
+    release_value: '28 units counted, by the project''s rule: the 27 vehicles of the PHEV and EV workbook (24 PHEV,
+      3 EV) plus vehicle 439, listed as an HEV in that workbook but carrying 9,946 rows of HV battery signals from DayNum
+      241.9 (maintainer''s decision, 2026-10-13). This is a conscious undercount against the full release: 384 vehicles
+      appear in the weekly data (264 ICE, 93 HEV, 27 PHEV/EV per the workbooks, against the README''s stated 383, one
+      fewer HEV); the other 356 (264 ICE, 92 HEV excluding 439) are held in this repository but are not counted as units
+      because they carry no battery signal. `fielddata.systems("ved")` lists all 384 with a `battery_signals` column
+      marking the 28. No other release in this catalog shares VED''s domain (a multi-fleet, multi-powertrain Michigan
+      telematics study spanning ICE, HEV, PHEV and EV vehicles together); docs/DECISIONS.md records no overlap finding
+      for ved.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md ved unit count (28, not 384 or 383)'
+      - 'unresolved: no record of cross-release duplication for ved exists to contradict.'
+  - item: Window and snippet structure
+    value: >-
+      Weekly CSVs (VED_yymmdd_week.csv, 171101 to 181107, 22 + 32 = 54 files across two 7z archives), each holding many VehId/Trip pairs; "each VehId and Trip
+      pair is unique" (README), i.e. a trip, not a fixed-length snippet, is the natural unit within a week. Measured rows per unit (20 of 28 units sampled by
+      the generic card build): median 92,117. The two archives are solid (single-block) 7z files, so the loader extracts all weekly files once into a local
+      `extracted/` folder outside the release and this repository, about 20 s per the schema.
+    status: Agree
+    source: >-
+      Https://github.com/gsoh/VED (README, "VED_DynamicData_Part1.7z ... Part2.7z"; "each VehId and Trip pair is unique"); fielddata/loaders/ved_SCHEMA.md
+      ("Files" section); fielddata/package_facts.csv (ved, data_card_record_length, "92117.0 rows median"; files, 6).
+    release_value: 'Weekly CSVs (VED_yymmdd_week.csv, 171101 to 181107, 22 + 32 = 54 files across two 7z archives),
+      each holding many VehId/Trip pairs; "each VehId and Trip pair is unique" (README), i.e. a trip, not a fixed-length
+      snippet, is the natural unit within a week. Measured rows per unit (20 of 28 units sampled by the generic card
+      build): median 92,117. The two archives are solid (single-block) 7z files, so the loader extracts all weekly files
+      once into a local `extracted/` folder outside the release and this repository, about 20 s per the schema.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length in fielddata/package_facts.csv (92,117 rows median) is measured on
+        20 of the 28 counted units, not all 28 (sampling noted in the card build, MAX_UNITS)'
+      - 'unresolved: no claim about the 8 unmeasured units'' own row counts is supportable without extending that
+        sample.'
+  - item: Label definitions and provenance
+    value: >-
+      No fault, event or anomaly label of any kind is released; VED is an energy-consumption research dataset, not a fault study. docs/descriptor/TABLE3_faults.md
+      has no ved row, and fielddata/package_facts.csv already records fault_onset_timestamp = no.
+    status: Not logged
+    source: >-
+      Https://github.com/gsoh/VED (README, no label column); fielddata/package_facts.csv (ved, fault_onset_timestamp, no); docs/descriptor/TABLE3_faults.md
+      (no ved row).
+    release_value: No fault, event or anomaly label of any kind is released; VED is an energy-consumption research dataset,
+      not a fault study. docs/descriptor/TABLE3_faults.md has no ved row, and fielddata/package_facts.csv already records
+      fault_onset_timestamp = no.
+    paper_value: ''
+    claims:
+      - 'unresolved: No TABLE3_faults.md row exists to affect.'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Stated: personal cars. The fleet is "383 personal cars" in Ann Arbor, Michigan: 264 gasoline vehicles, 92 HEVs and 27 PHEV/EVs (arXiv 1905.02081 p. 1; GitHub README).
+    status: Stated
+    source: >-
+      Oh et al., arXiv 1905.02081 preprint, p. 1; https://github.com/gsoh/VED README.
+    release_value: >-
+      Stated: personal cars. The fleet is "383 personal cars" in Ann Arbor, Michigan: 264 gasoline vehicles, 92 HEVs and 27 PHEV/EVs (arXiv 1905.02081 p. 1; GitHub README).
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None known. "None known. clean=True masks nothing" (schema, Cleaning section): no cleaning, filtering or resampling is described in the README or
+      paper beyond the authors' own data-collection method (OBD-II plus a GPS logger, paper Section III); the loader applies no transformation beyond
+      extracting the solid 7z archives and reading the CSVs as released.
+    status: Stated
+    source: >-
+      Fielddata/loaders/ved_SCHEMA.md (Cleaning section); https://doi.org/10.1109/TITS.2020.3035596, Section III (data collection method).
+    release_value: 'None known. "None known. clean=True masks nothing" (schema, Cleaning section): no cleaning, filtering
+      or resampling is described in the README or paper beyond the authors'' own data-collection method (OBD-II plus
+      a GPS logger, paper Section III); the loader applies no transformation beyond extracting the solid 7z archives
+      and reading the CSVs as released.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every ved statistic in the data card and docs/descriptor/TABLE2_packages.md is computed on
+        the as-released CSV values, with no cleaning step to account for.'

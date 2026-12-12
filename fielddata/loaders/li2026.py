@@ -62,3 +62,27 @@ def load(unit, clean=False):
             frame["unit"] = name
             frames.append(finish(frame, _PACKAGE, clean, 0, unit=name))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "per-cell"
+NATIVE_CURRENT_SIGN = "discharge positive (paper)"
+STANDARD_MAPPING = {"cur": ("pack_current", -1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "real_world_02-03/battery_01"}
+QUICKSTART_PLOT = ("cell_001_V", None)
+
+# from fielddata/counting.py
+UNIT_RULE = (lambda s: 1, "one series string: in each period the current is identical in all 30 eight-cell groups (scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/check_li2026_audit.py); the paper refers to stations in the plural and gives no count")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_column(column, unit):
+    import re
+    if match := re.fullmatch(r"cell_(\d+)_V", column):
+        return (f"cell_v_{int(match[1]):03d}", 1)
+    if match := re.fullmatch(r"cell_(\d+)_T", column):
+        return (f"temp_{int(match[1]):03d}", 1)
+    return None

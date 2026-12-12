@@ -136,3 +136,56 @@ def load(pack=None, clean=False):
     out = pd.concat(frames, axis=0, sort=False) if len(frames) > 1 else frames[0]
     out.attrs = {"package": _PACKAGE, "packs": [str(p).removeprefix("#") for p in packs], "n_rows": len(out), "clean": clean, "masked_value_count": sum(frame.attrs["masked_value_count"] for frame in frames)}
     return out
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+STANDARD_TIER = "max-min"
+NATIVE_CURRENT_SIGN = "charge negative (paper)"
+STANDARD_MAPPING = {"charge_current": ("pack_current", -1), "pack_voltage": ("pack_voltage", 1),
+                    "soc": ("soc", 1), "max_cell_voltage": ("cell_v_max", 1),
+                    "min_cell_voltage": ("cell_v_min", 1), "max_temperature": ("temp_max", 1),
+                    "min_temperature": ("temp_min", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"pack": "#1"}
+QUICKSTART_PLOT = ("pack_voltage", "number")
+
+# from fielddata/specs.py
+SPEC = {
+   "systems_word": "vehicle pack",
+   "description": (
+       "Deng et al. released charging telemetry for 20 BAIC EU500 vehicle packs with CATL NCM cells. "
+       "The held archives contain 16,100,728 rows spanning 2019-07-22 through 2021-11-16. Each pack "
+       "CSV includes record time, SOC, pack voltage, charge current, max and min cell voltage, max and "
+       "min temperature, available energy, and available capacity. The median row cadence is 8 seconds "
+       "for 15 packs and 10 seconds for 5 packs."
+   ),
+}
+
+# from fielddata/fetch.py
+FETCH_GITHUB_DATA_FILES = r"^#\d+\.rar$"
+
+# from fielddata/doctor.py
+NEEDS_RAR = True
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one archive per pack")
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_view(package, unit, **kwargs):
+    """A list of packs is read in one call."""
+    if not isinstance(unit, (list, tuple)):
+        return None
+    import fielddata
+    from fielddata._standard import canonical_unit, combine_units
+    names = [canonical_unit(package, name) for name in unit]
+    raw = fielddata.load(package, pack=names, **kwargs)
+    return combine_units(package, names, raw, lambda frame, name: frame[frame["pack"].astype(str).isin(
+        {str(name), f"#{str(name).removeprefix('#')}"})], "pack")
+
+
+def standard_raw_frame(package, name, **kwargs):
+    import fielddata
+    return fielddata.load(package, pack=name, **kwargs)

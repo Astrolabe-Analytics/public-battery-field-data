@@ -1,0 +1,105 @@
+{
+ "basis": "raw values from the verified copies, stably sorted by time",
+ "definition": "F5 start-up windows (first 3 samples of the log, first 3 samples after each gap over 1 h, first 5 minutes of each charge at or above 2 A); low = more than 1 V below the median of the eight cells at that sample",
+ "totals": {
+  "systems": 28,
+  "logs": 28,
+  "restarts": 92,
+  "charges": 275984
+ },
+ "hits": {
+  "log_start": [],
+  "restart": [
+   {
+    "system": 23,
+    "windows": 1,
+    "readings": 6,
+    "zero_readings": 0,
+    "cells": "5;7",
+    "drop_V_min_max": [
+     2.88,
+     2.892
+    ]
+   },
+   {
+    "system": 27,
+    "windows": 1,
+    "readings": 3,
+    "zero_readings": 0,
+    "cells": "7",
+    "drop_V_min_max": [
+     1.819,
+     2.131
+    ]
+   }
+  ],
+  "charge_start": [
+   {
+    "system": 1,
+    "windows": 3,
+    "readings": 64,
+    "zero_readings": 0,
+    "cells": "7",
+    "drop_V_min_max": [
+     1.0,
+     1.033
+    ]
+   },
+   {
+    "system": 3,
+    "windows": 1,
+    "readings": 1,
+    "zero_readings": 0,
+    "cells": "7",
+    "drop_V_min_max": [
+     3.117,
+     3.117
+    ]
+   },
+   {
+    "system": 5,
+    "windows": 1,
+    "readings": 18,
+    "zero_readings": 0,
+    "cells": "1;5",
+    "drop_V_min_max": [
+     1.003,
+     2.356
+    ]
+   },
+   {
+    "system": 14,
+    "windows": 3,
+    "readings": 9,
+    "zero_readings": 0,
+    "cells": "1",
+    "drop_V_min_max": [
+     1.057,
+     2.361
+    ]
+   },
+   {
+    "system": 23,
+    "windows": 99,
+    "readings": 436,
+    "zero_readings": 0,
+    "cells": "5;7",
+    "drop_V_min_max": [
+     1.905,
+     2.967
+    ]
+   },
+   {
+    "system": 27,
+    "windows": 13,
+    "readings": 225,
+    "zero_readings": 0,
+    "cells": "7",
+    "drop_V_min_max": [
+     1.01,
+     2.758
+    ]
+   }
+  ]
+ }
+}

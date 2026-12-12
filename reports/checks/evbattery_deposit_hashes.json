@@ -1,0 +1,40 @@
+{
+ "checked": "2026-12-10",
+ "files": [
+  {
+   "file": "battery_dataset1.tar.gz",
+   "held_bytes": 812110847,
+   "deposit_bytes": 812110847,
+   "held_md5": "2275beb485c85198cb6b6ff33b5c6816",
+   "figshare_md5": "2275beb485c85198cb6b6ff33b5c6816",
+   "md5_matches_figshare": true,
+   "held_sha256": "bf56f38ef1f0c96bb184f085f261f72092d16366c5efb7264df55e68fba16be5",
+   "mendeley_sha256": "bf56f38ef1f0c96bb184f085f261f72092d16366c5efb7264df55e68fba16be5",
+   "sha256_matches_mendeley": true
+  },
+  {
+   "file": "battery_dataset2.tar.gz",
+   "held_bytes": 418251471,
+   "deposit_bytes": 418251471,
+   "held_md5": "726fb75958e19d1bfed35a945187deb7",
+   "figshare_md5": "726fb75958e19d1bfed35a945187deb7",
+   "md5_matches_figshare": true,
+   "held_sha256": "265e3a7b6cedcd8a6c1844c20c9e69f0de7dcdee07f10816c29479791366107f",
+   "mendeley_sha256": "265e3a7b6cedcd8a6c1844c20c9e69f0de7dcdee07f10816c29479791366107f",
+   "sha256_matches_mendeley": true
+  },
+  {
+   "file": "battery_dataset3.tar.gz",
+   "held_bytes": 177847087,
+   "deposit_bytes": 177847087,
+   "held_md5": "78121cca0132b80efa93098e6cf3d773",
+   "figshare_md5": "78121cca0132b80efa93098e6cf3d773",
+   "md5_matches_figshare": true,
+   "held_sha256": "0b258606d79d6392c0f8c76e74b1f544650ab7fbf29e758f078c2c6ab74630ad",
+   "mendeley_sha256": "0b258606d79d6392c0f8c76e74b1f544650ab7fbf29e758f078c2c6ab74630ad",
+   "sha256_matches_mendeley": true
+  }
+ ],
+ "all_match_both_deposits": true,
+ "conclusion": "Each held archive matches the figshare MD5 and the Mendeley SHA-256, so the same bytes sit in both deposits."
+}

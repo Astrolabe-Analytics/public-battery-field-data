@@ -1,0 +1,339 @@
+﻿# Validation source for the schaeffer data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Unknown (definitions in docs/DATA_CARDS.md).
+# Paper: Schaeffer et al., Cell Reports Physical Science 5, 102258 (2024), journal page numbers (held as
+# supplementary/Document S2 - Article plus supplemental information (mmc2).pdf). SI: Document S1 - Figures S1-S37 and
+# Notes S1-S7 (mmc1).pdf. The arXiv v3 preprint ("Paper.pdf") is marked outdated by the authors and is cited only
+# where it adds evidence the final article omits. Record README: Zenodo 13715694 (data__README.md). Code: BattGP.
+# Check outputs: reports/checks/validation/schaeffer_stage2c.* (script in the battery-field-analysis repository,
+# scripts/checks/validation/schaeffer_stage2c.py) plus the existing committed audit in
+# reports/source_audit_2026-10-04/schaeffer.md and scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/.
+# Measured on all 28 released systems (prior committed audit) and on system 1 in full (this stage's fresh read).
+dataset: schaeffer
+subset: null
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: charge positive. The final article selects "Discharge only" data as -80 < I_Battery < -5 A (Table 3,
+      p. 14), so discharge is negative. Over 181,605 ten-minute windows with |mean current| above 5 A, the sign of
+      the mean current equals the sign of the SOC_Battery change in 98.40% (weighted; per-system median 99.61%,
+      minimum 66.7% in system 25, which has only 3 qualifying windows).
+    status: Agree
+    source: >-
+      Final article Table 3, p. 14 (supersedes the preprint's -200 to -5 A range); BattGP src/config.py
+      (MODE="discharge", Ibat_UPPER_LIMIT=-5, Ibat_LOWER_LIMIT=-80); reports/source_audit_2026-10-04/schaeffer.md
+      finding 3 and its data check 2; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/schaeffer_systems.csv
+      (sign_agree_share, corr_imean_dsoc columns).
+    release_value: 'Native: charge positive. The final article selects "Discharge only" data as -80 < I_Battery < -5
+      A (Table 3, p. 14), so discharge is negative. Over 181,605 ten-minute windows with |mean current| above 5 A, the
+      sign of the mean current equals the sign of the SOC_Battery change in 98.40% (weighted; per-system median 99.61%,
+      minimum 66.7% in system 25, which has only 3 qualifying windows).'
+    paper_value: unsplit
+    claims:
+      - Table 3
+      - 'unresolved: the rest/charge/discharge segmentation used for every Schaeffer finding, including the system
+        1 cell 7 growth-line read (Section 4.3, 5.2).'
+  - item: Current units
+    value: Amperes, stated. Final article Table 3 (p. 14) header "Current (A)"; preprint Fig. 2 axis "Current [A]" agrees.
+    status: Stated
+    source: Final article Table 3, p. 14; preprint Fig. 2 axis label; fielddata/loaders/schaeffer_SCHEMA.md.
+    release_value: Amperes, stated. Final article Table 3 (p. 14) header "Current (A)"; preprint Fig. 2 axis "Current
+      [A]" agrees.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: The -80 to -5 A discharge selection'
+      - 'unresolved: every current-magnitude rest/active threshold, including the |I_Battery| < 0.05 A rest window
+        used around system 1''s day 930 crossing in this stage''s check.'
+  - item: Voltage units
+    value: >-
+      Volts, stated, for U_Battery and U_Cell_1 through U_Cell_8. Final article p. 4 quotes cell voltages in V
+      (">3.6 V", "<2.0 V"); preprint Fig. 2 axis "Cell Voltage [V]" agrees. U_CR and I_CR carry no stated unit and are
+      not imported by the authors' own BattGP reader.
+    status: Stated
+    source: Final article p. 4; preprint Fig. 2 axis; BattGP src/batt_data/data_columns.py (U_CR, I_CR absent); fielddata/loaders/schaeffer_SCHEMA.md.
+    release_value: Volts, stated, for U_Battery and U_Cell_1 through U_Cell_8. Final article p. 4 quotes cell voltages
+      in V (">3.6 V", "<2.0 V"); preprint Fig. 2 axis "Cell Voltage [V]" agrees. U_CR and I_CR carry no stated unit
+      and are not imported by the authors' own BattGP reader.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every cell-voltage threshold (zero-voltage masking, the Conclusion''s "readings at or above
+        4.998 V" claim, the 236 mV / 472 mV growth-line thresholds in Figure 6).'
+  - item: Sampling interval
+    value: >-
+      Stated: median 5 s (final article Table 1, p. 4; "mostly sampled with 5 s", p. 18). Measured on all 132,777,059
+      timestamp steps: median 5 s in 25 of 28 systems, 7 s in system 27, 60 s in systems 24, 25 and 28; 81.3% of all
+      steps are exactly 5 s, 13.0% are 60 or 61 s. A single system is not sampled at one constant rate throughout:
+      system 1 (median 5 s overall) holds a single continuous ~61 s-sampled rest segment from day_from_start 16.5 to
+      725.6 (1,050,662 rows at |I_Battery| < 0.05 A), which covers the whole day_from_start 924-936 window examined
+      for the Section 4.3/5.2 "472 days before record end" cell 7 crossing (day_from_start 930); the dt histogram in
+      that window mixes 5, 6 and 61 s steps with no new regime starting at the crossing. 844,596 steps repeat a
+      timestamp system-wide; 5 steps run backward (one each in systems 4, 8, 9, 10, 21), all identified in this stage
+      as a 54 s rollback from 00:00:54 to 00:00:00 at a calendar New Year (see Timestamps and time zone).
+    status: Agree
+    source: >-
+      Final article Table 1, p. 4, and p. 18; reports/source_audit_2026-10-04/schaeffer.md finding 5 and its data
+      check 3; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/schaeffer_systems.csv (median_dt_s,
+      share_dt_5s) and schaeffer_dt.csv (per-system dt histograms); reports/checks/validation/schaeffer_stage2c.csv
+      and .md (this stage's fresh system 1 day_from_start 924-936 dt histogram and rest-segment measurement).
+    release_value: 'Stated: median 5 s (final article Table 1, p. 4; "mostly sampled with 5 s", p. 18). Measured on
+      all 132,777,059 timestamp steps: median 5 s in 25 of 28 systems, 7 s in system 27, 60 s in systems 24, 25 and
+      28; 81.3% of all steps are exactly 5 s, 13.0% are 60 or 61 s. A single system is not sampled at one constant rate
+      throughout: system 1 (median 5 s overall) holds a single continuous ~61 s-sampled rest segment from day_from_start
+      16.5 to 725.6 (1,050,662 rows at |I_Battery| < 0.05 A), which covers the whole day_from_start 924-936 window examined
+      for the Section 4.3/5.2 "472 days before record end" cell 7 crossing (day_from_start 930); the dt histogram in
+      that window mixes 5, 6 and 61 s steps with no new regime starting at the crossing. 844,596 steps repeat a timestamp
+      system-wide; 5 steps run backward (one each in systems 4, 8, 9, 10, 21), all identified in this stage as a 54
+      s rollback from 00:00:54 to 00:00:00 at a calendar New Year (see Timestamps and time zone).'
+    paper_value: unsplit
+    claims:
+      - Table 2
+      - 'unresolved: every day- or hour-based Schaeffer claim (Section 4.3 lead times, Figure 6, Section 5.2''s
+        "472 days before the log ends")'
+      - 'unresolved: the growth-line crossing''s precision, which uses a 3-day median so is not sensitive to the
+        5 s/61 s mix within system 1.'
+  - item: Timestamps and time zone
+    value: >-
+      Absolute wall-clock timestamps, parsed but not assigned a time zone by the loader; no source states the time
+      zone. This stage measured the five backward timestamp steps in source (file) order (removed by the sorted
+      `load()` view, so only visible through the chunked reader): all five step from 00:00:54 to 00:00:00, a 54 s
+      rollback, at a calendar New Year (systems 4, 9, 10 and 21 at 2016-01-01; system 8 at 2018-01-01). This is a
+      logger year-counter reset, not a daylight-saving transition: DST changes occur on different calendar dates and
+      at different times of day in every time zone that observes it (commonly 01:00 or 02:00 UTC-relative, not
+      00:00), and a single affected timestamp per system, always at the same clock second, is not a DST pattern. The
+      steps therefore give no positive time-zone evidence either way; the record README and final article state the
+      authors are at TU Darmstadt and MIT, and the final article states only "Northern hemisphere's summer months"
+      (p. 4, country not stated).
+    status: Unknown
+    source: >-
+      fielddata/loaders/schaeffer.py docstring ("Timestamps are naive; the time zone is not stated"); final article
+      p. 1 (author affiliations), p. 4 ("Northern hemisphere's summer months"); reports/checks/validation/schaeffer_stage2c.csv
+      and .md, rows system=4/8/9/10/21 item=backward_timestamp_step (this stage, source-order chunked read).
+    release_value: 'Absolute wall-clock timestamps, parsed but not assigned a time zone by the loader; no source states
+      the time zone. This stage measured the five backward timestamp steps in source (file) order (removed by the sorted
+      `load()` view, so only visible through the chunked reader): all five step from 00:00:54 to 00:00:00, a 54 s rollback,
+      at a calendar New Year (systems 4, 9, 10 and 21 at 2016-01-01; system 8 at 2018-01-01). This is a logger year-counter
+      reset, not a daylight-saving transition: DST changes occur on different calendar dates and at different times
+      of day in every time zone that observes it (commonly 01:00 or 02:00 UTC-relative, not 00:00), and a single affected
+      timestamp per system, always at the same clock second, is not a DST pattern. The steps therefore give no positive
+      time-zone evidence either way; the record README and final article state the authors are at TU Darmstadt and MIT,
+      and the final article states only "Northern hemisphere''s summer months" (p. 4, country not stated).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that assumes a specific civil time zone or compares Schaeffer calendar dates against
+        another release''s local time'
+      - 'unresolved: the day-of-week or time-of-day framing of any Schaeffer figure.'
+  - item: Channel order and indexing
+    value: >-
+      Eight series-cell voltages U_Cell_1 through U_Cell_8 in a fixed, stated order; Temperature_1 through
+      Temperature_4 each sit between two adjacent cells, mapped 1-2, 3-4, 5-6, 7-8 by the authors' own code.
+    status: Agree
+    source: >-
+      Final article p. 4 (Figure 1, "each temperature sensor is shared by two cells") and Table 2, p. 10 (system 12,
+      cells 7 and 8, "temperature sensor 4"); BattGP src/batt_data/data_columns.py (renames Temperature_k to
+      T_Cell_(2k-1)_(2k)) and src/config.py TEMP_MAP; reports/source_audit_2026-10-04/schaeffer.md finding 8.
+    release_value: Eight series-cell voltages U_Cell_1 through U_Cell_8 in a fixed, stated order; Temperature_1 through
+      Temperature_4 each sit between two adjacent cells, mapped 1-2, 3-4, 5-6, 7-8 by the authors' own code.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Every per-cell finding that names a cell number, including system 1''s cell 7 (Table 2, p.
+        10; Section 4.3, 5.2) and this stage''s day_from_start 930 crossing measurement.'
+  - item: Temperature channels and units
+    value: Four probes, degrees Celsius, each shared by two adjacent cells (see Channel order and indexing). Stated.
+    status: Agree
+    source: Final article p. 4 (Figure 1); Table 3, p. 14, "Temperature (C)"; BattGP TEMP_MAP; reports/source_audit_2026-10-04/schaeffer.md findings 6 and 8.
+    release_value: Four probes, degrees Celsius, each shared by two adjacent cells (see Channel order and indexing).
+      Stated.
+    paper_value: unsplit
+    claims:
+      - Table 2
+      - 'unresolved: this stage''s observation that all four probes rise together (about 25 to 30 C) around system
+        1''s day_from_start 930 crossing, which is therefore ambient, not cell-7-specific.'
+  - item: SOC source
+    value: >-
+      BMS-estimated state of charge in percent, not a measurement, stated by the authors. Consistent with the current
+      integral: see Current sign.
+    status: Agree
+    source: Final article p. 4 ("voltage measurements and estimated SOC"); preprint p. 7 ("the SOC estimation of the BMS"); BattGP data_columns.py; reports/source_audit_2026-10-04/schaeffer.md finding 2.
+    release_value: 'BMS-estimated state of charge in percent, not a measurement, stated by the authors. Consistent with
+      the current integral: see Current sign.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any SOC-based threshold or SOC-change check, including the rest-segment definition used around
+        system 1''s day_from_start 930 crossing (median SOC_Battery fell steadily from 86.5% to 84.2% over the window,
+        consistent with a slow self-discharge at rest).'
+  - item: Pack-voltage meaning
+    value: >-
+      U_Battery is the pack voltage, by the record README's sensor list and the authors' BattGP code; a numerical
+      round trip through the standard view checks value preservation only, not independent sensor-identity evidence.
+    status: Stated
+    source: Record README sensor list (data__README.md); BattGP src/batt_data/data_columns.py; fielddata/loaders/schaeffer_SCHEMA.md ("AUDIT-ONLY MEANING").
+    release_value: U_Battery is the pack voltage, by the record README's sensor list and the authors' BattGP code; a
+      numerical round trip through the standard view checks value preservation only, not independent sensor-identity
+      evidence.
+    paper_value: unsplit
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      No sentinel or invalid-value code is documented by the authors or the record README. On the full release: one
+      +inf I_Battery value (system 3, masked by clean=True); no NaN anywhere; 11 exact-zero cell-voltage readings,
+      all in systems 2 (7 values across 7 channels) and 16 (4 values across 4 channels), masked one value at a time
+      by clean=True and not documented by the authors. Start-up readings, measured on raw values from the verified copies with the fault engine's F5 start-up windows. No cell reads more than 1 V below the median of the eight cells in the first 3 samples of any of the 28 logs (one per system). In the first 3 samples after the 92 restarts (gaps over 1 h), 2 show a low cell, system 23 cells 5 and 7 (about 2.9 V low) and system 27 cell 7 (1.8 to 2.1 V low). In the first 5 minutes of 120 of 275,984 charges, in systems 1, 3, 5, 14, 23 and 27, a cell reads 1.0 to 3.1 V low. Systems 12 and 16 show none. These are not start-up artefacts. Each of these 8 cells reads more than 1 V low outside the start-up windows too, and for 7 of them the low readings are less frequent inside the windows than outside (inside-to-outside rate ratio 0.004 to 0.47). The exception, system 1 cell 7, is 14 times more frequent inside but only 1.0 V low and has 92 % of its low readings outside.
+    status: Measured
+    source: >-
+      fielddata/loaders/schaeffer_SCHEMA.md cleaning table; reports/source_audit_2026-10-04/schaeffer.md findings 9
+      and 10 and their data check 4; fielddata/package_facts.csv (schaeffer,sentinels_documented,no); scripts/checks/schaeffer_startup_readings.py and
+      reports/checks/schaeffer_startup_readings.json (start-up readings); scripts/checks/schaeffer_startup_vs_rest.py
+      and reports/checks/schaeffer_startup_vs_rest.csv (inside versus outside the windows).
+    release_value: 'No sentinel or invalid-value code is documented by the authors or the record README. On the full
+      release: one +inf I_Battery value (system 3, masked by clean=True); no NaN anywhere; 11 exact-zero cell-voltage
+      readings, all in systems 2 (7 values across 7 channels) and 16 (4 values across 4 channels), masked one value
+      at a time by clean=True and not documented by the authors. Start-up readings, measured on raw values from the verified copies with the fault engine''s F5 start-up windows. No cell reads more than 1 V below the median of the eight cells in the first 3 samples of any of the 28 logs (one per system). In the first 3 samples after the 92 restarts (gaps over 1 h), 2 show a low cell, system 23 cells 5 and 7 (about 2.9 V low) and system 27 cell 7 (1.8 to 2.1 V low). In the first 5 minutes of 120 of 275,984 charges, in systems 1, 3, 5, 14, 23 and 27, a cell reads 1.0 to 3.1 V low. Systems 12 and 16 show none. These are not start-up artefacts. Each of these 8 cells reads more than 1 V low outside the start-up windows too, and for 7 of them the low readings are less frequent inside the windows than outside (inside-to-outside rate ratio 0.004 to 0.47). The exception, system 1 cell 7, is 14 times more frequent inside but only 1.0 V low and has 92 % of its low readings outside.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any minimum-voltage, zero-voltage or low-excursion count for Schaeffer'
+      - 'unresolved: the Conclusion''s "eight readings at or above 4.998 V" claim (numbers.csv schaeffer_sensing_floor_v/max_v),
+        which is about high, not zero, values and is unaffected by this item.'
+  - item: Chemistry
+    value: LFP (lithium iron phosphate), stated.
+    status: Stated
+    source: "https://doi.org/10.1016/j.xcrp.2024.102258, Methods; fielddata/package_facts.csv (schaeffer,chemistry,LFP)."
+    release_value: LFP (lithium iron phosphate), stated.
+    paper_value: unsplit
+    claims:
+      - Table 2
+      - 'unresolved: any chemistry-dependent OCV-flatness assumption behind the cell-voltage growth-line rule used
+        for the system 1 day_from_start 930 crossing.'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      8 cells in series, 1 in parallel per channel (8s1p): each of the 8 released cell-voltage channels is one
+      physical cell, stated by the article and consistent with 28 systems x 8 cells = 224 released cell channels.
+    status: Agree
+    source: Final article Summary p. 1 and Introduction p. 2 ("28 portable LIB systems consisting of eight cells in series, totaling 224 cells"); fielddata/package_facts.csv (schaeffer,cells_liion,224; schaeffer,cell_channels_measured,224).
+    release_value: '8 cells in series, 1 in parallel per channel (8s1p): each of the 8 released cell-voltage channels
+      is one physical cell, stated by the article and consistent with 28 systems x 8 cells = 224 released cell channels.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Table 1/3 cell counts (224, not scaled by a parallel count, unlike bilfinger2025''s 108s2p)'
+      - 'unresolved: per-channel findings equal per-cell findings for Schaeffer.'
+  - item: Nominal pack voltage
+    value: 24 V nominal, stated.
+    status: Stated
+    source: https://doi.org/10.1016/j.xcrp.2024.102258, final article Results and discussion, Battery system and field
+      dataset, Figure 1B technical specification; https://zenodo.org/records/13715694, Description (24 V, approximately
+      160 Ah).
+    release_value: 24 V nominal, stated.
+    paper_value: 24 V nominal.
+    claims: []
+  - item: Capacity
+    value: Approximately 160 Ah nominal per pack, stated.
+    status: Stated
+    source: https://doi.org/10.1016/j.xcrp.2024.102258, final article Results and discussion, Battery system and field
+      dataset, Figure 1B technical specification; https://zenodo.org/records/13715694, Description (24 V, approximately
+      160 Ah).
+    release_value: Approximately 160 Ah nominal per pack, stated.
+    paper_value: Approximately 160 Ah nominal per pack.
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      28 released systems, one CSV file per system number (1 to 28), no further vehicle or owner identifier. No
+      cross-release overlap is listed for schaeffer in docs/DECISIONS.md. One unresolved identity conflict remains
+      from the committed audit: the final article (p. 4) reports discharge-current outliers beyond 1,000 A in systems
+      3, 4 and 16, but in the release only systems 3, 4 and 23 show such currents (system 16's minimum is -352.6 A);
+      either system 16 or 23 is numbered differently between the article and the release, or the article's list is
+      wrong. This does not affect system 1.
+    status: Conflict
+    source: >-
+      fielddata/counting.py ("one file per system"); docs/DECISIONS.md (no schaeffer row); reports/source_audit_2026-10-04/schaeffer.md
+      finding 1 and its data check 1 (system 3: 17 values below -1,000 A, min -1,047.5; system 4: 10 values, min
+      -6,696.4; system 23: 9 values, min -1,008.1; system 16: min -352.6).
+    release_value: '28 released systems, one CSV file per system number (1 to 28), no further vehicle or owner identifier.
+      No cross-release overlap is listed for schaeffer in docs/DECISIONS.md. One unresolved identity conflict remains
+      from the committed audit: the final article (p. 4) reports discharge-current outliers beyond 1,000 A in systems
+      3, 4 and 16, but in the release only systems 3, 4 and 23 show such currents (system 16''s minimum is -352.6 A);
+      either system 16 or 23 is numbered differently between the article and the release, or the article''s list is
+      wrong. This does not affect system 1.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that cites final-article system 16 behavior (current outliers only; Table 2''s system
+        16 note, "Cell 4 has lower resistance", is a separate, unaffected claim).'
+  - item: Window and snippet structure
+    value: >-
+      Continuous per-system time series, not windows or snippets. Rows per system range from 266,067 (system 28) to
+      24,153,489 (system 8); 132,777,059 rows in total (the record README and final article state 133 million; the
+      outdated preprint states 131 million).
+    status: Agree
+    source: >-
+      Record README ("Total rows of data: 133 million"); final article Table 1, p. 4, and p. 1; reports/source_audit_2026-10-04/schaeffer.md
+      finding 10 and its data check 3; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/schaeffer_systems.csv (rows column).
+    release_value: Continuous per-system time series, not windows or snippets. Rows per system range from 266,067 (system
+      28) to 24,153,489 (system 8); 132,777,059 rows in total (the record README and final article state 133 million;
+      the outdated preprint states 131 million).
+    paper_value: unsplit
+    claims:
+      - Table 1
+      - 'unresolved: span_unit_years (fielddata/package_facts.csv schaeffer,span_unit_years), used instead of obs_hours
+        for this release.'
+  - item: Label definitions and provenance
+    value: >-
+      No label column or fault-type code in the released files. The final article's Table 2 (p. 10) gives a short
+      free-text note per system from the authors' own disassembly/analysis (for system 1: "Cell 7 differs"), not a
+      structured label. The "short circuit" diagnosis and the "472 days before record end" lead time in this
+      project's Section 4.3/5.2 and Figure 6 are this project's own derived threshold (the O1 growth line, 236 mV on
+      a 3-day median cell-to-pack-median gap), not an author-assigned label or a figure the authors publish; this
+      stage confirmed the underlying step is real (see the review's system 1 day 472 section) but the "short
+      circuit" wording is this project's interpretation, consistent with but not identical to the article's "Cell 7
+      differs".
+    status: Conflict
+    source: >-
+      Final article Table 2, p. 10; reproductions/schaeffer.py PAPER dict (system 1: "Cell 7 differs."); reviews/newdata/final/PAPER_MAP.md
+      Claim 4.3 and 5.2; reviews/newdata/final/numbers.csv (section43_schaeffer1_growth_line_days); reviews/newdata/final/figures/fig6_home_storage_data.csv;
+      reports/checks/validation/schaeffer_stage2c.csv and .md (this stage).
+    release_value: 'No label column or fault-type code in the released files. The final article''s Table 2 (p. 10) gives
+      a short free-text note per system from the authors'' own disassembly/analysis (for system 1: "Cell 7 differs"),
+      not a structured label. The "short circuit" diagnosis and the "472 days before record end" lead time in this project''s
+      Section 4.3/5.2 and Figure 6 are this project''s own derived threshold (the O1 growth line, 236 mV on a 3-day
+      median cell-to-pack-median gap), not an author-assigned label or a figure the authors publish; this stage confirmed
+      the underlying step is real (see the review''s system 1 day 472 section) but the "short circuit" wording is this
+      project''s interpretation, consistent with but not identical to the article''s "Cell 7 differs".'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Section 4.3 "a short circuit in cell 7"'
+      - 'unresolved: Section 5.2 "the gap at its cell 7 had grown past the fault threshold 472 days before the log
+        ends"'
+      - 'unresolved: any claim that treats the final article''s Table 2 notes as equivalent to this project''s own
+        threshold-based classification.'
+  - item: Labels
+    value: >-
+      Code to meaning: no label codes in the release. Unit: none released. Basis (Stated, Schaeffer et al. (2024) p. 3): the battery systems were returned for warranty claims. The final article's Table 2 (p. 10) adds a short free-text note per system from the authors' analysis (for system 1, "Cell 7 differs"), not a structured label.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE3_faults.md, schaeffer row; Schaeffer et al. (2024), https://doi.org/10.1016/j.xcrp.2024.102258, p. 3 and Table 2, p. 10.
+    release_value: >-
+      Code to meaning: no label codes in the release. Unit: none released.
+    paper_value: >-
+      Basis (Stated, Schaeffer et al. (2024) p. 3): the battery systems were returned for warranty claims. The final article's Table 2 (p. 10) adds a short free-text note per system from the authors' analysis (for system 1, "Cell 7 differs"), not a structured label.
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      None documented. The record README and final article state no filtering, interpolation or value substitution
+      applied to the released CSV files before release. The authors' own BattGP reader (not the release itself)
+      drops NaN and inf values when it loads a file (src/batt_data/data_utils.py, read_battery_fielddata).
+    status: Stated
+    source: Record README (data__README.md); final article text search, 2026-10-04; BattGP src/batt_data/data_utils.py; reports/source_audit_2026-10-04/schaeffer.md finding 9.
+    release_value: None documented. The record README and final article state no filtering, interpolation or value substitution
+      applied to the released CSV files before release. The authors' own BattGP reader (not the release itself) drops
+      NaN and inf values when it loads a file (src/batt_data/data_utils.py, read_battery_fielddata).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Whether any Schaeffer cell-voltage or current statistic should be described as raw or publisher-cleaned'
+      - 'unresolved: this release''s values are raw apart from this loader''s optional clean=True masking.'

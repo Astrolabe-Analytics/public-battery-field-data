@@ -96,3 +96,23 @@ def load(unit=None, sheet=None, clean=False):
             frame.insert(0, "unit", u)
         frames.append(finish(frame, _PACKAGE, clean, 0, unit=u))
     return concat(frames, _PACKAGE, clean)
+
+# Values and hooks that shared fielddata code reads for this release (docs/DESIGN_RULES.md rule 1).
+# Moved here from the shared modules in row 38, 2026-12-09; behaviour unchanged.
+
+# from fielddata/_standard.py
+NATIVE_CURRENT_SIGN = "not stated in the paper"
+STANDARD_MAPPING = {"Vbat_V": ("pack_voltage", 1), "Ibatt_mA": ("source__Ibatt_A", 0.001),
+                    "Tbatt_C": ("temperature", 1), "time_s": ("elapsed_time_s", 1)}
+
+# from fielddata/quickstart.py
+QUICKSTART_ARGS = {"unit": "TSURU", "sheet": "March 28"}
+QUICKSTART_PLOT = ("Vbat_V", "time_s")
+
+# from fielddata/counting.py
+UNIT_RULE = (len, "one battery per satellite")
+UNIT_RULE_GROUP = "candidate"
+
+# Standard-view hooks (fielddata/_standard.py reads these; moved from shared code in row 38).
+def standard_tier(converted_columns, raw):
+    return "pack-only"

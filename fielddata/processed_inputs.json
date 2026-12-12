@@ -1,0 +1,13 @@
+{
+  "schaeffer": {"files": ["field_data.zip"]},
+  "xie": {"files": ["DataForPub.rar"]},
+  "zhang2023": {"files": ["battery_brand1.tar.gz", "battery_brand2.tar.gz", "battery_brand3.tar.gz"]},
+  "evbattery": {"files": ["battery_dataset1.tar.gz", "battery_dataset2.tar.gz", "battery_dataset3.tar.gz"]},
+  "deng": {"files": ["#1.rar", "#2.rar", "#3.rar", "#4.rar", "#5.rar", "#6.rar", "#7.rar", "#8.rar", "#9.rar", "#10.rar", "#11.rar", "#12.rar", "#13.rar", "#14.rar", "#15.rar", "#16.rar", "#17.rar", "#18.rar", "#19.rar", "#20.rar"]},
+  "rwth-home": {"files": ["Data_ID_01.zip", "Data_ID_02.zip", "Data_ID_03.zip", "Data_ID_04.zip", "Data_ID_05.zip", "Data_ID_06.zip", "Data_ID_07.zip", "Data_ID_08.zip", "Data_ID_09.zip", "Data_ID_10.zip", "Data_ID_11.zip", "Data_ID_12.zip", "Data_ID_13.zip", "Data_ID_14.zip", "Data_ID_15.zip", "Data_ID_16.zip", "Data_ID_17.zip", "Data_ID_18.zip", "Data_ID_19.zip", "Data_ID_20.zip", "Data_ID_21.zip"]},
+  "shenzhen_charging": {"files": ["processed_data.xlsx"]},
+  "zhou2026": {"files": ["Vehicle data.zip"]},
+  "cell_to_pack": {"files": ["Pack_field#1.zip", "Pack_field#2.zip", "Pack_field#3.zip", "Pack_field#4.zip", "Pack_field#5.zip", "Pack_field#6.zip", "Pack_field#7.zip", "Pack_field#8.zip", "Pack_field#9.zip", "Pack_field#10.zip", "Pack_field#11.zip", "Pack_field#12.zip", "Pack_field#13.zip", "Pack_field#14.zip", "Pack_field#15.zip", "Pack_field#16.zip", "ESSH1.zip", "ESSL1.zip", "ESSL2.zip", "PBSL1.zip"], "suffixes": [".zip"]},
+  "pnnl_epri": {"suffixes": [".feather"]},
+  "rise_conbat": {"suffixes": [".zip"]}
+}

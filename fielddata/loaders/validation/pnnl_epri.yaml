@@ -1,0 +1,396 @@
+# Validation source for the pnnl_epri data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md).
+# Source: Crawford (PNNL) and Thompson (EPRI), Zenodo record doi:10.5281/zenodo.22947521 (no linked article found);
+# the authors' own processing scripts (_common.R, _epri_channels.R, one <system>.R per system), cited "the scripts";
+# Crawford's May 2026 DOE OE peer-review poster (alias table), cited "the poster". pnnl_epri is not part of the Cao
+# fault-detection paper reproduced elsewhere in reviews/newdata/final/ (no rows in PAPER_MAP.md); its "paper claims
+# affected" are the catalog's own descriptor tables (docs/descriptor/TABLE2_packages.md) and the data card text
+# (docs/DATA_CARDS.md).
+# Check outputs: scripts/checks/pnnl_epri_units.py, pnnl_epri_findings.py, pnnl_epri_overlap.py, pnnl_epri_rpt.py,
+# pnnl_epri_deltas.py and their outputs in reports/candidates/pnnl_epri/; reports/candidates/pnnl_epri/NOTES.md.
+# Status note: pnnl_epri was a CANDIDATES-only entry at intake (2026-10-09 to 2026-10-16) and was admitted to the
+# collection in v1.2 (fielddata/registry.py V12_ADMITTED; it is popped out of CANDIDATES and merged into PACKAGES).
+# It now has full rows in fielddata/package_facts.csv, docs/descriptor/TABLE2_packages.md and docs/DECISIONS.md
+# (O5), and is not in CANDIDATES on disk. Its own schema file (pnnl_epri_SCHEMA.md) still titles itself
+# "pnnl_epri (candidate)" and opens "Candidate package: in CANDIDATES, not in the collection's totals" -- this is
+# stale documentation, flagged under Unit identity below, not touched here (outside this card's scope).
+dataset: pnnl_epri
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native: discharge positive, stated in the authors' own scripts ("write_release"; EPRI_NMC1 and EPRI_NMC2 are
+      explicitly flipped from a charge-positive source to match). Measured: on each system's system-level meter,
+      Power and the next SOC change have opposite signs in 92.8% (SnoPUDMESA2) to 100% of steps with |Power| above
+      0.05 C; Power and Current share their sign in 100% of rows with both above 0.01 C, on every meter that has
+      both. The standard view reverses Current to charge positive.
+    status: Agree
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Sign convention" section; fielddata/loaders/pnnl_epri.py SYSTEMS
+      comment on EPRI_NMC1/NMC2.
+    release_value: 'Native: discharge positive, stated in the authors'' own scripts ("write_release"; EPRI_NMC1 and
+      EPRI_NMC2 are explicitly flipped from a charge-positive source to match). Measured: on each system''s system-level
+      meter, Power and the next SOC change have opposite signs in 92.8% (SnoPUDMESA2) to 100% of steps with |Power|
+      above 0.05 C; Power and Current share their sign in 100% of rows with both above 0.01 C, on every meter that has
+      both. The standard view reverses Current to charge positive.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri row (no sign-dependent figure).'
+  - item: Current units
+    value: >-
+      C-rate (1/h), stated directly: the authors divide current by "the system's ampere-hour basis, rated kWh x
+      1000 / (cell nominal V x series cells)" (`system_ah` in the scripts). The record's own description confirms
+      the normalisation rationale ("Power values are normalized to C-rates ... which ... keeps confidential system
+      specifications out of the released data"), though the record's prose does not separately mention that current
+      is also normalised; that detail is only in the scripts (`write_release`).
+    status: Stated
+    source: fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (Current row) and "Normalisation" section.
+    release_value: 'C-rate (1/h), stated directly: the authors divide current by "the system''s ampere-hour basis, rated
+      kWh x 1000 / (cell nominal V x series cells)" (`system_ah` in the scripts). The record''s own description confirms
+      the normalisation rationale ("Power values are normalized to C-rates ... which ... keeps confidential system specifications
+      out of the released data"), though the record''s prose does not separately mention that current is also normalised;
+      that detail is only in the scripts (`write_release`).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pnnl_epri current figure must stay in C-rate'
+      - 'unresolved: absolute amperes cannot be recovered without the unreleased ampere-hour basis.'
+  - item: Voltage units
+    value: >-
+      Volts per cell, stated directly in the scripts: `Voltage` is the meter voltage "divided by the series cell
+      count where one is configured"; values above the chemistry's `cell_v_max` were set to NA by the authors before
+      release. Measured per-cell voltages agree with each system's stated chemistry (median DC-meter Voltage: LFP
+      3.27-3.62 V, NMC 3.69-3.88 V, LMO/NMC 3.67 V, vanadium flow 1.34-1.52 V).
+    status: Agree
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (Voltage row) and "Systems" table (per-cell voltage
+      agreement).
+    release_value: 'Volts per cell, stated directly in the scripts: `Voltage` is the meter voltage "divided by the series
+      cell count where one is configured"; values above the chemistry''s `cell_v_max` were set to NA by the authors
+      before release. Measured per-cell voltages agree with each system''s stated chemistry (median DC-meter Voltage:
+      LFP 3.27-3.62 V, NMC 3.69-3.88 V, LMO/NMC 3.67 V, vanadium flow 1.34-1.52 V).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any chemistry inference drawn from pnnl_epri''s released Voltage column.'
+  - item: Sampling interval
+    value: >-
+      Stated and measured together, per system: 10 s (Avista, EPRI_LFP3, SnoPUDMESA1, SnoPUDMESA2), 60 s (ENW,
+      OPALCO), or 300 s (EPRI_LFP1, EPRI_LFP2, EPRI_NMC1, EPRI_NMC2, EPRI_VRF1, PSE). Each system's timeline is
+      regular at its own row spacing (at least 99.6% of steps equal the median). Where a system had a finer native
+      step the authors averaged it to 10 s (`resample_mean`, 10 s systems); the 300 s EPRI systems are 5-minute
+      averages as exported.
+    status: Agree
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Systems" table (row spacing column) and "Time" section;
+      reports/candidates/pnnl_epri/NOTES.md, "Span, row spacing and time" table and "Where the 10 s systems had a
+      finer native step..." note.
+    release_value: 'Stated and measured together, per system: 10 s (Avista, EPRI_LFP3, SnoPUDMESA1, SnoPUDMESA2), 60
+      s (ENW, OPALCO), or 300 s (EPRI_LFP1, EPRI_LFP2, EPRI_NMC1, EPRI_NMC2, EPRI_VRF1, PSE). Each system''s timeline
+      is regular at its own row spacing (at least 99.6% of steps equal the median). Where a system had a finer native
+      step the authors averaged it to 10 s (`resample_mean`, 10 s systems); the 300 s EPRI systems are 5-minute averages
+      as exported.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri span column (17.2 unit-years, built on these per-system
+        rates).'
+  - item: Timestamps and time zone
+    value: >-
+      No date is released: `HoursElapsed` is a float of hours since each system's own first record. The authors'
+      scripts set a fixed clock per system before computing it (Etc/GMT+8, fixed UTC-8 with no daylight saving, for
+      Avista and the two SnoPUD systems; America/Los_Angeles, which does observe DST, for ENW, OPALCO and PSE; UTC
+      for all six EPRI systems). Absolute dates were separately recovered for four systems by anchoring to a stated
+      event: EPRI_NMC2 hour 0 is 2017-01-01 00:00 UTC (from the ppl overlap, see Unit identity); Avista's DayNumber
+      0 is 2015-10-14 and OPALCO's and PSE's are fixed by stated reference-performance-test dates, each then
+      cross-checked against all of that system's other deep half-cycles.
+    status: Stated
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Time" section; reports/candidates/pnnl_epri/NOTES.md, "Span, row
+      spacing and time" and "Where the reference performance tests are" sections.
+    release_value: 'No date is released: `HoursElapsed` is a float of hours since each system''s own first record. The
+      authors'' scripts set a fixed clock per system before computing it (Etc/GMT+8, fixed UTC-8 with no daylight saving,
+      for Avista and the two SnoPUD systems; America/Los_Angeles, which does observe DST, for ENW, OPALCO and PSE; UTC
+      for all six EPRI systems). Absolute dates were separately recovered for four systems by anchoring to a stated
+      event: EPRI_NMC2 hour 0 is 2017-01-01 00:00 UTC (from the ppl overlap, see Unit identity); Avista''s DayNumber
+      0 is 2015-10-14 and OPALCO''s and PSE''s are fixed by stated reference-performance-test dates, each then cross-checked
+      against all of that system''s other deep half-cycles.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri span column basis (elapsed time, not calendar
+        dates, for most systems).'
+  - item: Channel order and indexing
+    value: >-
+      Each file is long, one row per (HoursElapsed, Meter); meters are measurement points of one system (string,
+      rack, module, inverter, auxiliary load, feeder, grid connection point), not separate units. Four
+      cell-voltage-related columns exist with two distinct provenances that the record's own prose does not
+      distinguish: `Voltage` is the meter reading divided by the authors' (unreleased) series cell count, a
+      back-computed estimate, while `VoltageMax`, `VoltageMin` and `VoltageAvg` are "cell voltage statistics reported
+      by the BMS, released as cell values (not divided)", i.e. the BMS's own per-cell numbers. The two are not
+      guaranteed to agree at a given timestamp and must not be treated as interchangeable readings of the same
+      quantity.
+    status: Inferred
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (Voltage, VoltageMax/Min/Avg rows) and "Meters" section;
+      fielddata/loaders/pnnl_epri.py `meters()`.
+    release_value: 'Each file is long, one row per (HoursElapsed, Meter); meters are measurement points of one system
+      (string, rack, module, inverter, auxiliary load, feeder, grid connection point), not separate units. Four cell-voltage-related
+      columns exist with two distinct provenances that the record''s own prose does not distinguish: `Voltage` is the
+      meter reading divided by the authors'' (unreleased) series cell count, a back-computed estimate, while `VoltageMax`,
+      `VoltageMin` and `VoltageAvg` are "cell voltage statistics reported by the BMS, released as cell values (not divided)",
+      i.e. the BMS''s own per-cell numbers. The two are not guaranteed to agree at a given timestamp and must not be
+      treated as interchangeable readings of the same quantity.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pnnl_epri figure that compares or averages `Voltage` with `VoltageAvg` as if they were
+        one channel.'
+  - item: Temperature channels and units
+    value: >-
+      TempMax, TempMin, TempAvg: "battery (module, cell or, for flow systems, electrolyte) temperatures", and
+      TempAmbient: "enclosure or outdoor air temperature", both in degrees Celsius, per the scripts. Measured
+      (findings check): exactly 0.0 degC remains in millions of rows of several systems (Avista TempMax 7.6M rows),
+      not documented as a sentinel except in the two SnoPUD systems (see Missing-value placeholders).
+    status: Stated
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (Temp rows) and "Findings" section; fielddata/package_facts.csv
+      pnnl_epri data_card_temperature ("highest and lowest").
+    release_value: 'TempMax, TempMin, TempAvg: "battery (module, cell or, for flow systems, electrolyte) temperatures",
+      and TempAmbient: "enclosure or outdoor air temperature", both in degrees Celsius, per the scripts. Measured (findings
+      check): exactly 0.0 degC remains in millions of rows of several systems (Avista TempMax 7.6M rows), not documented
+      as a sentinel except in the two SnoPUD systems (see Missing-value placeholders).'
+    paper_value: ''
+    claims: []
+  - item: SOC source
+    value: >-
+      BMS state of charge divided by 100 by the authors' scripts, a fraction 0 to 1, stated directly; it is the
+      system's reported SOC estimate, not an independent measurement.
+    status: Stated
+    source: fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (SOC row); fielddata/package_facts.csv pnnl_epri data_card_soc (yes).
+    release_value: BMS state of charge divided by 100 by the authors' scripts, a fraction 0 to 1, stated directly; it
+      is the system's reported SOC estimate, not an independent measurement.
+    paper_value: unsplit
+    claims: []
+  - item: Pack-voltage meaning
+    value: >-
+      No pack-level voltage channel is released, separate from the per-cell `Voltage`/`VoltageMax`/`VoltageMin`/`VoltageAvg`
+      columns described under Channel order and indexing: the data_cards fact-generation script, applying its
+      standard pack-voltage definition, found none (data_card_voltage_level: none; data_card_pack_voltage: no) across
+      all 12 held systems.
+    status: Not logged
+    source: fielddata/package_facts.csv pnnl_epri data_card_voltage_level (none) and data_card_pack_voltage (no).
+    release_value: 'No pack-level voltage channel is released, separate from the per-cell `Voltage`/`VoltageMax`/`VoltageMin`/`VoltageAvg`
+      columns described under Channel order and indexing: the data_cards fact-generation script, applying its standard
+      pack-voltage definition, found none (data_card_voltage_level: none; data_card_pack_voltage: no) across all 12
+      held systems.'
+    paper_value: ''
+    claims: []
+  - item: Missing-value placeholders
+    value: >-
+      The authors state they removed values before release: out-of-range SOC, temperatures outside -40 to 100 degC,
+      power and current magnitudes above per-system limits, voltages above the chemistry's per-cell maximum, min/max/avg
+      inconsistencies, and temperature sentinel codes (0, 320 and 1127 deci-degF) but only in SnoPUDMESA1 and
+      SnoPUDMESA2. Measured: temperature exactly 0.0 degC remains, undocumented as a code, in seven other systems
+      (Avista, EPRI_VRF1, EPRI_NMC1, EPRI_LFP2, EPRI_NMC2, PSE, ENW); Avista's `PDC1`/`PDC2` read 0 V per cell in
+      78.2%/50.7% of their voltage rows while strings are out of service, released as 0 rather than missing. This is
+      a case of values the authors state they already removed before release, with evidence that the removal was
+      applied unevenly (two systems only) rather than catalog-wide.
+    status: Conflict
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Cleaning by the authors and by the loader" and "Findings" sections;
+      fielddata/package_facts.csv pnnl_epri sentinels_documented (no).
+    release_value: 'The authors state they removed values before release: out-of-range SOC, temperatures outside -40
+      to 100 degC, power and current magnitudes above per-system limits, voltages above the chemistry''s per-cell maximum,
+      min/max/avg inconsistencies, and temperature sentinel codes (0, 320 and 1127 deci-degF) but only in SnoPUDMESA1
+      and SnoPUDMESA2. Measured: temperature exactly 0.0 degC remains, undocumented as a code, in seven other systems
+      (Avista, EPRI_VRF1, EPRI_NMC1, EPRI_LFP2, EPRI_NMC2, PSE, ENW); Avista''s `PDC1`/`PDC2` read 0 V per cell in 78.2%/50.7%
+      of their voltage rows while strings are out of service, released as 0 rather than missing. This is a case of values
+      the authors state they already removed before release, with evidence that the removal was applied unevenly (two
+      systems only) rather than catalog-wide.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any pnnl_epri temperature-minimum or Avista voltage-minimum figure must say these 0-valued
+        rows are kept as released, not masked (clean=True masks nothing further for this release).'
+  - item: Chemistry
+    value: >-
+      The Zenodo record itself states only three broad families ("LFP, NMC, vanadium flow" wording); per-system
+      chemistry is not released at all and instead comes from an external document, Crawford's May 2026 DOE
+      peer-review poster alias table (matched system-by-system in reports/candidates/pnnl_epri/pnnl_epri_ratings.csv),
+      corroborated by the measured per-cell voltage ranges, which agree with each assigned chemistry (see Voltage
+      units). This is a different chemistry-sourcing path than most of the catalog (an external document plus a
+      numeric cross-check, not the release's own text).
+    status: Agree
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Systems" table footnote; fielddata/loaders/pnnl_epri.py `_POSTER`,
+      `SYSTEMS`; reports/candidates/pnnl_epri/NOTES.md, "Chemistry, ratings and energy per system" table;
+      fielddata/package_facts.csv pnnl_epri chemistry.
+    release_value: The Zenodo record itself states only three broad families ("LFP, NMC, vanadium flow" wording); per-system
+      chemistry is not released at all and instead comes from an external document, Crawford's May 2026 DOE peer-review
+      poster alias table (matched system-by-system in reports/candidates/pnnl_epri/pnnl_epri_ratings.csv), corroborated
+      by the measured per-cell voltage ranges, which agree with each assigned chemistry (see Voltage units). This is
+      a different chemistry-sourcing path than most of the catalog (an external document plus a numeric cross-check,
+      not the release's own text).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri chemistry column (LFP, NMC, LMO/NMC, vanadium
+        flow).'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Not released and not fully derivable. Series cell counts are held only in the authors' private
+      `config/system_spec.json`, which is not released; `Voltage` is divided by that unreleased count, so the
+      divisor cannot be recovered independently. For the three vanadium flow systems (Avista, SnoPUDMESA2,
+      EPRI_VRF1) a series x parallel split "does not apply" in the collection's cell-counting sense (flow batteries
+      have stack cells, not discrete series/parallel battery cells); `systems()` marks their cell_count field "not
+      applicable" and the other nine systems' "not released".
+    status: Unknown
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Normalisation and what is not released" section;
+      fielddata/loaders/pnnl_epri.py `systems()` (cell_count field); fielddata/package_facts.csv pnnl_epri
+      cells_liion (not_in_release).
+    release_value: Not released and not fully derivable. Series cell counts are held only in the authors' private `config/system_spec.json`,
+      which is not released; `Voltage` is divided by that unreleased count, so the divisor cannot be recovered independently.
+      For the three vanadium flow systems (Avista, SnoPUDMESA2, EPRI_VRF1) a series x parallel split "does not apply"
+      in the collection's cell-counting sense (flow batteries have stack cells, not discrete series/parallel battery
+      cells); `systems()` marks their cell_count field "not applicable" and the other nine systems' "not released".
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri cell column ("not in release").'
+  - item: Nominal pack voltage
+    value: Not stated for the systems in the checked release and external-rating table. Released voltage is normalized per cell using withheld system specifications, so no pack nominal voltage is recovered. No vanadium-flow or LMO/NMC-blend convention is introduced.
+    status: Unknown
+    source: fielddata/loaders/pnnl_epri_SCHEMA.md, Normalisation and what is not released; reports/candidates/pnnl_epri/pnnl_epri_ratings.csv; doi:10.5281/zenodo.22947521.
+    release_value: Not stated for the systems in the checked release and external-rating table. Released voltage is normalized per cell using withheld system specifications, so no pack nominal voltage is recovered. No vanadium-flow or LMO/NMC-blend convention is introduced.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: 'External stated energies, mapped to release systems in the saved ratings table: Avista 3200 kWh, ENW 5500 kWh designed usable (separate 4000 kWh nameplate), OPALCO 2000 kWh (site also states 2600 kWh), PSE 4400 kWh, SnoPUDMESA1 1000 kWh, SnoPUDMESA2 8000 kWh, EPRI_VRF1 270 kWh, EPRI_NMC1 1000 kWh, EPRI_NMC2 2000 kWh, EPRI_LFP3 30000 kWh. EPRI_LFP1 and EPRI_LFP2: Not stated. These are external source ratings, not ratings released with the normalized signals. Alias mappings for EPRI_NMC1 and EPRI_LFP3 have only medium confidence, and the LFP3 poster energy/power ratio is internally inconsistent. No new mapping or data estimate is made.'
+    status: Stated
+    source: reports/candidates/pnnl_epri/pnnl_epri_ratings.csv, rating_source, mapping_basis and mapping_confidence columns (Crawford May 2026 DOE poster and linked PNNL reports); fielddata/loaders/pnnl_epri_SCHEMA.md, withheld ratings.
+    release_value: 'External stated energies, mapped to release systems in the saved ratings table: Avista 3200 kWh, ENW 5500 kWh designed usable (separate 4000 kWh nameplate), OPALCO 2000 kWh (site also states 2600 kWh), PSE 4400 kWh, SnoPUDMESA1 1000 kWh, SnoPUDMESA2 8000 kWh, EPRI_VRF1 270 kWh, EPRI_NMC1 1000 kWh, EPRI_NMC2 2000 kWh, EPRI_LFP3 30000 kWh. EPRI_LFP1 and EPRI_LFP2: Not stated. These are external source ratings, not ratings released with the normalized signals. Alias mappings for EPRI_NMC1 and EPRI_LFP3 have only medium confidence, and the LFP3 poster energy/power ratio is internally inconsistent. No new mapping or data estimate is made.'
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Twelve systems are held and released (all 12 `.feather` files are kept and verified by checksum), but the
+      collection's unit total counts 11: `EPRI_NMC2` is the same physical system as ppl's E.W. Brown BESS, confirmed
+      by a dedicated overlap study (median absolute SOC difference 0.0050 and median absolute cell-voltage
+      difference 6.0 mV at the best time alignment, over hundreds of thousands of five-minute rows; size, chemistry,
+      20 racks and shared authorship agree). No other pnnl_epri system matches ppl, and none matches any m5bat unit
+      (best correlations 0.30 to 0.84, the level unrelated daily-cycling systems reach by chance over a short
+      window). Decided (docs/DECISIONS.md O5): EPRI_NMC2 counted once, under ppl; pnnl_epri's own totals (11 units,
+      17.221 unit-years, 63.87 MWh) leave EPRI_NMC2's rating and most of its span out, crediting only the roughly 304
+      days (0.832 unit-years) of EPRI_NMC2 that predate ppl's first held file. pnnl_epri is marked (dagger) in
+      docs/descriptor/TABLE2_packages.md for this shared unit. Separately: this schema's own file still titles
+      itself "pnnl_epri (candidate)" and states "Candidate package: in CANDIDATES, not in the collection's totals",
+      but pnnl_epri was admitted to the collection in v1.2 (fielddata/registry.py `V12_ADMITTED`; it is not in
+      `CANDIDATES` on disk) and does appear in the collection's totals, docs/descriptor/TABLE2_packages.md and
+      fielddata/package_facts.csv -- the schema file's own header is stale documentation, not a live discrepancy in
+      the data.
+    status: Conflict
+    source: >-
+      docs/DECISIONS.md O5; reports/candidates/pnnl_epri/NOTES.md, "Overlap with ppl and m5bat" and "Decision
+      (2026-10-12)" sections; fielddata/registry.py `CANDIDATES`, `V12_ADMITTED` (pnnl_epri popped and merged into
+      `PACKAGES`); fielddata/package_facts.csv pnnl_epri units_released (11); docs/descriptor/TABLE2_packages.md
+      pnnl_epri row and footnote; fielddata/loaders/pnnl_epri_SCHEMA.md title line and opening sentence (the stale text).
+    release_value: 'Twelve systems are held and released (all 12 `.feather` files are kept and verified by checksum),
+      but the collection''s unit total counts 11: `EPRI_NMC2` is the same physical system as ppl''s E.W. Brown BESS,
+      confirmed by a dedicated overlap study (median absolute SOC difference 0.0050 and median absolute cell-voltage
+      difference 6.0 mV at the best time alignment, over hundreds of thousands of five-minute rows; size, chemistry,
+      20 racks and shared authorship agree). No other pnnl_epri system matches ppl, and none matches any m5bat unit
+      (best correlations 0.30 to 0.84, the level unrelated daily-cycling systems reach by chance over a short window).
+      Decided (docs/DECISIONS.md O5): EPRI_NMC2 counted once, under ppl; pnnl_epri''s own totals (11 units, 17.221 unit-years,
+      63.87 MWh) leave EPRI_NMC2''s rating and most of its span out, crediting only the roughly 304 days (0.832 unit-years)
+      of EPRI_NMC2 that predate ppl''s first held file. pnnl_epri is marked (dagger) in docs/descriptor/TABLE2_packages.md
+      for this shared unit. Separately: this schema''s own file still titles itself "pnnl_epri (candidate)" and states
+      "Candidate package: in CANDIDATES, not in the collection''s totals", but pnnl_epri was admitted to the collection
+      in v1.2 (fielddata/registry.py `V12_ADMITTED`; it is not in `CANDIDATES` on disk) and does appear in the collection''s
+      totals, docs/descriptor/TABLE2_packages.md and fielddata/package_facts.csv -- the schema file''s own header is
+      stale documentation, not a live discrepancy in the data.'
+    paper_value: ''
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md''s totals (pnnl_epri''s 11 counted units do not double-count
+        ppl''s 1)'
+      - 'unresolved: the pnnl_epri_SCHEMA.md header should be refreshed to drop "(candidate)" in a later housekeeping
+        pass.'
+  - item: Window and snippet structure
+    value: >-
+      One continuous timeline per system, not windows or snippets: row counts range 343,432 (ENW) to 65,031,470
+      (Avista); spans range 59.6 days (ENW) to 1,857.0 days (EPRI_NMC2). Gaps over one hour exist in five systems
+      (Avista 78, longest 192 h; PSE 29, longest 758 h; SnoPUDMESA1 54, longest 426 h; SnoPUDMESA2 16, longest 115 h;
+      OPALCO 5, longest 44 h); none in the other seven. EPRI_LFP1 and EPRI_LFP3 release no current at all, and
+      EPRI_LFP3 no voltage either (AC meters only).
+    status: Measured
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Systems" table and the paragraph below it ("Gaps over one hour...");
+      fielddata/package_facts.csv pnnl_epri data_card_record_length.
+    release_value: 'One continuous timeline per system, not windows or snippets: row counts range 343,432 (ENW) to 65,031,470
+      (Avista); spans range 59.6 days (ENW) to 1,857.0 days (EPRI_NMC2). Gaps over one hour exist in five systems (Avista
+      78, longest 192 h; PSE 29, longest 758 h; SnoPUDMESA1 54, longest 426 h; SnoPUDMESA2 16, longest 115 h; OPALCO
+      5, longest 44 h); none in the other seven. EPRI_LFP1 and EPRI_LFP3 release no current at all, and EPRI_LFP3 no
+      voltage either (AC meters only).'
+    paper_value: ''
+    claims:
+      - 'unresolved: fielddata/package_facts.csv pnnl_epri span_unit_years (17.221).'
+  - item: Label definitions and provenance
+    value: >-
+      No battery fault is labelled or released. `QualityFlag` marks the authors' own data-quality rules (averaged
+      duplicate timestamps, an inverter-replacement window, SOC at 0 while active, strings offline, SOC jumps above
+      0.2 at rest), not a battery fault; `Use` marks the authors' usable-cycle segments. Public PNNL/EPRI reports
+      describe component failures (Avista stack and inverter replacement; SnoPUDMESA2 string failures, all four
+      strings available only 28% of the time), but none of this is released as a fault event or onset field, and
+      pnnl_epri has no row in docs/descriptor/TABLE3_faults.md.
+    status: Not logged
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Layout" table (QualityFlag, Use rows); reports/candidates/pnnl_epri/NOTES.md,
+      "Faults" section ("None labelled."); docs/descriptor/TABLE3_faults.md (no pnnl_epri row);
+      fielddata/package_facts.csv pnnl_epri fault_onset_timestamp (no).
+    release_value: No battery fault is labelled or released. `QualityFlag` marks the authors' own data-quality rules
+      (averaged duplicate timestamps, an inverter-replacement window, SOC at 0 while active, strings offline, SOC jumps
+      above 0.2 at rest), not a battery fault; `Use` marks the authors' usable-cycle segments. Public PNNL/EPRI reports
+      describe component failures (Avista stack and inverter replacement; SnoPUDMESA2 string failures, all four strings
+      available only 28% of the time), but none of this is released as a fault event or onset field, and pnnl_epri has
+      no row in docs/descriptor/TABLE3_faults.md.
+    paper_value: unsplit
+    claims: []
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Stated (see Missing-value placeholders for the specifics): the authors removed out-of-range values before
+      release by per-system rule; `load(clean=True)` therefore masks nothing further, since the release itself is
+      already the authors' cleaned output. Separately, values the authors removed before release also include the
+      unreleased ratings themselves: "Power values are normalized to C-rates and timestamps are reported as elapsed
+      time, which allows cross-system comparison and keeps confidential system specifications out of the released
+      data" (the record's own stated reason), so absolute energy, power and current cannot be recovered from the
+      release without an externally sourced rating (see Pack configuration, Chemistry).
+    status: Stated
+    source: >-
+      fielddata/loaders/pnnl_epri_SCHEMA.md, "Cleaning by the authors and by the loader" and "Normalisation and what
+      is not released" sections; fielddata/loaders/pnnl_epri.py `load()` docstring ("the authors already removed
+      out-of-range values before release ... and no sentinel code remains").
+    release_value: 'Stated (see Missing-value placeholders for the specifics): the authors removed out-of-range values
+      before release by per-system rule; `load(clean=True)` therefore masks nothing further, since the release itself
+      is already the authors'' cleaned output. Separately, values the authors removed before release also include the
+      unreleased ratings themselves: "Power values are normalized to C-rates and timestamps are reported as elapsed
+      time, which allows cross-system comparison and keeps confidential system specifications out of the released data"
+      (the record''s own stated reason), so absolute energy, power and current cannot be recovered from the release
+      without an externally sourced rating (see Pack configuration, Chemistry).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md pnnl_epri energy column ("stated and computed", split basis
+        per docs/DECISIONS.md E1/E4)'
+      - 'unresolved: any absolute-unit pnnl_epri figure must say it rests on an external rating, not the release.'

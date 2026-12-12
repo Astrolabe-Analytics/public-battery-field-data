@@ -1,0 +1,366 @@
+# Validation source for the li2026 data card. Read by scripts/facts/data_cards.py.
+# Status: Stated, Measured, Agree, Conflict, Inferred, Not logged, Unknown (definitions in docs/DATA_CARDS.md;
+# "Not logged" is used here for channels the release has no column for at all; scripts/facts/data_cards.py's
+# VALIDATION_STATUS dict does not yet list "Not logged" as a key, so validation_lines() raises on this file until
+# that dict is extended -- see reviews/newdata/final/REVIEW_VALIDATION_STAGE3D.md for the exact finding).
+# Release: Li et al. (2026), energy-storage-station cell data, Zenodo, doi:10.5281/zenodo.18471156, CC BY 4.0,
+# described in Li et al., "Large language model-based fault diagnosis for Li-ion batteries in cloud-edge systems",
+# doi:10.1016/j.xcrp.2026.103210.
+# Schema: fielddata/loaders/li2026_SCHEMA.md. Facts: fielddata/package_facts.csv (li2026 rows); scripts/facts/li2026.py.
+# Check outputs: scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/check_li2026_audit.py ->
+# out/li2026_audit_checks.txt (one-series-string current identity, live-voltage-channel count, cross-period cell
+# correlation, sign convention, file-boundary jumps, voltage/temperature ranges); scripts/checks/validation/li2026_stage3d.py
+# -> reports/checks/validation/li2026_stage3d.csv and .md (current/temperature NaN and placeholder scan, new this pass).
+# Measured on the cached release, raw, no cleaning (clean=True changes nothing).
+dataset: li2026
+subset:
+read: 2026-12-04
+items:
+  - item: Current sign
+    value: >-
+      Native discharge positive. The paper states "power consumption (i.e., battery discharge) is defined as
+      positive current" for the station record (p. 4). The dedicated per-group audit (not a generic convention
+      check) strongly agrees: over runs of at least 30 samples with cur > +5 A, group mean cell voltage fell in
+      96.7% of 1,290 runs; over runs with cur < -5 A, it fell in 0.0% of 1,020 runs (i.e. rose in all of them). The
+      generic card's own weaker, convention-agnostic sign check reports only 63% agreement against a charge-positive
+      assumption (data_cards.csv, current_sign_as_loaded) -- a result below what a clean charge-positive dataset
+      would show, which is compatible with, not contrary to, the stated discharge-positive convention; the dedicated
+      per-group test above is the stronger, purpose-built evidence for this release.
+    status: Agree
+    source: >-
+      https://doi.org/10.1016/j.xcrp.2026.103210, p. 4 (Figure 4 description); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/check_li2026_audit.py
+      and out/li2026_audit_checks.txt ([2] sign convention runs); data/data_cards.csv (li2026 row, current_sign_as_loaded);
+      scripts/facts/data_cards.py SIGN_INFO ("li2026": "Native discharge positive, stated in the paper and checked
+      against cell-voltage trends.").
+    release_value: 'Native discharge positive. The paper states "power consumption (i.e., battery discharge) is defined
+      as positive current" for the station record (p. 4). The dedicated per-group audit (not a generic convention check)
+      strongly agrees: over runs of at least 30 samples with cur > +5 A, group mean cell voltage fell in 96.7% of 1,290
+      runs; over runs with cur < -5 A, it fell in 0.0% of 1,020 runs (i.e. rose in all of them). The generic card''s
+      own weaker, convention-agnostic sign check reports only 63% agreement against a charge-positive assumption (data_cards.csv,
+      current_sign_as_loaded) -- a result below what a clean charge-positive dataset would show, which is compatible
+      with, not contrary to, the stated discharge-positive convention; the dedicated per-group test above is the stronger,
+      purpose-built evidence for this release.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any discharge/charge split of pack duty cycle'
+      - 'unresolved: the standard view''s sign reversal to pack_current.'
+  - item: Current units
+    value: >-
+      Inferred. No source states a unit for `cur` (paper p. 4, SI Methods S7, and the author code README name the
+      signal without units). Inferred from value range: -133.2 to 141.4 A across all three periods (measured),
+      plausible for a 200 Ah station-scale LFP string.
+    status: Inferred
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("Units are not stated in any source... inferred from value ranges");
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([1a] cur range per period).
+    release_value: 'Inferred. No source states a unit for `cur` (paper p. 4, SI Methods S7, and the author code README
+      name the signal without units). Inferred from value range: -133.2 to 141.4 A across all three periods (measured),
+      plausible for a 200 Ah station-scale LFP string.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_pack_current figures (100.0% filled, 99.1% nonzero) in fielddata/package_facts.csv
+        and data/data_cards.csv.'
+  - item: Voltage units
+    value: >-
+      Inferred, same basis as Current units: no source states a unit for `vol_1..8` (renamed `cell_NNN_V`). Measured
+      raw range 3.073 to 3.604 V over all 240 cells and three periods, plausible for an LFP cell (stated 2.2 to 3.8 V
+      limits, SI Table S1), internally consistent with the stated chemistry.
+    status: Inferred
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([6] raw ranges per period).
+    release_value: 'Inferred, same basis as Current units: no source states a unit for `vol_1..8` (renamed `cell_NNN_V`).
+      Measured raw range 3.073 to 3.604 V over all 240 cells and three periods, plausible for an LFP cell (stated 2.2
+      to 3.8 V limits, SI Table S1), internally consistent with the stated chemistry.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_voltage_level ("every series element") and data_card_cell_voltage_channels (8.0 per
+        file) in package_facts.csv.'
+  - item: Sampling interval
+    value: >-
+      Inferred, not logged. No time column exists and no source states a sampling interval. The audit derives an
+      implied rate from the paper's stated total observation time divided by the measured sample count: 74,301
+      samples per group summed over the three periods, against the paper's stated 1,203 h, giving 58.3 s per sample
+      (measured/derived). This is an estimate from one stated total and one measured count, not a logged or stated
+      cadence, so it should not be treated as a fixed logging interval.
+    status: Inferred
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("74,301 samples per group over the paper's 1,203 h would be about 58 s per
+      sample... the release has no time column and no source states the sampling interval"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([4] samples per group, implied seconds per sample); fielddata/package_facts.csv (li2026, obs_hours, 1203, stated).
+    release_value: 'Inferred, not logged. No time column exists and no source states a sampling interval. The audit
+      derives an implied rate from the paper''s stated total observation time divided by the measured sample count:
+      74,301 samples per group summed over the three periods, against the paper''s stated 1,203 h, giving 58.3 s per
+      sample (measured/derived). This is an estimate from one stated total and one measured count, not a logged or stated
+      cadence, so it should not be treated as a fixed logging interval.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_sampling_interval_s ("not measurable") in package_facts.csv'
+      - 'unresolved: any rate-of-change statistic computed over an assumed fixed step.'
+  - item: Timestamps and time zone
+    value: >-
+      Not logged. No calendar timestamp exists anywhere in the release; `sample` is a running index taken from the
+      file name (the 4,000-sample file boundaries), not a clock reading. Time zone is not stated because no time
+      exists to have a zone.
+    status: Not logged
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("Time: no calendar timestamps; time zone not stated."); fielddata/package_facts.csv (li2026, span_unit_years, "", basis "not_in_release").
+    release_value: Not logged. No calendar timestamp exists anywhere in the release; `sample` is a running index taken
+      from the file name (the 4,000-sample file boundaries), not a clock reading. Time zone is not stated because no
+      time exists to have a zone.
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_timestamps ("none") in package_facts.csv'
+      - 'unresolved: any claim dating a li2026 observation to a calendar day.'
+  - item: Channel order and indexing
+    value: >-
+      Agree. This release's defining structure is one 240-cell series string per recording period, not 30
+      independent 8-cell battery groups. `cell_NNN_V`/`cell_NNN_T` are renamed from each file's local `vol_1..8`/
+      `temp_1..8` to a global series position 1 to 240 (loader: `first + i - 1`). Within a period, `cur` is
+      bit-for-bit identical across all 30 of the period's 8-cell groups at every sample (measured: 30/30 groups
+      identical to battery_01 in every period, max |cur - cur_battery_01| = 0.000 A; re-confirmed independently in
+      this pass by scripts/checks/validation/li2026_stage3d.py's own per-group reload). SI Methods S7 describes the
+      current as "identical for all cells connected in series", and the author code README calls `cur` the "Pack
+      current" -- both agree with the measured identity, so the release's 30 nominal "groups" are 30 windows onto one
+      series string, not 30 separate batteries.
+    status: Agree
+    source: >-
+      fielddata/loaders/li2026.py (`load`, cell renaming); fielddata/loaders/li2026_SCHEMA.md ("One series string");
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([1a]);
+      reports/checks/validation/li2026_stage3d.csv and .md (groups_cur_identical_to_first = 30 of 30 in every period).
+    release_value: 'Agree. This release''s defining structure is one 240-cell series string per recording period, not
+      30 independent 8-cell battery groups. `cell_NNN_V`/`cell_NNN_T` are renamed from each file''s local `vol_1..8`/
+      `temp_1..8` to a global series position 1 to 240 (loader: `first + i - 1`). Within a period, `cur` is bit-for-bit
+      identical across all 30 of the period''s 8-cell groups at every sample (measured: 30/30 groups identical to battery_01
+      in every period, max |cur - cur_battery_01| = 0.000 A; re-confirmed independently in this pass by scripts/checks/validation/li2026_stage3d.py''s
+      own per-group reload). SI Methods S7 describes the current as "identical for all cells connected in series", and
+      the author code README calls `cur` the "Pack current" -- both agree with the measured identity, so the release''s
+      30 nominal "groups" are 30 windows onto one series string, not 30 separate batteries.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv (li2026, units_released, 1, "Rule: one series string...")'
+      - 'unresolved: any claim treating the 30 groups as 30 independent batteries.'
+  - item: Temperature channels and units
+    value: >-
+      Inferred, same basis as Voltage units: no source states a unit for `temp_1..8` (renamed `cell_NNN_T`). Measured
+      raw range 21 to 45 C over all 240 cells and three periods, plausible battery operating temperatures. No NaN or
+      zero-valued temperature samples were found in any period (measured, this pass).
+    status: Inferred
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md; scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([6] raw ranges); reports/checks/validation/li2026_stage3d.csv and .md (temp_nan = 0 in every period).
+    release_value: 'Inferred, same basis as Voltage units: no source states a unit for `temp_1..8` (renamed `cell_NNN_T`).
+      Measured raw range 21 to 45 C over all 240 cells and three periods, plausible battery operating temperatures.
+      No NaN or zero-valued temperature samples were found in any period (measured, this pass).'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: data_card_temperature ("8 probes") in package_facts.csv.'
+  - item: SOC source
+    value: >-
+      Not logged. No SOC column or equivalent estimate exists in any of the 600 released files; a column-name scan
+      across all 90 groups found only cell_NNN_V, cell_NNN_T, cur and the loader-added unit column, nothing else.
+    status: Not logged
+    source: >-
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([3] column names across
+      all 90 groups); fielddata/package_facts.csv (li2026, data_card_soc, "no").
+    release_value: Not logged. No SOC column or equivalent estimate exists in any of the 600 released files; a column-name
+      scan across all 90 groups found only cell_NNN_V, cell_NNN_T, cur and the loader-added unit column, nothing else.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_soc ("no") in package_facts.csv and data/data_cards.csv.'
+  - item: Pack-voltage meaning
+    value: >-
+      Not logged. No pack-voltage column exists; the only voltage measurements are the 240 per-cell channels and the
+      one shared current.
+    status: Not logged
+    source: scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([3] column names); fielddata/package_facts.csv (li2026, data_card_pack_voltage, "no").
+    release_value: Not logged. No pack-voltage column exists; the only voltage measurements are the 240 per-cell channels
+      and the one shared current.
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_pack_voltage ("no") in package_facts.csv and data/data_cards.csv.'
+  - item: Missing-value placeholders
+    value: >-
+      None found. This pass's NaN scan found zero NaN values in `cur` or any cell temperature column across all 90
+      groups (the original audit already found zero NaN and zero zero-valued voltage samples, 240/240 live channels
+      in every period). A placeholder search for seven magnitudes (0, -1, 9999, -9999, 65535, -40, 85) in `cur` and
+      the temperature columns found 0 hits for every magnitude except literal 0 A, which occurs on about 0.9% of
+      samples (21,330 of about 2.4M, matching the original audit's "share of samples with cur exactly 0: 0.9%")
+      -- a genuine rest/idle current, not a sentinel, confirmed by it not clustering at file boundaries or recurring
+      with any of the other six candidate magnitudes.
+    status: Agree
+    source: >-
+      scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([1c] NaN/zero voltage
+      samples per period); reports/checks/validation/li2026_stage3d.csv and .md (cur_nan, temp_nan, sentinel hit
+      counts per period); fielddata/package_facts.csv (li2026, sentinels_documented, "no").
+    release_value: 'None found. This pass''s NaN scan found zero NaN values in `cur` or any cell temperature column
+      across all 90 groups (the original audit already found zero NaN and zero zero-valued voltage samples, 240/240
+      live channels in every period). A placeholder search for seven magnitudes (0, -1, 9999, -9999, 65535, -40, 85)
+      in `cur` and the temperature columns found 0 hits for every magnitude except literal 0 A, which occurs on about
+      0.9% of samples (21,330 of about 2.4M, matching the original audit''s "share of samples with cur exactly 0: 0.9%")
+      -- a genuine rest/idle current, not a sentinel, confirmed by it not clustering at file boundaries or recurring
+      with any of the other six candidate magnitudes.'
+    paper_value: ''
+    claims:
+      - 'unresolved: Any claim that a li2026 current or temperature reading is a placeholder rather than a measurement.'
+  - item: Chemistry
+    value: Stated. LFP ("another type of LFP battery", paper p. 3).
+    status: Stated
+    source: https://doi.org/10.1016/j.xcrp.2026.103210, p. 3; fielddata/package_facts.csv (li2026, chemistry, "LFP", stated).
+    release_value: Stated. LFP ("another type of LFP battery", paper p. 3).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md li2026 row ("LFP").'
+  - item: Pack configuration (series x parallel)
+    value: >-
+      Conflict. The paper describes "200 cells monitored for 1,203 h" (p. 3) and the release holds 240 numbered cell
+      channels, all live (non-constant, nonzero) in every one of the three periods (240/240, measured). No explicit
+      series/parallel split is stated for a string; SI Methods S7 describes the current as "identical for all cells
+      connected in series", which is consistent with (but does not by itself prove) a fully series string. Per the
+      catalog's rule that a release's own value is used over the paper's when they differ, 240 is used in every
+      total (energy_mwh recomputed at 240 x 200 Ah x 3.25 V instead of the paper-implied 0.130 MWh at 200 cells).
+    status: Conflict
+    source: >-
+      https://doi.org/10.1016/j.xcrp.2026.103210, p. 3; docs/descriptor/TABLE4_differences.md (li2026, cell channels,
+      "200" vs "240"); fielddata/package_facts.csv (li2026, cells_liion, 240, derived; energy_mwh, 0.156, derived);
+      docs/DECISIONS.md (R1, "li2026 240 cells (paper 200)"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([1c]).
+    release_value: Conflict. The paper describes "200 cells monitored for 1,203 h" (p. 3) and the release holds 240
+      numbered cell channels, all live (non-constant, nonzero) in every one of the three periods (240/240, measured).
+      No explicit series/parallel split is stated for a string; SI Methods S7 describes the current as "identical for
+      all cells connected in series", which is consistent with (but does not by itself prove) a fully series string.
+      Per the catalog's rule that a release's own value is used over the paper's when they differ, 240 is used in every
+      total (energy_mwh recomputed at 240 x 200 Ah x 3.25 V instead of the paper-implied 0.130 MWh at 200 cells).
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE2_packages.md li2026 row ("240 Li-ion (paper: 200)")'
+      - 'unresolved: energy_mwh in the data card.'
+  - item: Nominal pack voltage
+    value: Not stated as a pack rating. SI Table S1 states 3.25 V nominal per LFP cell, but the full series/parallel topology is unresolved (200 paper cells versus 240 released channels). The existing 240 x 3.25 V energy basis is not a stated pack voltage.
+    status: Unknown
+    source: doi:10.1016/j.xcrp.2026.103210, p. 3 and SI Table S1 (energy storage station); fielddata/loaders/li2026_SCHEMA.md; fielddata/package_facts.csv, li2026 energy_mwh.
+    release_value: Not stated as a pack rating. SI Table S1 states 3.25 V nominal per LFP cell, but the full series/parallel topology is unresolved (200 paper cells versus 240 released channels). The existing 240 x 3.25 V energy basis is not a stated pack voltage.
+    paper_value: ''
+    claims: []
+  - item: Capacity
+    value: Not stated as pack Ah or kWh. SI Table S1 gives a 200 Ah cell rating, not a fully specified pack. The saved 156 kWh catalog calculation assumes the 240-channel count and is not a stated rating or a charge-derived pack-capacity estimate.
+    status: Unknown
+    source: doi:10.1016/j.xcrp.2026.103210, SI Table S1 (200 Ah cell, energy storage station); fielddata/loaders/li2026_SCHEMA.md; fielddata/package_facts.csv, li2026 energy_mwh and topology caveat.
+    release_value: Not stated as pack Ah or kWh. SI Table S1 gives a 200 Ah cell rating, not a fully specified pack. The saved 156 kWh catalog calculation assumes the 240-channel count and is not a stated rating or a charge-derived pack-capacity estimate.
+    paper_value: ''
+    claims: []
+  - item: Unit identity and overlaps with other releases
+    value: >-
+      Inferred, not fully settled. The release is counted as one unit (one series string per period; see Channel
+      order and indexing item), but whether the same 240 cells persist across all three recording periods is not
+      established by the data: per-cell voltage offset from the group median and temperature rank correlate strongly
+      between the first two periods (Pearson 0.983 and 0.997; Spearman 0.982 and 0.995 -- consistent with the same
+      cells) but much more weakly with the third period (Pearson 0.631 and 0.276; Spearman 0.764 and 0.259). The
+      paper refers to "operational energy-storage stations" in the plural and gives no station or string count, so
+      the one-series-string unit count applies per period, and this item records that cross-period cell identity is
+      only partly supported, not confirmed.
+    status: Inferred
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("Per-cell voltage offsets and temperature ranks correlate... whether the
+      third period holds the same cells is not settled by the data"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([1b] cross-period correlation); fielddata/package_facts.csv (li2026, units_released, 1).
+    release_value: 'Inferred, not fully settled. The release is counted as one unit (one series string per period; see
+      Channel order and indexing item), but whether the same 240 cells persist across all three recording periods is
+      not established by the data: per-cell voltage offset from the group median and temperature rank correlate strongly
+      between the first two periods (Pearson 0.983 and 0.997; Spearman 0.982 and 0.995 -- consistent with the same cells)
+      but much more weakly with the third period (Pearson 0.631 and 0.276; Spearman 0.764 and 0.259). The paper refers
+      to "operational energy-storage stations" in the plural and gives no station or string count, so the one-series-string
+      unit count applies per period, and this item records that cross-period cell identity is only partly supported,
+      not confirmed.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: fielddata/package_facts.csv (li2026, units_released, 1, "Rule: one series string...")'
+      - 'unresolved: any claim treating all three periods as the same physical 240 cells throughout.'
+  - item: Window and snippet structure
+    value: >-
+      600 CSVs across 90 period/battery-group rows, each file holding 4,000 samples of one group, concatenated in
+      sample order by the loader (3 periods x 30 groups, 7 to 9 files per group depending on the period's total
+      sample count: 31,960, 32,561 or 9,780 samples). Jumps at the 510 file boundaries are no larger than in-file
+      sample-to-sample steps: group-mean voltage |dV| boundary median 0.37 mV (p99 8.92 mV) against in-file median
+      0.25 mV (p99 9.62 mV), only 0.6% of boundary steps exceeding the in-file 99th percentile; current |dI| boundary
+      steps exceed the in-file p99 in 0.0% of cases. This is consistent with the 600 files being consecutive slices
+      of one continuous stream per period, not independently started windows.
+    status: Agree
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("Processing before release... look like steps inside files"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([4] jumps at file boundaries vs in-file steps).
+    release_value: '600 CSVs across 90 period/battery-group rows, each file holding 4,000 samples of one group, concatenated
+      in sample order by the loader (3 periods x 30 groups, 7 to 9 files per group depending on the period''s total
+      sample count: 31,960, 32,561 or 9,780 samples). Jumps at the 510 file boundaries are no larger than in-file sample-to-sample
+      steps: group-mean voltage |dV| boundary median 0.37 mV (p99 8.92 mV) against in-file median 0.25 mV (p99 9.62
+      mV), only 0.6% of boundary steps exceeding the in-file 99th percentile; current |dI| boundary steps exceed the
+      in-file p99 in 0.0% of cases. This is consistent with the 600 files being consecutive slices of one continuous
+      stream per period, not independently started windows.'
+    paper_value: ''
+    claims:
+      - 'unresolved: data_card_record_length (31,960.0 rows median) in package_facts.csv'
+      - 'unresolved: any claim that file boundaries mark a real discontinuity in the recording.'
+  - item: Label definitions and provenance
+    value: >-
+      Not logged. The paper reports ESC, SDF and ICF events in the station data (pp. 3 to 4) and an inconsistency
+      fault in "cell 2" of its Figure 4 example (p. 4), and separately names five laboratory-emulated fault classes
+      graded at three severities (p. 4, Supplementary Table S2), but the release carries no fault labels, event
+      times or cell identities for any of them: a column-name scan across all 90 groups found no column beyond
+      `vol_*`, `temp_*` and `cur`.
+    status: Not logged
+    source: >-
+      docs/descriptor/TABLE3_faults.md (li2026 row, "Reported in paper as laboratory-emulated fault classes; not
+      released as labels in the held field-data archive"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt
+      ([3] column names).
+    release_value: 'Not logged. The paper reports ESC, SDF and ICF events in the station data (pp. 3 to 4) and an inconsistency
+      fault in "cell 2" of its Figure 4 example (p. 4), and separately names five laboratory-emulated fault classes
+      graded at three severities (p. 4, Supplementary Table S2), but the release carries no fault labels, event times
+      or cell identities for any of them: a column-name scan across all 90 groups found no column beyond `vol_*`, `temp_*`
+      and `cur`.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: docs/descriptor/TABLE3_faults.md fault count (li2026 contributes 0 from the release; the five
+        lab fault types are not field faults).'
+  - item: Labels
+    value: >-
+      None released. Code to meaning: no label codes in the release. Unit: none released. Basis: Not applicable. See Label definitions and provenance for any fault or event the authors report only in prose.
+    status: Not logged
+    source: >-
+      Label definitions and provenance item of this card; docs/descriptor/TABLE3_faults.md (no released label for this release).
+    release_value: >-
+      None released.
+    paper_value: ""
+    claims: []
+  - item: Vehicle type
+    value: >-
+      Not applicable. This release is not from electric vehicles.
+    status: Stated
+    source: >-
+      docs/descriptor/TABLE2_packages.md, service class of this release.
+    release_value: >-
+      Not applicable. This release is not from electric vehicles.
+    paper_value: ""
+    claims: []
+  - item: Publisher alterations
+    value: >-
+      Unknown. The paper does not say whether the released station files are raw, cleaned or down-sampled; its
+      statement that raw measurements were "cleaned and labeled" and expanded by "trajectory slicing and data
+      augmentation" belongs explicitly to the laboratory data, not the station files (p. 3). One specific processing
+      path is ruled out: the files are not the output of the authors' own down-sampling code, which writes
+      `orig_idx`, `sel_*`, `vdd` and `cdd` columns (author code README, Output Format), none of which appear in the
+      released column set (confirmed, column-name scan). Whether some other, undocumented processing was applied
+      upstream cannot be established either way. clean=True changes nothing in the loader.
+    status: Unknown
+    source: >-
+      fielddata/loaders/li2026_SCHEMA.md ("Processing before release"); fielddata/loaders/li2026.py (`load` docstring,
+      "clean has no effect"); scripts/checks/source_audit/li2026_xie_schaeffer_zhou2026/out/li2026_audit_checks.txt ([3]).
+    release_value: 'Unknown. The paper does not say whether the released station files are raw, cleaned or down-sampled;
+      its statement that raw measurements were "cleaned and labeled" and expanded by "trajectory slicing and data augmentation"
+      belongs explicitly to the laboratory data, not the station files (p. 3). One specific processing path is ruled
+      out: the files are not the output of the authors'' own down-sampling code, which writes `orig_idx`, `sel_*`, `vdd`
+      and `cdd` columns (author code README, Output Format), none of which appear in the released column set (confirmed,
+      column-name scan). Whether some other, undocumented processing was applied upstream cannot be established either
+      way. clean=True changes nothing in the loader.'
+    paper_value: unsplit
+    claims:
+      - 'unresolved: Any claim that li2026 values are raw sensor readings rather than a publisher-processed view,
+        or vice versa.'

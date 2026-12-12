@@ -59,4 +59,39 @@ None. `clean=True` masks nothing. The README's advice to use only `valid` lines 
 
 ## Standard view
 
-Not mapped (explicit block, v1.3 admission 2026-11-24). `fielddata.standard_systems("giu_ebike")` lists the one pack with `standard_status = "blocked"`: its cleaned recordings (local time, `current_A` positive in discharge) and its raw pre-repair log (UTC, different columns) need separate mappings, which are not yet established. Use `load()` directly. The release is not built into the processed copy.
+`fielddata.standard("giu_ebike", "pack")` returns one pack containing all six
+recordings in release order, with an unprefixed `recording` column. The standard
+inventory marks the pack supported. The raw `load()` API is unchanged, including
+its default selection of the five cleaned recordings.
+
+Standard `time` is UTC. Cleaned naive times are localized to the README's fixed
+UTC+2, then converted to UTC. The raw file's UTC clock is preserved. The check
+`python scripts/checks/giu_ebike_copy.py` compares all six raw recordings. The
+pre-repair raw recording and post-repair cleaned recordings have no overlapping
+UTC span or uniquely matching row of pack voltage, current and all 13 group
+voltages. Thus UTC+2 follows the stated source, not an independent matched-clock
+measurement. No contradictory offset was found.
+
+Native current sign is discharge positive, reversed for this contract. Standard
+names follow the GB/T 32960 vocabulary where a physical match exists, not its
+opposite current convention or binary wire format.
+
+| Authors' column | Our column | Conversion | Meaning and check evidence |
+|---|---|---|---|
+| `current_A` | `pack_current` | Multiply by -1 | Charge positive, README and raw sign check above |
+| `pack_V` | `pack_voltage` | V unchanged | BMS pack voltage, README |
+| `jk_soc_pct` | `soc` | Percent unchanged | BMS estimate, README |
+| `cell01` to `cell13` | `cell_v_001` to `cell_v_013` | V unchanged | Four-cell parallel-group voltages, README |
+| `t_amb_C` | `room_temperature` | Degrees Celsius unchanged | Ambient air, README |
+| `t_edge_C`, `t_center_C` | `temp_001`, `temp_002` | Degrees Celsius unchanged | Pack edge and centre, README |
+| `t_pack_C` | `temperature` | Degrees Celsius unchanged | Raw name-based meaning, not defined by README |
+| `jk_t1_C`, `jk_t2_C`, `jk_mos_C` | `temp_003`, `temp_004`, `temp_005` | Degrees Celsius unchanged | Distinct raw name-based probe identities, not defined by README |
+
+Distinct raw and cleaned temperature probes are not assumed to be the same
+physical sensors. No temperature, validity flag, low cell voltage or missing
+measurement is filtered. Corrected current, charge counters and other unmapped
+author fields remain under `source__` names.
+
+Build by `python -m fielddata.processed giu_ebike`. The check's `--build` option
+also performs full source and output checksums and a fresh original-loader
+comparison of all row counts and column counts, nulls, minima and maxima.

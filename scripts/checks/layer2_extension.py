@@ -84,13 +84,17 @@ def _parquet_bytes(package: str) -> int:
 
 def _spot_check(package: str, unit: str):
     if package == "stanford_ev":
-        expected = next(fielddata.iter_standard(package, unit, signal="V_pack_bms"))
+        frames = processed.raw_frames(package, unit)
+        try:
+            expected = next(frames)
+        finally:
+            frames.close()
         manifest = processed.validate(package, unit)
-        first_part = manifest["parts"][0]
-        expected = expected.loc[expected["time"].dt.strftime("%Y-%m") == first_part["month"]]
-        if len(expected) != first_part["rows"]:
-            raise AssertionError(f"{package} {unit}: loader and first processed partition row counts differ")
-        actual = pd.read_parquet(processed.unit_directory(package, unit) / first_part["file"])
+        frames = processed.iter_load(package, unit, chunksize=len(expected), manifest=manifest)
+        try:
+            actual = next(frames)
+        finally:
+            frames.close()
         index = sorted({0, min(9, len(expected) - 1), len(expected) // 2, len(expected) - 1})
         pdt.assert_frame_equal(actual.iloc[index].reset_index(drop=True),
                                expected.iloc[index].reset_index(drop=True),
