@@ -9,8 +9,8 @@ identifiers:
     value: 10.5281/zenodo.23150592
     description: "Concept DOI, all versions"
   - type: doi
-    value: 10.5281/zenodo.24518736
-    description: "Version DOI, v1.3.0"
+    value: 10.5281/zenodo.25109262
+    description: "Version DOI, v1.4.0"
 type: software
 authors:
   - family-names: "Masse"
